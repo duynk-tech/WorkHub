@@ -35,6 +35,7 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
   const [rows, setRows] = useState<HolidayRow[] | null>(null);
   const [pending, startTransition] = useTransition();
   const [plan, setPlan] = useState<Planned[] | null>(null);
+  const [planSource, setPlanSource] = useState<'official' | 'computed'>('computed');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<{ id: number | null } | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -51,6 +52,7 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
     const r = await previewHolidayPlanAction(year);
     if (!r.ok) { toast.error(r.message ?? 'Không tạo được gợi ý'); return; }
     setPlan(r.plan);
+    setPlanSource(r.source ?? 'computed');
     setPicked(new Set(r.plan.filter((p) => !p.exists).map((p) => p.date)));
   });
 
@@ -118,7 +120,7 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
                     {h.source === 'COMPANY' && <Badge tone="outline" style={{ marginLeft: 6 }}><Repeat size={10} /> Hằng năm</Badge>}
                     {h.note && <div className="hint">{h.note}</div>}
                   </td>
-                  <td><Badge tone={KIND[h.kind]?.tone ?? 'success'}>{KIND[h.kind]?.label ?? h.kind}</Badge></td>
+                  <td><Badge tone={(KIND[h.kind] ?? KIND.HOLIDAY).tone}>{(KIND[h.kind] ?? KIND.HOLIDAY).label}</Badge></td>
                   <td className="hint">{h.kind === 'MAKEUP_WORKDAY' ? '—' : h.isPaid ? 'Có lương' : 'Không lương'}</td>
                   <td><Button size="sm" variant="ghost" iconOnly aria-label="Xoá" onClick={() => remove(h)} disabled={pending}><Trash2 /></Button></td>
                 </tr>
@@ -133,7 +135,9 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
         open={plan !== null}
         onClose={() => setPlan(null)}
         title={`Gợi ý lịch nghỉ năm ${year}`}
-        description="Tết và Giỗ Tổ tính theo âm lịch; lễ trùng ngày nghỉ tuần được nghỉ bù. Ngày có dấu ⚠ hãy đối chiếu thông báo của Chính phủ trước khi lưu."
+        description={planSource === 'official'
+          ? 'Lấy từ lịch ngày lễ Việt Nam (Google) — đã gồm ngày nghỉ Tết, nghỉ bù và đi làm bù theo thông báo của Chính phủ. Kiểm tra lại rồi lưu.'
+          : 'Chưa có lịch chính thức cho năm này: Tết, Giỗ Tổ được tính theo âm lịch, lễ trùng ngày nghỉ tuần được nghỉ bù. Ngày có dấu ⚠ cần đối chiếu thông báo của Chính phủ.'}
         size="lg"
         footer={
           <>

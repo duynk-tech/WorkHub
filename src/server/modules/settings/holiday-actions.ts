@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
 import { writeAudit } from '@/server/lib/audit';
 import { suggestHolidays, type PlannedDay } from '@/lib/holiday-plan';
+import { fetchOfficialHolidays } from './holiday-source';
 
 type Result = { ok: boolean; message: string };
 
@@ -14,7 +15,9 @@ export interface HolidayRow {
 }
 
 const toRow = (h: { id: number; date: Date; name: string; isPaid: boolean; kind: string; source: string; note: string | null }): HolidayRow => ({
-  id: h.id, date: h.date.toISOString().slice(0, 10), name: h.name, isPaid: h.isPaid, kind: h.kind, source: h.source, note: h.note,
+  id: h.id, date: h.date.toISOString().slice(0, 10), name: h.name, isPaid: h.isPaid,
+  // Bản ghi cũ (trước khi có cột loại) coi là ngày nghỉ lễ
+  kind: h.kind || 'HOLIDAY', source: h.source || 'LAW', note: h.note ?? null,
 });
 
 export async function listHolidaysAction(year: number): Promise<HolidayRow[]> {
@@ -39,7 +42,7 @@ async function commonWorkDaysMask(): Promise<number> {
  * nghỉ bù khi trùng ngày nghỉ hằng tuần, và ngày riêng công ty chép từ năm trước.
  * Chỉ xem trước — chưa ghi gì. Đánh dấu những ngày đã có để không ghi đè.
  */
-export async function previewHolidayPlanAction(year: number): Promise<{ ok: boolean; message?: string; plan: (PlannedDay & { exists: boolean })[] }> {
+export async function previewHolidayPlanAction(year: number): Promise<{ ok: boolean; message?: string; source?: 'official' | 'computed'; plan: (PlannedDay & { exists: boolean })[] }> {
   await requirePermission('FEATURE_SETTING_HOLIDAY');
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return { ok: false, message: 'Năm không hợp lệ', plan: [] };
 
@@ -55,8 +58,14 @@ export async function previewHolidayPlanAction(year: number): Promise<{ ok: bool
     .map((c) => ({ month: c.date.getUTCMonth() + 1, day: c.date.getUTCDate(), name: c.name }));
 
   const have = new Set(existing.map((e) => e.date.toISOString().slice(0, 10)));
-  const plan = suggestHolidays(year, { workDaysMask: mask, companyDays }).map((p) => ({ ...p, exists: have.has(p.date) }));
-  return { ok: true, plan };
+  // Ưu tiên lịch chính thức (đã có nghỉ bù, làm bù theo thông báo Chính phủ); chưa có thì tự tính
+  const official = await fetchOfficialHolidays(year);
+  const computed = suggestHolidays(year, { workDaysMask: mask, companyDays });
+  const base = official.length
+    ? [...official, ...computed.filter((c) => c.source === 'COMPANY' && !official.some((o) => o.date === c.date))]
+    : computed;
+  const plan = base.sort((a, b) => a.date.localeCompare(b.date)).map((p) => ({ ...p, exists: have.has(p.date) }));
+  return { ok: true, source: official.length ? 'official' : 'computed', plan };
 }
 
 const dayInput = z.object({
