@@ -1,3 +1,4 @@
+import { suggestHolidays } from '../../src/lib/holiday-plan';
 import type { PrismaClient } from '@prisma/client';
 import { PERMISSIONS, SYSTEM_ROLES } from '../../src/lib/permissions';
 
@@ -85,24 +86,16 @@ export async function seedLeaveTypes(prisma: PrismaClient) {
 }
 
 /** Ngày lễ cố định theo dương lịch. Tết âm lịch cần HR bổ sung theo từng năm. */
+/** Lịch nghỉ năm đầu: lễ theo luật, Tết và Giỗ Tổ tính theo âm lịch, kèm ngày nghỉ bù. */
 export async function seedHolidays(prisma: PrismaClient, year: number) {
-  const fixed = [
-    { month: 1, day: 1, name: 'Tết Dương lịch' },
-    { month: 4, day: 30, name: 'Ngày Giải phóng miền Nam' },
-    { month: 5, day: 1, name: 'Ngày Quốc tế Lao động' },
-    { month: 9, day: 2, name: 'Quốc khánh' },
-  ];
-  let count = 0;
-  for (const h of fixed) {
-    const date = new Date(Date.UTC(year, h.month - 1, h.day));
-    await prisma.holiday.upsert({
-      where: { date },
-      update: { name: h.name, year },
-      create: { date, name: h.name, isPaid: true, year },
-    });
-    count++;
-  }
-  return count;
+  const plan = suggestHolidays(year);
+  const res = await prisma.holiday.createMany({
+    data: plan.map((p) => ({
+      date: new Date(`${p.date}T00:00:00Z`), name: p.name, kind: p.kind, source: p.source, note: p.note ?? null, isPaid: true, year,
+    })),
+    skipDuplicates: true,
+  });
+  return res.count;
 }
 
 export async function seedSystemSettings(prisma: PrismaClient) {

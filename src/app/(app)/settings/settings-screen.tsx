@@ -10,6 +10,7 @@ import {
   Button, Card, CardBody, CardHeader, CardTitle, Badge, Field, Input, Select, Switch,
   PageHeader, Alert, Divider, EmptyState, Checkbox,
 } from '@/components/ui';
+import { HolidayManager } from '@/components/domain/holiday-manager';
 import { Modal, ConfirmDialog } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { fmtDate, workDaysToLabels, WORKDAY_LABELS } from '@/lib/date';
@@ -1439,40 +1440,7 @@ export function SettingsScreen({
       )}
 
       {tab === 'holidays' && validTabs.includes('holidays') && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Ngày lễ ({holidays.length})</CardTitle>
-              <div className="card-subtitle">Ngày lễ được loại khỏi số ngày nghỉ phép và bảng công</div>
-            </div>
-            <Button size="sm" variant="secondary" onClick={() => { setHolidayForm({ date: '', name: '', isPaid: true }); setHolidayModal({ open: true, id: null }); }}>
-              <Plus /> Thêm ngày lễ
-            </Button>
-          </CardHeader>
-          <CardBody style={{ padding: holidays.length ? 0 : undefined }}>
-            {holidays.length === 0 ? (
-              <EmptyState icon={<CalendarDays size={20} />} title="Chưa khai báo ngày lễ" description="Thêm Tết âm lịch và các ngày nghỉ của công ty." />
-            ) : (
-              <table className="table">
-                <thead>
-                  <tr><th>Ngày</th><th>Tên ngày lễ</th><th>Hưởng lương</th><th style={{ width: 50 }}></th></tr>
-                </thead>
-                <tbody>
-                  {holidays.map((h) => (
-                    <tr key={h.id}>
-                      <td className="tnum">{fmtDate(h.date, 'EEEE, dd/MM/yyyy')}</td>
-                      <td style={{ fontWeight: 540, color: 'var(--text-strong)' }}>{h.name}</td>
-                      <td>{h.isPaid ? <Badge tone="success">Có lương</Badge> : <Badge tone="neutral">Không lương</Badge>}</td>
-                      <td>
-                        <Button size="sm" variant="ghost" iconOnly onClick={() => setConfirmDeleteHoliday(h)} aria-label="Xóa"><Trash2 /></Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </CardBody>
-        </Card>
+        <HolidayManager initialYear={new Date().getFullYear()} />
       )}
 
       {tab === 'reports' && validTabs.includes('reports') && (

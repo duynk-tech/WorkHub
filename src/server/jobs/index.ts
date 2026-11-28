@@ -11,6 +11,7 @@ import { escalateOverdueApprovals } from '@/server/modules/workflow/escalation';
 import { findLowStockItems } from '@/server/modules/spare-parts/low-stock';
 import { runDebtReminders } from '@/server/modules/customer/debt-reminders';
 import { runReportSchedules } from '@/server/modules/report/schedules';
+import { tetDate } from '@/lib/lunar';
 import { employeeIdsWithPermission } from '@/server/lib/permission-holders';
 
 export interface JobResult { job: string; message: string; count?: number }
@@ -343,6 +344,29 @@ export async function jobReportSchedules(): Promise<JobResult> {
   return { job: 'report-schedules', message: `Đã gửi ${r.sent} báo cáo định kỳ${r.skipped ? `, dừng ${r.skipped} lịch không còn quyền` : ''}`, count: r.sent };
 }
 
+/**
+ * Tháng 11–12: nếu năm sau chưa có lịch nghỉ thì nhắc người phụ trách ngày lễ, mỗi tuần một lần.
+ * Ngày lễ âm lịch đổi mỗi năm nên không thể lặp tự động — cần người xác nhận theo thông báo Chính phủ.
+ */
+export async function jobHolidayCheck(): Promise<JobResult> {
+  const [y, m] = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).split('-').map(Number);
+  if (m < 11) return { job: 'holiday-check', message: 'Chưa tới mùa lập lịch năm mới', count: 0 };
+  const next = y + 1;
+  const count = await prisma.holiday.count({ where: { year: next } });
+  if (count > 0) return { job: 'holiday-check', message: `Năm ${next} đã có ${count} ngày trong lịch`, count: 0 };
+  const recipients = await employeeIdsWithPermission('FEATURE_SETTING_HOLIDAY');
+  const tet = tetDate(next).toISOString().slice(0, 10).split('-').reverse().join('/');
+  const week = Math.floor(Date.now() / (7 * 86_400_000));
+  const sent = await notify({
+    templateCode: 'HOLIDAY_PLAN_REMINDER',
+    employeeIds: recipients,
+    vars: { year: next, tet },
+    linkPath: '/settings?tab=holidays',
+    dedupeKey: `HOLIDAY_PLAN:${next}:${week}`,
+  });
+  return { job: 'holiday-check', message: `Đã nhắc ${recipients.length} người lập lịch nghỉ năm ${next}`, count: sent };
+}
+
 export const JOBS = {
   'task-reminders': jobTaskReminders,
   'overdue-tasks': jobOverdueTasks,
@@ -357,6 +381,7 @@ export const JOBS = {
   'low-stock': jobLowStock,
   'debt-reminders': jobDebtReminders,
   'report-schedules': jobReportSchedules,
+  'holiday-check': jobHolidayCheck,
 } as const;
 
 export type JobName = keyof typeof JOBS;

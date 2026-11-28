@@ -58,18 +58,20 @@ export function computeMetrics(params: {
   checkOutAt: Date | null;
   shift: ShiftInfo;
   isHoliday?: boolean;
+  /** Ngày nghỉ hằng tuần được Nhà nước/công ty chuyển thành ngày đi làm bù. */
+  isMakeupWorkday?: boolean;
   isOnLeave?: boolean;
   leavePortion?: number;
   leaveDuration?: string;
 }): { lateMinutes: number; earlyLeaveMinutes: number; workedMinutes: number; otMinutes: number; status: AttendanceStatus } {
-  const { workDate, checkInAt, checkOutAt, shift, isHoliday, isOnLeave, leavePortion, leaveDuration } = params;
+  const { workDate, checkInAt, checkOutAt, shift, isHoliday, isMakeupWorkday, isOnLeave, leavePortion, leaveDuration } = params;
 
   const actualMinutes = checkInAt && checkOutAt ? Math.max(0, Math.round((checkOutAt.getTime() - checkInAt.getTime()) / 60000) - shift.breakMinutes) : 0;
   if (isHoliday) return { lateMinutes: 0, earlyLeaveMinutes: 0, workedMinutes: actualMinutes, otMinutes: 0, status: 'HOLIDAY' };
   if (isOnLeave && (leavePortion ?? 1) >= 1) {
     return { lateMinutes: 0, earlyLeaveMinutes: 0, workedMinutes: 0, otMinutes: 0, status: 'LEAVE' };
   }
-  if (!isWorkDay(workDate, shift.workDays)) {
+  if (!isMakeupWorkday && !isWorkDay(workDate, shift.workDays)) {
     return { lateMinutes: 0, earlyLeaveMinutes: 0, workedMinutes: actualMinutes, otMinutes: 0, status: 'WEEKEND' };
   }
   if (!checkInAt) return { lateMinutes: 0, earlyLeaveMinutes: 0, workedMinutes: 0, otMinutes: 0, status: 'ABSENT' };
@@ -155,8 +157,9 @@ export async function performCheckIn(payload: CheckPayload) {
   }
 
   const holiday = await prisma.holiday.findUnique({ where: { date: workDate } });
+  const dayFlags = holidayFlags(holiday);
   const metrics = computeMetrics({
-    workDate, checkInAt: now, checkOutAt: null, shift, isHoliday: Boolean(holiday),
+    workDate, checkInAt: now, checkOutAt: null, shift, isHoliday: dayFlags.isHoliday, isMakeupWorkday: dayFlags.isMakeupWorkday,
   });
 
   const data = {
@@ -207,8 +210,9 @@ export async function performCheckOut(payload: CheckPayload) {
   const workDate = existing.workDate;
   const shift = await resolveShift(payload.employeeId);
   const holiday = await prisma.holiday.findUnique({ where: { date: workDate } });
+  const dayFlags = holidayFlags(holiday);
   const metrics = computeMetrics({
-    workDate, checkInAt: existing.checkInAt, checkOutAt: now, shift, isHoliday: Boolean(holiday),
+    workDate, checkInAt: existing.checkInAt, checkOutAt: now, shift, isHoliday: dayFlags.isHoliday, isMakeupWorkday: dayFlags.isMakeupWorkday,
   });
 
   const record = await prisma.attendanceRecord.update({
@@ -238,6 +242,7 @@ export async function rollupDay(date: Date, db: PrismaClient | Prisma.Transactio
     select: { id: true, workShift: true },
   });
   const holiday = await db.holiday.findUnique({ where: { date: workDate } });
+  const dayFlags = holidayFlags(holiday);
   const leaveDays = await db.leaveRequestDay.findMany({
     where: { date: workDate, request: { status: 'APPROVED' } },
     select: { portion: true, request: { select: { employeeId: true, durationType: true } } },
@@ -275,7 +280,7 @@ export async function rollupDay(date: Date, db: PrismaClient | Prisma.Transactio
       checkInAt: existing?.checkInAt ?? null,
       checkOutAt: existing?.checkOutAt ?? null,
       shift,
-      isHoliday: Boolean(holiday),
+      isHoliday: dayFlags.isHoliday, isMakeupWorkday: dayFlags.isMakeupWorkday,
       isOnLeave: leavePortion !== undefined,
       leavePortion,
       leaveDuration: leave?.duration,
@@ -347,7 +352,7 @@ export async function getMonthlySheet(
         ...(employeeIds ? { employeeId: { in: employeeIds.length ? employeeIds : [-1] } } : {}),
       },
     }),
-    prisma.holiday.findMany({ where: { date: { gte: start, lte: end } } }),
+    prisma.holiday.findMany({ where: { date: { gte: start, lte: end }, kind: { not: 'MAKEUP_WORKDAY' } } }),
   ]);
 
   const days: string[] = [];
@@ -418,8 +423,9 @@ export async function importAttendance(rows: ImportRow[], fileName: string, impo
 
   const employees = await prisma.employee.findMany({ select: { id: true, code: true, workShift: true } });
   const byCode = new Map(employees.map((e) => [e.code.toUpperCase(), e]));
-  const holidays = await prisma.holiday.findMany({ select: { date: true } });
-  const holidaySet = new Set(holidays.map((h) => h.date.toISOString().slice(0, 10)));
+  const holidays = await prisma.holiday.findMany({ select: { date: true, kind: true } });
+  const holidaySet = new Set(holidays.filter((h) => h.kind !== 'MAKEUP_WORKDAY').map((h) => h.date.toISOString().slice(0, 10)));
+  const makeupSet = new Set(holidays.filter((h) => h.kind === 'MAKEUP_WORKDAY').map((h) => h.date.toISOString().slice(0, 10)));
 
   for (const [index, row] of rows.entries()) {
     const employee = byCode.get(row.employeeCode?.trim().toUpperCase() ?? '');
@@ -458,6 +464,7 @@ export async function importAttendance(rows: ImportRow[], fileName: string, impo
     const metrics = computeMetrics({
       workDate: parsedDate, checkInAt, checkOutAt, shift,
       isHoliday: holidaySet.has(workDate.toISOString().slice(0, 10)),
+      isMakeupWorkday: makeupSet.has(workDate.toISOString().slice(0, 10)),
     });
 
     const existing = await prisma.attendanceRecord.findUnique({
@@ -483,4 +490,9 @@ export async function importAttendance(rows: ImportRow[], fileName: string, impo
   });
 
   return { batchId: batch.id, ok, failed: errors.length, errors };
+}
+
+/** Ngày lễ / nghỉ bù được tính là nghỉ; ngày làm bù thì ngược lại — là ngày đi làm dù rơi vào cuối tuần. */
+function holidayFlags(day: { kind?: string | null } | null) {
+  return { isHoliday: Boolean(day) && day!.kind !== 'MAKEUP_WORKDAY', isMakeupWorkday: day?.kind === 'MAKEUP_WORKDAY' };
 }

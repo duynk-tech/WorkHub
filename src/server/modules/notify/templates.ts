@@ -18,6 +18,12 @@ export const BUILTIN_TEMPLATES: Record<string, { name: string; title: string; bo
     bodyTemplate: '💰 Khách {{customer}} còn nợ {{amount}} của đơn {{orderCode}}, đã quá hạn {{days}} ngày.\n\nXem đơn: {{link}}',
     variables: ['customer', 'amount', 'orderCode', 'days', 'link'],
   },
+  HOLIDAY_PLAN_REMINDER: {
+    name: 'Nhắc lập lịch nghỉ năm mới',
+    title: 'Chưa có lịch nghỉ lễ năm {{year}}',
+    bodyTemplate: '📅 Lịch nghỉ lễ năm {{year}} chưa được thiết lập. Tết Nguyên Đán {{year}} rơi vào {{tet}}.\n\nVào Cài đặt → Ngày lễ, bấm "Tạo lịch năm {{year}}" để hệ thống gợi ý rồi xác nhận: {{link}}',
+    variables: ['year', 'tet', 'link'],
+  },
   REPORT_SCHEDULE: {
     name: 'Báo cáo định kỳ',
     title: '{{reportName}} — {{period}}',

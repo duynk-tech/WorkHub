@@ -46,9 +46,11 @@ export async function calculateLeaveDays(
 
   const holidays = await db.holiday.findMany({
     where: { date: { gte: start, lte: end } },
-    select: { date: true, name: true },
+    select: { date: true, name: true, kind: true },
   });
-  const holidayMap = new Map(holidays.map((h) => [h.date.toISOString().slice(0, 10), h.name]));
+  const holidayMap = new Map(holidays.filter((h) => h.kind !== 'MAKEUP_WORKDAY').map((h) => [h.date.toISOString().slice(0, 10), h.name]));
+  // Ngày làm bù (vd. thứ Bảy đi làm bù Tết): xin nghỉ hôm đó vẫn trừ phép
+  const makeupDays = new Set(holidays.filter((h) => h.kind === 'MAKEUP_WORKDAY').map((h) => h.date.toISOString().slice(0, 10)));
 
   const days: WorkingDay[] = [];
   const skipped: { date: Date; reason: string }[] = [];
@@ -59,7 +61,7 @@ export async function calculateLeaveDays(
     // Dùng getUTCDay vì cột @db.Date lưu ở UTC midnight
     const dow = current.getUTCDay();
 
-    if (!isWorkDay(new Date(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate()), workDays)) {
+    if (!makeupDays.has(key) && !isWorkDay(new Date(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate()), workDays)) {
       skipped.push({ date: current, reason: dow === 0 ? 'Chủ nhật' : 'Ngày nghỉ theo ca làm việc' });
       continue;
     }

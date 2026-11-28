@@ -561,6 +561,11 @@ model Holiday {
   name   String   @db.VarChar(191)
   isPaid Boolean  @default(true)
   year   Int
+  /// HOLIDAY = nghỉ lễ · COMPENSATORY = nghỉ bù · MAKEUP_WORKDAY = đi làm bù (ngày nghỉ hằng tuần thành ngày làm)
+  kind   String   @default("HOLIDAY") @db.VarChar(20)
+  /// LAW = lễ theo luật · COMPANY = ngày nghỉ riêng công ty (được chép sang năm sau) · AUTO = hệ thống gợi ý
+  source String   @default("LAW") @db.VarChar(16)
+  note   String?  @db.VarChar(255)
 
   @@index([year])
 }
