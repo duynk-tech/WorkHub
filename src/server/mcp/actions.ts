@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
-import { generateApiKey, hmacSha256 } from '@/lib/crypto';
+import { decryptSecret, encryptSecret, generateApiKey, hmacSha256 } from '@/lib/crypto';
+import { publicError } from '@/server/lib/public-error';
+import { resolveWebhookTarget, webhookRequest } from '@/server/security/outbound-http';
 import { writeAudit } from '@/server/lib/audit';
 import type { Prisma } from '@prisma/client';
 import type { AuthContext } from '@/server/auth/context';
@@ -86,24 +88,32 @@ export async function deleteMcpClientAction(id: number): Promise<Result> {
 export async function saveWebhookAction(id: number | null, data: {
   name: string; url: string; events: string[]; secret: string; isActive: boolean;
 }): Promise<Result> {
-  await requirePermission('FEATURE_MCP_MANAGE');
-  if (!/^https?:\/\//.test(data.url)) return { ok: false, message: 'URL webhook phải bắt đầu bằng http:// hoặc https://' };
+  const ctx = await requirePermission('FEATURE_MCP_MANAGE');
+  if (typeof data.secret === 'string' && data.secret.length > 128) return { ok: false, message: 'Khóa bí mật tối đa 128 ký tự' };
+  try {
+    await resolveWebhookTarget(data.url);
+  } catch (e) {
+    return { ok: false, message: publicError(e, 'Không kiểm tra được địa chỉ webhook') };
+  }
 
   const payload = {
     name: data.name, url: data.url, events: data.events.join(','),
-    ...(data.secret === '********' && id ? {} : { secret: data.secret || null }), isActive: data.isActive,
+    ...(data.secret === '********' && id ? {} : { secret: data.secret ? encryptSecret(data.secret) : null }), isActive: data.isActive,
   };
 
   if (id) await prisma.outboundWebhook.update({ where: { id }, data: payload });
   else await prisma.outboundWebhook.create({ data: payload });
+  // Không ghi đường dẫn đầy đủ: nhiều webhook đặt token ngay trong URL
+  await writeAudit({ actorId: ctx.userId, entityType: 'OutboundWebhook', entityId: id, action: id ? 'UPDATE' : 'CREATE', diff: { name: data.name, host: new URL(data.url).host, isActive: data.isActive } });
 
   revalidatePath('/settings/integrations');
   return { ok: true, message: 'Đã lưu webhook' };
 }
 
 export async function deleteWebhookAction(id: number): Promise<Result> {
-  await requirePermission('FEATURE_MCP_MANAGE');
+  const ctx = await requirePermission('FEATURE_MCP_MANAGE');
   await prisma.outboundWebhook.delete({ where: { id } });
+  await writeAudit({ actorId: ctx.userId, entityType: 'OutboundWebhook', entityId: id, action: 'DELETE' });
   revalidatePath('/settings/integrations');
   return { ok: true, message: 'Đã xóa webhook' };
 }
@@ -120,16 +130,12 @@ export async function testWebhookAction(id: number): Promise<Result> {
   });
 
   try {
-    const res = await fetch(webhook.url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-WorkHub-Event': 'test',
-        ...(webhook.secret ? { 'X-WorkHub-Signature': hmacSha256(webhook.secret, body) } : {}),
-      },
-      body,
-      signal: AbortSignal.timeout(10000),
-    });
+    const secret = webhook.secret ? decryptSecret(webhook.secret).trim() : '';
+    const res = await webhookRequest(webhook.url, {
+      'Content-Type': 'application/json',
+      'X-WorkHub-Event': 'test',
+      ...(secret ? { 'X-WorkHub-Signature': hmacSha256(secret, body) } : {}),
+    }, body);
 
     await prisma.outboundWebhook.update({
       where: { id }, data: { lastStatus: res.status, lastCalledAt: new Date() },
@@ -140,6 +146,6 @@ export async function testWebhookAction(id: number): Promise<Result> {
       ? { ok: true, message: `Gửi thành công (HTTP ${res.status})` }
       : { ok: false, message: `Endpoint trả về HTTP ${res.status}` };
   } catch (e) {
-    return { ok: false, message: `Không gọi được endpoint: ${e instanceof Error ? e.message : 'lỗi mạng'}` };
+    return { ok: false, message: publicError(e, 'Không gọi được endpoint') };
   }
 }

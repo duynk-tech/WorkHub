@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { taskState, taskStatusSchema } from '@/lib/task-state';
 import { transitionTask, assertCompletion, assertChecklistEditable, syncChecklistProgress } from './mutations';
@@ -158,7 +159,7 @@ export async function saveTaskAction(id: number | null, raw: unknown): Promise<R
     if (d.parentTaskId) revalidatePath(`/tasks/${d.parentTaskId}`);
     return { ok: true, message: `Đã tạo công việc ${task.code}`, id: task.id };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu công việc thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu công việc thất bại') };
   }
 }
 
@@ -175,7 +176,7 @@ export async function updateTaskStatusAction(id: number, status: string, progres
     revalidatePath(`/tasks/${id}`);
     return { ok: true, message: `Đã chuyển sang "${TASK_STATUS[status]?.label ?? status}"` };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Cập nhật trạng thái thất bại' };
+    return { ok: false, message: publicError(e, 'Cập nhật trạng thái thất bại') };
   }
 }
 
@@ -189,7 +190,7 @@ export async function updateTaskProgressAction(id: number, progress: number): Pr
     revalidatePath(`/tasks/${id}`);
     return { ok: true, message: `Đã cập nhật tiến độ ${progress}%` };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Cập nhật tiến độ thất bại' };
+    return { ok: false, message: publicError(e, 'Cập nhật tiến độ thất bại') };
   }
 }
 
@@ -270,7 +271,7 @@ export async function toggleChecklistAction(itemId: number, isDone: boolean): Pr
     revalidatePath(`/tasks/${item.taskId}`);
     return { ok: true, message: 'Đã cập nhật checklist' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Cập nhật checklist thất bại' };
+    return { ok: false, message: publicError(e, 'Cập nhật checklist thất bại') };
   }
 }
 
@@ -287,7 +288,7 @@ export async function addChecklistItemAction(taskId: number, content: string): P
     revalidatePath(`/tasks/${taskId}`);
     return { ok: true, message: 'Đã thêm mục checklist' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Thêm checklist thất bại' };
+    return { ok: false, message: publicError(e, 'Thêm checklist thất bại') };
   }
 }
 
@@ -305,7 +306,7 @@ export async function deleteChecklistItemAction(itemId: number): Promise<Result>
     revalidatePath(`/tasks/${item.taskId}`);
     return { ok: true, message: 'Đã xóa mục checklist' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Xóa thất bại' };
+    return { ok: false, message: publicError(e, 'Xóa thất bại') };
   }
 }
 
@@ -326,7 +327,7 @@ export async function logTimeAction(taskId: number, hours: number, workDate: str
     revalidatePath(`/tasks/${taskId}`);
     return { ok: true, message: `Đã ghi nhận ${hours} giờ làm việc` };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Ghi nhận thời gian thất bại' };
+    return { ok: false, message: publicError(e, 'Ghi nhận thời gian thất bại') };
   }
 }
 
@@ -351,7 +352,7 @@ export async function deleteTimeLogAction(timeLogId: number): Promise<Result> {
     revalidatePath(`/tasks/${log.taskId}`);
     return { ok: true, message: 'Đã xóa bản ghi chấm giờ' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Xóa chấm giờ thất bại' };
+    return { ok: false, message: publicError(e, 'Xóa chấm giờ thất bại') };
   }
 }
 
@@ -369,7 +370,7 @@ export async function deleteTaskAttachmentAction(attachmentId: number): Promise<
     revalidatePath('/tasks');
     return { ok: true, message: 'Đã xóa tệp đính kèm' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Xóa tệp đính kèm thất bại' };
+    return { ok: false, message: publicError(e, 'Xóa tệp đính kèm thất bại') };
   }
 }
 
@@ -400,7 +401,7 @@ export async function toggleWatchTaskAction(taskId: number): Promise<Result> {
     revalidatePath(`/tasks/${taskId}`);
     return { ok: true, message: 'Đã theo dõi công việc' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Cập nhật theo dõi thất bại' };
+    return { ok: false, message: publicError(e, 'Cập nhật theo dõi thất bại') };
   }
 }
 

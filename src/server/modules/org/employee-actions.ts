@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -52,7 +53,7 @@ export async function saveEmployeeAction(id: number | null, raw: unknown): Promi
     revalidatePath('/departments');
     return { ok: true, message: id ? 'Đã cập nhật hồ sơ nhân sự' : 'Đã thêm nhân sự mới' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu nhân sự thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu nhân sự thất bại') };
   }
 }
 

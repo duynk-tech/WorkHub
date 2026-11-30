@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { writeAudit } from '@/server/lib/audit';
 import { prisma } from '@/lib/prisma';
@@ -39,7 +40,7 @@ export async function saveSparePartAction(id: number | null, input: SaveSparePar
     };
   } catch (error: any) {
     console.error('[saveSparePartAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu thông tin phụ tùng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu thông tin phụ tùng') };
   }
 }
 
@@ -55,7 +56,7 @@ export async function deleteSparePartAction(id: number) {
     return { ok: true, message: 'Đã xóa phụ tùng' };
   } catch (error: any) {
     console.error('[deleteSparePartAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa phụ tùng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phụ tùng') };
   }
 }
 
@@ -75,7 +76,7 @@ export async function saveWarehouseAction(id: number | null, input: SaveWarehous
     };
   } catch (error: any) {
     console.error('[saveWarehouseAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu thông tin kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu thông tin kho') };
   }
 }
 
@@ -96,7 +97,7 @@ export async function saveStockTransactionAction(input: SaveStockTransactionInpu
     };
   } catch (error: any) {
     console.error('[saveStockTransactionAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi thực hiện giao dịch kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi thực hiện giao dịch kho') };
   }
 }
 
@@ -112,7 +113,7 @@ export async function seedSparePartsAction() {
     return JSON.parse(JSON.stringify(res));
   } catch (error: any) {
     console.error('[seedSparePartsAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi khởi tạo dữ liệu mẫu' };
+    return { ok: false, message: publicError(error, 'Lỗi khi khởi tạo dữ liệu mẫu') };
   }
 }
 
@@ -134,7 +135,7 @@ export async function createSparePartOrderAction(input: any) {
     };
   } catch (error: any) {
     console.error('[createSparePartOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tạo đơn hàng order' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tạo đơn hàng order') };
   }
 }
 
@@ -156,7 +157,7 @@ export async function updateSparePartOrderAction(orderId: number, input: any) {
     };
   } catch (error: any) {
     console.error('[updateSparePartOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi cập nhật đơn hàng order' };
+    return { ok: false, message: publicError(error, 'Lỗi khi cập nhật đơn hàng order') };
   }
 }
 
@@ -176,7 +177,7 @@ export async function deleteNewSparePartOrderAction(orderId: number) {
     return { ok: true, message: `Đã xóa phiếu mua hàng ${order.orderCode}` };
   } catch (error: any) {
     console.error('[deleteNewSparePartOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa phiếu mua hàng NCC' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phiếu mua hàng NCC') };
   }
 }
 
@@ -202,7 +203,7 @@ export async function updateSparePartOrderStatusAction(orderId: number, input: a
     };
   } catch (error: any) {
     console.error('[updateSparePartOrderStatusAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi cập nhật trạng thái đơn hàng order' };
+    return { ok: false, message: publicError(error, 'Lỗi khi cập nhật trạng thái đơn hàng order') };
   }
 }
 
@@ -225,7 +226,7 @@ export async function saveSparePartPricingConfigAction(input: any) {
     };
   } catch (error: any) {
     console.error('[saveSparePartPricingConfigAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu cấu hình chính sách giá & margin' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu cấu hình chính sách giá & margin') };
   }
 }
 
@@ -255,7 +256,7 @@ export async function getInventoryReportAction(input: {
     return { ok: true, message: '', report: JSON.parse(JSON.stringify(report)) };
   } catch (error: any) {
     console.error('[getInventoryReportAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lập báo cáo kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lập báo cáo kho') };
   }
 }
 
@@ -289,7 +290,7 @@ export async function exportInventoryReportCsvAction(input: {
     };
   } catch (error: any) {
     console.error('[exportInventoryReportCsvAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xuất báo cáo' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xuất báo cáo') };
   }
 }
 
@@ -306,7 +307,7 @@ export async function approveStockTransactionAction(transactionId: number) {
     return { ok: true, message: `Đã duyệt phiếu ${trans.transCode} và cập nhật tồn kho` };
   } catch (error: any) {
     console.error('[approveStockTransactionAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi duyệt phiếu kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi duyệt phiếu kho') };
   }
 }
 
@@ -323,7 +324,7 @@ export async function rejectStockTransactionAction(transactionId: number, reason
     return { ok: true, message: `Đã từ chối phiếu ${trans.transCode}` };
   } catch (error: any) {
     console.error('[rejectStockTransactionAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi từ chối phiếu kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi từ chối phiếu kho') };
   }
 }
 
@@ -336,7 +337,7 @@ export async function listStockTransactionsAction(filter: any) {
     return { ok: true, message: '', data: JSON.parse(JSON.stringify(res)) };
   } catch (error: any) {
     console.error('[listStockTransactionsAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đọc lịch sử kho' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc lịch sử kho') };
   }
 }
 
@@ -357,7 +358,7 @@ export async function createStockCountAction(warehouseId: number, note?: string)
     };
   } catch (error: any) {
     console.error('[createStockCountAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi mở đợt kiểm kê' };
+    return { ok: false, message: publicError(error, 'Lỗi khi mở đợt kiểm kê') };
   }
 }
 
@@ -370,7 +371,7 @@ export async function getStockCountAction(id: number) {
     if (!count) return { ok: false, message: 'Không tìm thấy đợt kiểm kê' };
     return { ok: true, message: '', count: JSON.parse(JSON.stringify(count)) };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi đọc đợt kiểm kê' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc đợt kiểm kê') };
   }
 }
 
@@ -382,7 +383,7 @@ export async function listStockCountsAction() {
     const counts = await listStockCounts();
     return { ok: true, message: '', counts: JSON.parse(JSON.stringify(counts)) };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi đọc danh sách kiểm kê' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc danh sách kiểm kê') };
   }
 }
 
@@ -401,7 +402,7 @@ export async function saveStockCountItemsAction(
     return { ok: true, message: 'Đã lưu số đếm thực tế', count: JSON.parse(JSON.stringify(count)) };
   } catch (error: any) {
     console.error('[saveStockCountItemsAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu số đếm' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu số đếm') };
   }
 }
 
@@ -424,7 +425,7 @@ export async function submitStockCountAction(countId: number) {
     };
   } catch (error: any) {
     console.error('[submitStockCountAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi chốt đợt kiểm kê' };
+    return { ok: false, message: publicError(error, 'Lỗi khi chốt đợt kiểm kê') };
   }
 }
 
@@ -454,7 +455,7 @@ export async function recordSupplierPaymentAction(input: {
     };
   } catch (error: any) {
     console.error('[recordSupplierPaymentAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi ghi nhận thanh toán' };
+    return { ok: false, message: publicError(error, 'Lỗi khi ghi nhận thanh toán') };
   }
 }
 
@@ -470,7 +471,7 @@ export async function deleteSupplierPaymentAction(id: number) {
     revalidatePath('/spare-parts');
     return { ok: true, message: 'Đã xóa phiếu chi và hoàn lại công nợ' };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi xóa phiếu chi' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phiếu chi') };
   }
 }
 
@@ -484,7 +485,7 @@ export async function listSupplierPaymentsAction(supplier?: string, orderId?: nu
     const payments = await listSupplierPayments(supplier, orderId);
     return { ok: true, message: '', payments: JSON.parse(JSON.stringify(payments)) };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi đọc lịch sử thanh toán' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc lịch sử thanh toán') };
   }
 }
 
@@ -515,7 +516,7 @@ export async function getPurchaseFormCatalogAction() {
     };
   } catch (error: any) {
     console.error('[getPurchaseFormCatalogAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tải danh mục' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tải danh mục') };
   }
 }
 
@@ -557,6 +558,6 @@ export async function createReorderDraftsAction() {
     return { ok: true, message: `Đã tạo ${created.length} đơn đặt hàng nháp: ${created.join(', ')}`, created };
   } catch (error: any) {
     console.error('[createReorderDraftsAction error]:', error);
-    return { ok: false, message: error.message || 'Không tạo được đơn đặt hàng' };
+    return { ok: false, message: publicError(error, 'Không tạo được đơn đặt hàng') };
   }
 }

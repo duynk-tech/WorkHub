@@ -12,6 +12,7 @@ describe('Payment allocations', () => {
   });
   it('subtracts returns before allocating a customer receipt and saves exact allocation', async () => {
     vi.spyOn(prisma.customerPayment, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma, '$queryRawUnsafe').mockResolvedValue([]);
     const order = { id: 1, customerId: 2, totalAmount: 100, returnedAmount: 40, paidAmount: 10, stockIssuedAt: null, status: 'CONFIRMED' };
     const tx = {
       customerOrder: { findMany: vi.fn().mockResolvedValue([order]), update: vi.fn().mockResolvedValue({ ...order, paidAmount: 60 }) },
@@ -25,6 +26,7 @@ describe('Payment allocations', () => {
   });
   it('uses supplier debt cost basis, not customer selling total', async () => {
     vi.spyOn(prisma.supplierPayment, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma, '$queryRawUnsafe').mockResolvedValue([]);
     const tx = { sparePartOrder: { findMany: vi.fn().mockResolvedValue([{ id: 4, subtotalVnd: 100, totalVnd: 170, paidAmount: 20 }]), update: vi.fn() }, supplierPayment: { create: vi.fn().mockResolvedValue({ id: 7 }) }, auditLog: { create: vi.fn() } };
     vi.spyOn(prisma, '$transaction').mockImplementation(async (fn: any) => fn(tx));
     const payment = await recordSupplierPayment({ supplier: 'Supplier', amount: 100 }, 1);

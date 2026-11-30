@@ -1,4 +1,5 @@
 'use server';
+import { publicError } from '@/server/lib/public-error';
 import { computeOrderDebt } from '@/lib/customer-debt';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, can } from '@/server/auth/context';
@@ -46,7 +47,7 @@ export async function saveCustomerWorkspaceAction(customerId: number, kind: 'pro
     }, { isolationLevel: 'Serializable' });
     revalidatePath(`/customers/${customerId}`);
     return { ok: true, message: 'Đã lưu.' };
-  } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Không thể lưu.' }; }
+  } catch (e) { return { ok: false, message: publicError(e, 'Không thể lưu.') }; }
 }
 export async function exportCustomerReportAction(customerId: number) {
   const ctx = await access(customerId, false);
@@ -83,5 +84,5 @@ export async function allocateCustomerCreditAction(customerId: number, raw: unkn
     }, { isolationLevel: 'Serializable' });
     revalidatePath(`/customers/${customerId}`); revalidatePath('/sales'); revalidatePath('/reports');
     return { ok: true, message: 'Đã phân bổ tiền vào đơn.' };
-  } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Không phân bổ được.' }; }
+  } catch (e) { return { ok: false, message: publicError(e, 'Không phân bổ được.') }; }
 }

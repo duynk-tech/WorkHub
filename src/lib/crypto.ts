@@ -21,28 +21,29 @@ export function encryptSecret(plain: string): string {
   return `v1.${iv.toString('base64url')}.${tag.toString('base64url')}.${enc.toString('base64url')}`;
 }
 
+const ENCRYPTED = /^v1\.[\w-]{16}\.[\w-]{22}\.[\w-]*$/;
+
+/**
+ * Giải mã secret. Dữ liệu cũ chưa mã hóa được trả nguyên; chuỗi đã mã hóa mà không giải mã được
+ * (vd. sai APP_ENCRYPTION_KEY) thì báo lỗi, không bao giờ trả chuỗi mã hóa để dùng nhầm làm khóa.
+ */
 export function decryptSecret(payload: string): string {
-  if (!payload) return '';
-  const parts = payload.split('.');
-  if (parts.length !== 4 || parts[0] !== 'v1') return payload; // dữ liệu cũ chưa mã hóa
-  try {
-    const [, iv, tag, data] = parts;
-    const decipher = crypto.createDecipheriv('aes-256-gcm', getKey(), Buffer.from(iv, 'base64url'));
-    decipher.setAuthTag(Buffer.from(tag, 'base64url'));
-    return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
-  } catch (err) {
-    console.error('[crypto] decryptSecret failed:', err);
-    return payload;
-  }
+  return ENCRYPTED.test(payload) ? decryptSecretStrict(payload) : payload;
 }
 
 /** Như decryptSecret nhưng báo lỗi khi không giải mã được, không bao giờ trả về chuỗi mã hóa. */
 export function decryptSecretStrict(payload: string): string {
   const [version, iv, tag, data, extra] = payload.split('.');
   if (version !== 'v1' || !iv || !tag || !data || extra !== undefined) throw new Error('Dữ liệu mã hóa không hợp lệ');
-  const decipher = crypto.createDecipheriv('aes-256-gcm', getKey(), Buffer.from(iv, 'base64url'), { authTagLength: 16 });
-  decipher.setAuthTag(Buffer.from(tag, 'base64url'));
-  return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
+  const key = getKey();
+  try {
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64url'), { authTagLength: 16 });
+    decipher.setAuthTag(Buffer.from(tag, 'base64url'));
+    return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
+  } catch {
+    // Thông báo của thư viện mã hóa không có ích cho người dùng; không kèm dữ liệu
+    throw new Error('Không giải mã được dữ liệu (có thể được tạo ở môi trường khác)');
+  }
 }
 
 export function sha256(input: string): string {

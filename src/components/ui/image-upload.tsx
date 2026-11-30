@@ -76,7 +76,7 @@ export function ImageUpload({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+        accept="image/png,image/jpeg,image/webp,image/gif"
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
@@ -375,7 +375,7 @@ export function MultiImageUpload({
         ref={fileInputRef}
         type="file"
         multiple
-        accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+        accept="image/png,image/jpeg,image/webp,image/gif"
         style={{ display: 'none' }}
         onChange={(e) => {
           handleFiles(e.target.files);

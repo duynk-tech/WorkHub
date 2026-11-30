@@ -1,4 +1,3 @@
-import 'server-only';
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import { request } from 'node:https';
@@ -32,17 +31,31 @@ export async function resolveOutboundTarget(raw: string, purpose: 'tool' | 'prov
   if (url.protocol !== 'https:' || url.username || url.password || !allowed.includes(url.origin)) {
     throw new Error(`Endpoint chưa được cho phép trong ${purpose === 'tool' ? 'AI_TOOL_ALLOWED_ORIGINS' : 'AI_PROVIDER_ALLOWED_ORIGINS'} (chỉ HTTPS)`);
   }
+  return { url, address: await resolvePublic(url) };
+}
+
+async function resolvePublic(url: URL) {
   const hostname = url.hostname.replace(/^\[|\]$/g, '');
   const addresses = await lookup(hostname, { all: true, verbatim: true });
   if (!addresses.length || addresses.some((a) => !isPublicAddress(a.address))) {
     throw new Error('Không được truy cập địa chỉ mạng nội bộ hoặc đặc biệt');
   }
-  return { url, address: addresses[0] };
+  return addresses[0];
+}
+
+/** Kiểm tra URL webhook: chỉ HTTPS cổng 443, không kèm tài khoản, không trỏ vào mạng nội bộ. */
+export async function resolveWebhookTarget(raw: string) {
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new Error('URL webhook không hợp lệ'); }
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) {
+    throw new Error('URL webhook phải dùng https:// cổng mặc định và không chứa tài khoản');
+  }
+  return { url, address: await resolvePublic(url) };
 }
 
 /** Pin validated DNS for the TLS connection, bound response size and never follow redirects. */
-async function pinnedRequest(raw: string, method: string, headers: Record<string, string>, body: string | undefined, purpose: 'tool' | 'provider') {
-  const { url, address } = await resolveOutboundTarget(raw, purpose);
+async function pinnedRequest(raw: string, method: string, headers: Record<string, string>, body: string | undefined, purpose: 'tool' | 'provider' | 'webhook') {
+  const { url, address } = purpose === 'webhook' ? await resolveWebhookTarget(raw) : await resolveOutboundTarget(raw, purpose);
   const maxBytes = purpose === 'provider' ? 1024 * 1024 : 256 * 1024;
   if (body && Buffer.byteLength(body) > maxBytes) throw new Error('Nội dung gửi quá lớn');
   for (const key of Object.keys(headers)) {
@@ -93,4 +106,9 @@ export async function outboundToolRequest(raw: string, method: string, headers: 
 export async function outboundProviderFetch(raw: string, options: RequestInit = {}) {
   if (options.body !== undefined && typeof options.body !== 'string') throw new Error('Body không hợp lệ');
   return pinnedRequest(raw, options.method || 'GET', Object.fromEntries(new Headers(options.headers).entries()), options.body as string | undefined, 'provider');
+}
+
+/** Gửi webhook tới địa chỉ đã kiểm tra; kết nối bị ghim vào đúng IP đó để chống đổi DNS. */
+export function webhookRequest(raw: string, headers: Record<string, string>, body: string) {
+  return pinnedRequest(raw, 'POST', headers, body, 'webhook');
 }

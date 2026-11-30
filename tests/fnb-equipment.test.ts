@@ -181,11 +181,11 @@ describe('F&B Equipment Management Service', () => {
           ownershipType: 'RENTAL',
           status: 'OPERATING',
           OR: expect.arrayContaining([
-            { name: { contains: 'Taylor' } },
-            { machineCode: { contains: 'Taylor' } },
-            { serialNumber: { contains: 'Taylor' } },
-            { brand: { contains: 'Taylor' } },
-            { model: { contains: 'Taylor' } },
+            { name: { contains: 'Taylor', mode: 'insensitive' } },
+            { machineCode: { contains: 'Taylor', mode: 'insensitive' } },
+            { serialNumber: { contains: 'Taylor', mode: 'insensitive' } },
+            { brand: { contains: 'Taylor', mode: 'insensitive' } },
+            { model: { contains: 'Taylor', mode: 'insensitive' } },
           ]),
         }),
       })

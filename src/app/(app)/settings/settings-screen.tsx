@@ -89,7 +89,7 @@ function ImageUploadInput({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+          accept="image/png,image/jpeg,image/webp,image/gif"
           style={{ display: 'none' }}
           onChange={handleFileChange}
         />
@@ -1312,7 +1312,7 @@ export function SettingsScreen({
                 <Button size="sm" variant="secondary" onClick={() => setLeaveTypeModal({
                   code: '', name: '', description: '', defaultDaysPerYear: 0, isPaid: true, deductsBalance: false,
                   requiresAttachment: false, allowHalfDay: true, minAdvanceDays: 1, maxConsecutiveDays: null,
-                  color: 'var(--info)', isActive: true,
+                  color: '#3b82f6', isActive: true,
                 })}>
                   <Plus /> Thêm loại nghỉ
                 </Button>

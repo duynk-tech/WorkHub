@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import { headers } from 'next/headers';
 import { Inter } from 'next/font/google';
 import { ToastProvider } from '@/components/ui/toast';
 import { themeScript } from '@/components/ui/theme-toggle';
@@ -32,15 +33,16 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: 'var(--text-strong)' },
+    { media: '(prefers-color-scheme: dark)', color: '#020617' },
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="vi" className={appFont.variable} suppressHydrationWarning>
       <head>
-        <Script id="workhub-theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Script id="workhub-theme-init" strategy="beforeInteractive" nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body suppressHydrationWarning>
         <ToastProvider>{children}</ToastProvider>

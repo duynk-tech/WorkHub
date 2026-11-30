@@ -205,7 +205,7 @@ export function MediaPickerModal({
             ref={fileInputRef}
             type="file"
             multiple={multiple}
-            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+            accept="image/png,image/jpeg,image/webp,image/gif"
             style={{ display: 'none' }}
             onChange={handleUpload}
           />

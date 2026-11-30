@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { writeAudit, diffFields } from '@/server/lib/audit';
 import { prisma } from '@/lib/prisma';
@@ -57,7 +58,7 @@ export async function saveCustomerAction(id: number | null, input: SaveCustomerI
     return { ok: true, message: id ? 'Cập nhật khách hàng thành công' : 'Thêm khách hàng mới thành công', customer };
   } catch (error: any) {
     console.error('[saveCustomerAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu thông tin khách hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu thông tin khách hàng') };
   }
 }
 
@@ -74,7 +75,7 @@ export async function deleteCustomerAction(id: number) {
     return { ok: true, message: 'Đã xóa khách hàng' };
   } catch (error: any) {
     console.error('[deleteCustomerAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa khách hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa khách hàng') };
   }
 }
 
@@ -104,7 +105,7 @@ export async function saveCustomerOrderAction(id: number | null, input: SaveCust
     return { ok: true, message: id ? 'Cập nhật đơn hàng thành công' : 'Tạo đơn hàng mới thành công', order };
   } catch (error: any) {
     console.error('[saveCustomerOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu đơn hàng') };
   }
 }
 
@@ -120,7 +121,7 @@ export async function deleteCustomerOrderAction(id: number, customerId: number) 
     return { ok: true, message: 'Đã xóa đơn hàng' };
   } catch (error: any) {
     console.error('[deleteCustomerOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa đơn hàng') };
   }
 }
 
@@ -138,7 +139,7 @@ export async function cancelCustomerOrderAction(id: number) {
     return { ok: true, message: 'Đã hủy đơn hàng' };
   } catch (error: any) {
     console.error('[cancelCustomerOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi hủy đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi hủy đơn hàng') };
   }
 }
 
@@ -179,7 +180,7 @@ export async function saveCustomerQuotationAction(
     };
   } catch (error: any) {
     console.error('[saveCustomerQuotationAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu báo giá' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu báo giá') };
   }
 }
 
@@ -196,7 +197,7 @@ export async function deleteCustomerQuotationAction(id: number, customerId: numb
     return { ok: true, message: 'Đã xóa báo giá' };
   } catch (error: any) {
     console.error('[deleteCustomerQuotationAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa báo giá' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa báo giá') };
   }
 }
 
@@ -225,7 +226,7 @@ export async function convertQuotationToOrderAction(
     };
   } catch (error: any) {
     console.error('[convertQuotationToOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi chốt báo giá thành đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi chốt báo giá thành đơn hàng') };
   }
 }
 
@@ -243,7 +244,7 @@ export async function getOrderFulfillmentAction(orderId: number) {
     };
   } catch (error: any) {
     console.error('[getOrderFulfillmentAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đọc thông tin đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc thông tin đơn hàng') };
   }
 }
 
@@ -257,7 +258,7 @@ export async function getSalesOrderDetailAction(orderId: number) {
     return { ok: true, message: '', data: JSON.parse(JSON.stringify(data)) };
   } catch (error: any) {
     console.error('[getSalesOrderDetailAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đọc chi tiết đơn hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc chi tiết đơn hàng') };
   }
 }
 
@@ -270,7 +271,7 @@ export async function getCustomerOrderContextAction(customerId: number) {
     return { ok: true, message: '', data: JSON.parse(JSON.stringify(data)) };
   } catch (error: any) {
     console.error('[getCustomerOrderContextAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đọc dữ liệu khách hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc dữ liệu khách hàng') };
   }
 }
 
@@ -313,7 +314,7 @@ export async function issueOrderStockAction(
     return { ok: true, message: `Đã ${parts.join(' và ')}` };
   } catch (error: any) {
     console.error('[issueOrderStockAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xuất kho giao hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xuất kho giao hàng') };
   }
 }
 
@@ -342,7 +343,7 @@ export async function createSupplierOrderAction(
     };
   } catch (error: any) {
     console.error('[createSupplierOrderAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tạo phiếu đặt hàng nhà cung cấp' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tạo phiếu đặt hàng nhà cung cấp') };
   }
 }
 
@@ -365,7 +366,7 @@ export async function recordCustomerPaymentAction(input: SaveCustomerPaymentInpu
     };
   } catch (error: any) {
     console.error('[recordCustomerPaymentAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi ghi nhận thanh toán' };
+    return { ok: false, message: publicError(error, 'Lỗi khi ghi nhận thanh toán') };
   }
 }
 
@@ -384,7 +385,7 @@ export async function deleteCustomerPaymentAction(id: number, customerId: number
     return { ok: true, message: 'Đã xóa phiếu thu và hoàn lại công nợ' };
   } catch (error: any) {
     console.error('[deleteCustomerPaymentAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa phiếu thu' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phiếu thu') };
   }
 }
 
@@ -412,7 +413,7 @@ export async function createCustomerReturnAction(input: SaveCustomerReturnInput)
     };
   } catch (error: any) {
     console.error('[createCustomerReturnAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lập phiếu trả hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lập phiếu trả hàng') };
   }
 }
 
@@ -431,7 +432,7 @@ export async function deleteCustomerReturnAction(id: number, customerId: number)
     return { ok: true, message: 'Đã xóa phiếu trả hàng và hoàn lại công nợ' };
   } catch (error: any) {
     console.error('[deleteCustomerReturnAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa phiếu trả hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phiếu trả hàng') };
   }
 }
 
@@ -456,7 +457,7 @@ export async function getOrderFormCatalogAction() {
     };
   } catch (error: any) {
     console.error('[getOrderFormCatalogAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tải danh mục hàng' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tải danh mục hàng') };
   }
 }
 
@@ -492,7 +493,7 @@ export async function getQuotationFormCatalogAction() {
     };
   } catch (error: any) {
     console.error('[getQuotationFormCatalogAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tải dữ liệu báo giá' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tải dữ liệu báo giá') };
   }
 }
 
@@ -528,6 +529,6 @@ export async function expireQuotationsAction(ids: number[]) {
         : `Đã chuyển ${targets.length} báo giá sang hết hiệu lực`,
     };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi cập nhật báo giá' };
+    return { ok: false, message: publicError(error, 'Lỗi khi cập nhật báo giá') };
   }
 }

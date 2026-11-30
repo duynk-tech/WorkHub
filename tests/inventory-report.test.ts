@@ -74,14 +74,17 @@ describe('Xuất file báo cáo', () => {
   it('có đủ các dòng tổng hợp và chi tiết', () => {
     const csv = reportToCsv(report);
     expect(csv).toContain('Lãi gộp;8000000');
-    expect(csv).toContain('Lãi thuần;7000000');
+    // Dòng này thay cho "Lãi thuần" cũ; con số phải giữ nguyên
+    expect(csv).toMatch(/^Lợi nhuận sau chi phí xuất kho đã ghi nhận[^;]*;7000000$/m);
     expect(csv).toContain('Chiết khấu;500000');
     expect(csv).toContain('Thuế VAT;1600000');
     expect(csv).toContain('Số đơn bán hàng;2');
     expect(csv).toContain('CHI PHÍ XUẤT KHO THEO LÝ DO');
     expect(csv).toContain('Hủy hàng hư hỏng');
-    expect(csv).toContain('CHI TIẾT THEO MẶT HÀNG');
-    expect(csv).toContain('Giá bán TB');
-    expect(csv).toContain('Đơn giá vốn thực tế (đã gồm phí)');
+    expect(csv).toContain('TỔNG HỢP DOANH THU & GIÁ VỐN PHỤ TÙNG');
+    expect(csv).toContain('Đơn giá bán bình quân');
+    expect(csv).toContain('Giá vốn bình quân/đơn vị');
+    // Giá bán bình quân 4.000.000, chiết khấu 500.000, doanh thu 16.000.000, giá vốn bình quân 2.000.000
+    expect(csv).toContain('SP-0001;"Gioăng cao su; loại A";Cái;10;20000000;4;4000000;500000;16000000;2000000;');
   });
 });

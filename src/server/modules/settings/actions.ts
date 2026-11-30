@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { outboundProviderFetch } from '@/server/security/outbound-http';
 
 import { execFile } from 'node:child_process';
@@ -219,7 +220,7 @@ export async function saveHolidayAction(id: number | null, date: string, name: s
     revalidatePath('/settings');
     return { ok: true, message: 'Đã lưu ngày lễ' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu ngày lễ thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu ngày lễ thất bại') };
   }
 }
 
@@ -241,7 +242,7 @@ export async function saveWorkShiftAction(id: number | null, data: {
     revalidatePath('/settings');
     return { ok: true, message: 'Đã lưu ca làm việc' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu ca làm việc thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu ca làm việc thất bại') };
   }
 }
 
@@ -251,6 +252,8 @@ export async function saveLeaveTypeAction(id: number | null, data: {
   minAdvanceDays: number; maxConsecutiveDays: number | null; color: string; isActive: boolean;
 }): Promise<Result> {
   await requirePermission('FEATURE_LEAVE_TYPE_MANAGE');
+  // Màu được ghép thêm độ trong suốt khi hiển thị nên phải là mã hex đầy đủ
+  if (!/^#[0-9a-fA-F]{6}$/.test(data.color)) return { ok: false, message: 'Màu không hợp lệ, hãy chọn lại' };
   try {
     if (id) await prisma.leaveType.update({ where: { id }, data });
     else await prisma.leaveType.create({ data });
@@ -258,7 +261,7 @@ export async function saveLeaveTypeAction(id: number | null, data: {
     revalidatePath('/leaves');
     return { ok: true, message: 'Đã lưu loại nghỉ phép' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu loại nghỉ phép thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu loại nghỉ phép thất bại') };
   }
 }
 
@@ -379,7 +382,7 @@ export async function saveCustomToolAction(
     revalidatePath('/settings/integrations');
     return { ok: true, message: 'Đã lưu công cụ tùy chỉnh', tool: saved };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu công cụ tùy chỉnh thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu công cụ tùy chỉnh thất bại') };
   }
 }
 
@@ -391,7 +394,7 @@ export async function deleteCustomToolAction(toolId: string): Promise<Result> {
     revalidatePath('/settings/integrations');
     return ok ? { ok: true, message: 'Đã xóa công cụ tùy chỉnh' } : { ok: false, message: 'Không tìm thấy công cụ' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Xóa công cụ thất bại' };
+    return { ok: false, message: publicError(e, 'Xóa công cụ thất bại') };
   }
 }
 
@@ -403,7 +406,7 @@ export async function toggleCustomToolAction(toolId: string, isActive: boolean):
     revalidatePath('/settings/integrations');
     return ok ? { ok: true, message: `Đã ${isActive ? 'bật' : 'tắt'} công cụ` } : { ok: false, message: 'Không tìm thấy công cụ' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Thao tác thất bại' };
+    return { ok: false, message: publicError(e, 'Thao tác thất bại') };
   }
 }
 
@@ -420,7 +423,7 @@ export async function testCustomToolAction(
     }
     return { ok: true, message: 'Thực thi thành công', data: result.data };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lỗi khi test công cụ', error: String(e) };
+    return { ok: false, message: publicError(e, 'Lỗi khi test công cụ') };
   }
 }
 
@@ -564,7 +567,7 @@ export async function fetchLlmModelsAction(
   } catch (e) {
     return {
       ok: false,
-      message: e instanceof Error ? e.message : 'Không thể kết nối tới máy chủ AI',
+      message: publicError(e, 'Không thể kết nối tới máy chủ AI'),
       models: PRESET_LLM_MODELS,
     };
   }

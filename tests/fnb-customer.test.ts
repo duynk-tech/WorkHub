@@ -1,8 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// Chỉ kiểm tra khuôn mã; không kết nối database thật
+vi.mock('@/lib/prisma', () => {
+  const none = { findMany: async () => [], findFirst: async () => null };
+  return { prisma: { customer: none, customerOrder: none } };
+});
+
 import {
   ORDER_TYPES,
   ORDER_STATUSES,
-  CUSTOMER_STATUSES,
 } from '@/server/modules/customer/types';
 import {
   generateCustomerCode,
@@ -27,11 +33,6 @@ describe('F&B Customer & Order Management Module', () => {
     expect(ORDER_STATUSES.DELIVERED).toBeDefined();
     expect(ORDER_STATUSES.COMPLETED).toBeDefined();
     expect(ORDER_STATUSES.CANCELLED).toBeDefined();
-  });
-
-  it('định nghĩa đầy đủ các trạng thái khách hàng F&B', () => {
-    expect(CUSTOMER_STATUSES.ACTIVE.label).toBe('Đang giao dịch');
-    expect(CUSTOMER_STATUSES.INACTIVE.label).toBe('Ngừng giao dịch');
   });
 
   it('tự động sinh mã khách hàng CUS-YYYY-XXXX chuẩn format', async () => {

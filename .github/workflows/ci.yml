@@ -1,0 +1,60 @@
+name: CI
+
+# Chỉ chạy trên máy của GitHub, không dùng secret và không kết nối database thật.
+# KHÔNG đổi sang self-hosted hoặc pull_request_target: repo công khai, ai cũng có thể gửi pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Địa chỉ không tồn tại: test nào lỡ gọi database sẽ báo lỗi ngay
+  DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/ci
+  DIRECT_URL: postgresql://ci:ci@127.0.0.1:1/ci
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  check:
+    name: Kiểu, test, build và gói phụ thuộc
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run --testTimeout=30000
+      - run: npx next build
+      # Còn 3 cảnh báo mức cao cần nâng phiên bản lớn; nâng xong thì đổi thành --audit-level=high
+      - run: npm audit --omit=dev --audit-level=critical
+
+  codeql:
+    name: Quét bảo mật CodeQL
+    # Pull request từ fork không có quyền ghi kết quả quét
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

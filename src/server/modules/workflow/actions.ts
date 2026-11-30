@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -150,7 +151,7 @@ export async function simulateWorkflowAction(definitionId: number, requesterId: 
   try {
     return { ok: true as const, steps: await simulateWorkflow(definitionId, requesterId, context) };
   } catch (e) {
-    return { ok: false as const, message: e instanceof Error ? e.message : 'Mô phỏng thất bại' };
+    return { ok: false as const, message: publicError(e, 'Mô phỏng thất bại') };
   }
 }
 

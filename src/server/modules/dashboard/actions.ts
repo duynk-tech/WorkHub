@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -126,7 +127,7 @@ export async function saveDashboardBoardAction(input: z.infer<typeof saveBoardSc
     revalidatePath('/dashboard');
     return { ok: true, message: 'Đã tạo bảng Dashboard mới', boardId: created.id };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Không thể lưu bảng Dashboard' };
+    return { ok: false, message: publicError(e, 'Không thể lưu bảng Dashboard') };
   }
 }
 

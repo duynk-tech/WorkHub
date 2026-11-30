@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   '/api/mcp',
   '/api/cron',
   '/api/health',
+  '/api/csp-report',
   '/api/space3d/public',
   '/api/space3d/ai-chat', // Trợ lý AI tư vấn sản phẩm cho khách tham quan (có giới hạn tần suất)
 ];
@@ -25,6 +26,34 @@ const PUBLIC_EXACT_PATHS = new Set([
   '/oauth/authorize',
 ]);
 
+/**
+ * CSP ở chế độ CHỈ BÁO CÁO: trình duyệt không chặn gì, chỉ báo vi phạm về /api/csp-report.
+ * Xem báo cáo khoảng một tuần (nhất là phần 3D, in ấn, Realtime) rồi mới bật chặn.
+ */
+function withCsp(req: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co",
+    "media-src 'self' blob: data: https://*.supabase.co",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+    'report-uri /api/csp-report',
+  ].join('; ');
+  const headers = new Headers(req.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('content-security-policy-report-only', csp);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set('Content-Security-Policy-Report-Only', csp);
+  return res;
+}
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = (req.headers.get('host') || '').toLowerCase();
@@ -36,7 +65,9 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (PUBLIC_EXACT_PATHS.has(pathname) || PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
+  if (PUBLIC_EXACT_PATHS.has(pathname) || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return withCsp(req);
+  }
 
   // Chỉ kiểm tra sự hiện diện của cookie ở tầng middleware (Edge).
   // Việc xác thực chữ ký và quyền do layout/server action thực hiện.
@@ -47,7 +78,7 @@ export function middleware(req: NextRequest) {
     url.searchParams.set('next', pathname);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  return withCsp(req);
 }
 
 export const config = {

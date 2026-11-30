@@ -1,4 +1,5 @@
 'use server';
+import { publicError } from '@/server/lib/public-error';
 import { requireAuth, can } from '@/server/auth/context';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
@@ -23,6 +24,6 @@ export async function quickSaleAction(input: unknown) {
     for (const path of ['/sales', '/customers', '/spare-parts', '/reports', '/dashboard']) revalidatePath(path);
     return { ok: true as const, order };
   } catch (error) {
-    return { ok: false as const, message: error instanceof Error ? error.message : 'Không thể thanh toán.' };
+    return { ok: false as const, message: publicError(error, 'Không thể thanh toán.') };
   }
 }

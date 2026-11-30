@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { clientIp } from '@/lib/client-ip';
 import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
@@ -36,7 +37,7 @@ export async function checkInstallStatus() {
       ok: false as const,
       installed: false,
       seeded: false,
-      error: e instanceof Error ? e.message : 'Không kết nối được database',
+      error: publicError(e, 'Không kết nối được database'),
     };
   }
 }

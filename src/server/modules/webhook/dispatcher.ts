@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
-import { hmacSha256 } from '@/lib/crypto';
+import { decryptSecret, hmacSha256 } from '@/lib/crypto';
+import { webhookRequest } from '@/server/security/outbound-http';
 import crypto from 'node:crypto';
 
 export type WebhookEvent =
@@ -58,17 +59,11 @@ export async function dispatchOutboundWebhook(
           'X-WorkHub-Delivery': deliveryId,
         };
 
-        if (wh.secret && wh.secret.trim()) {
-          headers['X-WorkHub-Signature'] = hmacSha256(wh.secret.trim(), payload);
-        }
-
         try {
-          const res = await fetch(wh.url, {
-            method: 'POST',
-            headers,
-            body: payload,
-            signal: AbortSignal.timeout(10000),
-          });
+          // Không giải mã được secret thì không gửi: bên nhận sẽ thấy chữ ký sai hoặc thiếu
+          const secret = wh.secret ? decryptSecret(wh.secret).trim() : '';
+          if (secret) headers['X-WorkHub-Signature'] = hmacSha256(secret, payload);
+          const res = await webhookRequest(wh.url, headers, payload);
 
           await prisma.outboundWebhook.update({
             where: { id: wh.id },

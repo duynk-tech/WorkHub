@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import crypto from 'crypto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -100,7 +101,7 @@ export async function uploadAvatarAction(formData: FormData): Promise<ProfileAct
 
     return { ok: true, message: 'Cập nhật ảnh đại diện thành công', url: avatarUrl };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Tải lên ảnh thất bại';
+    const message = publicError(err, 'Tải lên ảnh thất bại');
     return { ok: false, message };
   }
 }
@@ -132,7 +133,7 @@ export async function setAvatarUrlAction(url: string | null): Promise<ProfileAct
       url: url ?? undefined,
     };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Thao tác thất bại';
+    const message = publicError(err, 'Thao tác thất bại');
     return { ok: false, message };
   }
 }
@@ -195,7 +196,7 @@ export async function updateContactInfoAction(data: {
 
     return { ok: true, message: 'Đã cập nhật thông tin cá nhân' };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Cập nhật thất bại';
+    const message = publicError(err, 'Cập nhật thất bại');
     return { ok: false, message };
   }
 }

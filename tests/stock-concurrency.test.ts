@@ -11,6 +11,7 @@ describe('Stock issuance guards', () => {
   });
   it('aborts when a competing issue has consumed stock after the initial read', async () => {
     vi.spyOn(prisma.inventoryTransaction, 'findFirst').mockResolvedValue(null);
+    vi.spyOn(prisma.inventoryTransaction, 'findMany').mockResolvedValue([]);
     vi.spyOn(prisma.systemSetting, 'findUnique').mockResolvedValue(null);
     const tx = {
       inventoryStock: { findUnique: vi.fn().mockResolvedValue({ quantity: 5 }), updateMany: vi.fn().mockResolvedValue({ count: 0 }) },

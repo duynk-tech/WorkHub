@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -132,7 +133,7 @@ export async function saveAssetAction(id: number | null, raw: unknown): Promise<
     revalidatePath('/assets');
     return { ok: true, message: `Đã tạo thiết bị ${asset.assetCode}`, id: asset.id };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi lưu thiết bị' };
+    return { ok: false, message: publicError(err, 'Lỗi khi lưu thiết bị') };
   }
 }
 
@@ -203,7 +204,7 @@ export async function assignAssetAction(
     revalidatePath(`/assets/${assetId}`);
     return { ok: true, message: `Đã cấp phát thiết bị ${asset.assetCode} thành công` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi cấp phát thiết bị' };
+    return { ok: false, message: publicError(err, 'Lỗi khi cấp phát thiết bị') };
   }
 }
 
@@ -272,7 +273,7 @@ export async function revokeAssetAction(
     revalidatePath(`/assets/${assetId}`);
     return { ok: true, message: `Đã thu hồi thiết bị ${asset.assetCode} về kho` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi thu hồi thiết bị' };
+    return { ok: false, message: publicError(err, 'Lỗi khi thu hồi thiết bị') };
   }
 }
 
@@ -336,7 +337,7 @@ export async function addUpgradeAction(
     revalidatePath(`/assets/${assetId}`);
     return { ok: true, message: `Đã ghi nhận nâng cấp ${data.component} cho thiết bị ${asset.assetCode}` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi ghi nhận nâng cấp' };
+    return { ok: false, message: publicError(err, 'Lỗi khi ghi nhận nâng cấp') };
   }
 }
 
@@ -392,7 +393,7 @@ export async function addMaintenanceAction(
     revalidatePath(`/assets/${assetId}`);
     return { ok: true, message: `Đã ghi nhận sự cố / gửi bảo hành cho thiết bị ${asset.assetCode}` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi gửi bảo hành / sửa chữa' };
+    return { ok: false, message: publicError(err, 'Lỗi khi gửi bảo hành / sửa chữa') };
   }
 }
 
@@ -445,7 +446,7 @@ export async function completeMaintenanceAction(
     revalidatePath(`/assets/${record.assetId}`);
     return { ok: true, message: 'Đã hoàn tất quá trình bảo hành / sửa chữa' };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi hoàn tất bảo hành' };
+    return { ok: false, message: publicError(err, 'Lỗi khi hoàn tất bảo hành') };
   }
 }
 
@@ -514,7 +515,7 @@ export async function liquidateAssetAction(
     revalidatePath(`/assets/${assetId}`);
     return { ok: true, message: `Đã hoàn tất thanh lý thiết bị ${asset.assetCode}` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi thanh lý thiết bị' };
+    return { ok: false, message: publicError(err, 'Lỗi khi thanh lý thiết bị') };
   }
 }
 
@@ -537,6 +538,6 @@ export async function deleteAssetAction(assetId: number): Promise<Result> {
     revalidatePath('/assets');
     return { ok: true, message: `Đã xóa thiết bị ${asset.assetCode}` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Lỗi khi xóa thiết bị' };
+    return { ok: false, message: publicError(err, 'Lỗi khi xóa thiết bị') };
   }
 }

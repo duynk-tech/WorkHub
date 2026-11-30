@@ -2,9 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getAppBranding } from '@/server/modules/settings/branding';
 import * as settingsService from '@/server/modules/settings/service';
 
-vi.mock('@/server/modules/settings/service', () => ({
-  getSetting: vi.fn(),
-}));
+vi.mock('@/server/modules/settings/service', () => {
+  const getSetting = vi.fn();
+  return {
+    getSetting,
+    cachedSettings: (_key: string, read: () => Promise<unknown>) => read(),
+    // Đọc cả nhóm qua cùng getSetting giả; undefined nghĩa là chưa cấu hình
+    getSettingsByKeys: async (keys: string[]) =>
+      Object.fromEntries(await Promise.all(keys.map(async (key) => [key, await getSetting(key, undefined)]))),
+  };
+});
 
 describe('App Branding Service (getAppBranding)', () => {
   beforeEach(() => {

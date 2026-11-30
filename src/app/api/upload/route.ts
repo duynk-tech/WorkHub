@@ -1,3 +1,4 @@
+import { publicError } from '@/server/lib/public-error';
 import { NextResponse, type NextRequest } from 'next/server';
 import crypto from 'crypto';
 import { requireAuth, can } from '@/server/auth/context';
@@ -12,7 +13,6 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',
   'image/webp': '.webp',
-  'image/svg+xml': '.svg',
   'image/gif': '.gif',
   'image/x-icon': '.ico',
   'image/vnd.microsoft.icon': '.ico',
@@ -38,24 +38,6 @@ function validateMagicBytes(buffer: Buffer, ext: string): boolean {
       buffer.toString('ascii', 8, 12) === 'WEBP'
     );
   }
-  if (ext === '.svg') {
-    const text = buffer.toString('utf8').toLowerCase();
-    // Chặn mã độc XSS trong SVG
-    const dangerousPatterns = [
-      /<script[\s>]/,
-      /javascript:/,
-      /onload\s*=/,
-      /onerror\s*=/,
-      /onclick\s*=/,
-      /<foreignobject[\s>]/,
-      /<iframe[\s>]/,
-    ];
-    for (const pattern of dangerousPatterns) {
-      if (pattern.test(text)) return false;
-    }
-    return text.includes('<svg');
-  }
-
   // ICO
   if (ext === '.ico') {
     return buffer[0] === 0x00 && buffer[1] === 0x00 && (buffer[2] === 0x01 || buffer[2] === 0x02);
@@ -94,7 +76,7 @@ export async function POST(req: NextRequest) {
     const ext = ALLOWED_MIME_TYPES[mimeType];
     if (!ext) {
       return NextResponse.json(
-        { error: 'Định dạng tệp không được hỗ trợ. Vui lòng chọn ảnh PNG, JPG, WebP, SVG hoặc GIF.' },
+        { error: 'Định dạng tệp không được hỗ trợ. Vui lòng chọn ảnh PNG, JPG, WebP hoặc GIF.' },
         { status: 400 }
       );
     }
@@ -123,7 +105,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, url: uploaded.url, filename });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Tải lên thất bại';
+    const message = publicError(err, 'Tải lên thất bại');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { publicError } from '@/server/lib/public-error';
 import { prisma } from '@/lib/prisma';
 import { fmtDate, fmtDateTime, dateOnly } from '@/lib/date';
 import { formatDays } from '@/lib/utils';
@@ -99,7 +100,7 @@ export async function handleZaloCommand(zaloUserId: string, text: string): Promi
       const ctx = await buildAuthContextForEmployee(employee.id);
       if (!ctx) return { handled: true, reply: 'Tài khoản không được phép thực hiện' };
       try { await transitionTask(ctx, task.id, 'DONE'); }
-      catch (error) { return { handled: true, reply: error instanceof Error ? error.message : 'Không thể cập nhật công việc' }; }
+      catch (error) { return { handled: true, reply: publicError(error, 'Không thể cập nhật công việc') }; }
       return { handled: true, reply: `✅ Đã đánh dấu hoàn thành [${task.code}] ${task.title}` };
     }
 

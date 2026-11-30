@@ -209,7 +209,7 @@ export function MediaScreen() {
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               className="hidden"
               onChange={(e) => handleUploadFiles(e.target.files)}
             />

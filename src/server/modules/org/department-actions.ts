@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { assertCanPlaceDepartment, loadActorScope } from '@/server/auth/privilege';
@@ -53,7 +54,7 @@ export async function saveDepartmentAction(id: number | null, raw: DepartmentFor
     revalidatePath('/departments');
     return { ok: true, message: id ? 'Đã cập nhật phòng ban' : 'Đã tạo phòng ban mới' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Lưu phòng ban thất bại' };
+    return { ok: false, message: publicError(e, 'Lưu phòng ban thất bại') };
   }
 }
 
@@ -66,7 +67,7 @@ export async function deleteDepartmentAction(id: number): Promise<Result> {
     revalidatePath('/departments');
     return { ok: true, message: 'Đã xóa phòng ban' };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Xóa phòng ban thất bại' };
+    return { ok: false, message: publicError(e, 'Xóa phòng ban thất bại') };
   }
 }
 

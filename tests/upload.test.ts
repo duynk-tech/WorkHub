@@ -120,7 +120,7 @@ describe('File Upload & Static Serving API', () => {
       }
     });
 
-    it('chặn tệp SVG chứa mã script độc hại (Stored XSS)', async () => {
+    it('không nhận tệp SVG mới, dù nội dung là gì (Stored XSS)', async () => {
       vi.mocked(authContext.requireAuth).mockResolvedValue({ user: { id: 1 } } as any);
       vi.mocked(authContext.can).mockReturnValue(true);
 
@@ -137,7 +137,7 @@ describe('File Upload & Static Serving API', () => {
       const res = await POST(req);
       expect(res.status).toBe(400);
       const json = await res.json();
-      expect(json.error).toContain('chứa mã không an toàn');
+      expect(json.error).toContain('Định dạng tệp không được hỗ trợ');
     });
   });
 

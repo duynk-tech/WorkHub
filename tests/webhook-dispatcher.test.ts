@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { dispatchOutboundWebhook } from '@/server/modules/webhook/dispatcher';
-import { hmacSha256 } from '@/lib/crypto';
+import { encryptSecret, hmacSha256 } from '@/lib/crypto';
+import { webhookRequest } from '@/server/security/outbound-http';
 import { prisma } from '@/lib/prisma';
 
 vi.mock('@/lib/prisma', () => ({
@@ -12,16 +13,16 @@ vi.mock('@/lib/prisma', () => ({
   },
 }));
 
+// Kiểm tra địa chỉ và ghim IP được test riêng trong security-hardening.test.ts
+vi.mock('@/server/security/outbound-http', () => ({ webhookRequest: vi.fn() }));
+
 describe('Outbound Webhook Dispatcher', () => {
-  const originalFetch = global.fetch;
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  afterEach(() => {
-    global.fetch = originalFetch;
-  });
+  afterEach(() => vi.unstubAllEnvs());
 
   it('trả về mảng rỗng nếu không có webhook nào kích hoạt', async () => {
     vi.mocked(prisma.outboundWebhook.findMany).mockResolvedValue([]);
@@ -39,7 +40,7 @@ describe('Outbound Webhook Dispatcher', () => {
     vi.mocked(prisma.outboundWebhook.findMany).mockResolvedValue(mockWebhooks as never);
 
     let calledUrls: string[] = [];
-    global.fetch = vi.fn().mockImplementation(async (url: string) => {
+    vi.mocked(webhookRequest).mockImplementation(async (url) => {
       calledUrls.push(url);
       return { ok: true, status: 200 } as Response;
     });
@@ -62,9 +63,9 @@ describe('Outbound Webhook Dispatcher', () => {
     let capturedHeaders: Record<string, string> = {};
     let capturedBody = '';
 
-    global.fetch = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
-      capturedHeaders = init.headers as Record<string, string>;
-      capturedBody = init.body as string;
+    vi.mocked(webhookRequest).mockImplementation(async (_url, headers, body) => {
+      capturedHeaders = headers;
+      capturedBody = body;
       return { ok: true, status: 200 } as Response;
     });
 
@@ -93,7 +94,7 @@ describe('Outbound Webhook Dispatcher', () => {
     ];
     vi.mocked(prisma.outboundWebhook.findMany).mockResolvedValue(mockWebhooks as never);
 
-    global.fetch = vi.fn().mockRejectedValue(new Error('Network connection timeout'));
+    vi.mocked(webhookRequest).mockRejectedValue(new Error('Network connection timeout'));
 
     const results = await dispatchOutboundWebhook('task.completed', { id: 123 });
 
@@ -106,5 +107,21 @@ describe('Outbound Webhook Dispatcher', () => {
       where: { id: 20 },
       data: expect.objectContaining({ lastStatus: 0 }),
     });
+  });
+
+  it('ký bằng secret đã giải mã; không giải mã được thì không gửi', async () => {
+    vi.stubEnv('APP_ENCRYPTION_KEY', 'a'.repeat(64));
+    const hook = { id: 30, name: 'Hook', url: 'https://api.example.com', events: '*', secret: encryptSecret('khoa-that'), isActive: true };
+    vi.mocked(prisma.outboundWebhook.findMany).mockResolvedValue([hook] as never);
+    vi.mocked(webhookRequest).mockResolvedValue(new Response(null, { status: 204 }));
+
+    await dispatchOutboundWebhook('task.created', { id: 1 });
+    const [, headers, body] = vi.mocked(webhookRequest).mock.calls[0];
+    expect(headers['X-WorkHub-Signature']).toBe(hmacSha256('khoa-that', body));
+
+    vi.mocked(webhookRequest).mockClear();
+    vi.stubEnv('APP_ENCRYPTION_KEY', 'b'.repeat(64));
+    expect((await dispatchOutboundWebhook('task.created', { id: 1 }))[0].success).toBe(false);
+    expect(webhookRequest).not.toHaveBeenCalled();
   });
 });

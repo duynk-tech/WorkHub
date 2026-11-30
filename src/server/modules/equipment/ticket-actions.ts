@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { writeAudit } from '@/server/lib/audit';
 import { requireAuth, can } from '@/server/auth/context';
@@ -28,7 +29,7 @@ export async function listTicketsAction(filter: TicketFilter) {
     return { ok: true, message: '', tickets: JSON.parse(JSON.stringify(tickets)) };
   } catch (error: any) {
     console.error('[listTicketsAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đọc danh sách phiếu sự cố' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc danh sách phiếu sự cố') };
   }
 }
 
@@ -40,7 +41,7 @@ export async function getTicketAction(id: number) {
     if (!ticket) return { ok: false, message: 'Không tìm thấy phiếu sự cố' };
     return { ok: true, message: '', ticket: JSON.parse(JSON.stringify(ticket)) };
   } catch (error: any) {
-    return { ok: false, message: error.message || 'Lỗi khi đọc phiếu sự cố' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đọc phiếu sự cố') };
   }
 }
 
@@ -67,7 +68,7 @@ export async function saveTicketAction(id: number | null, input: SaveTicketInput
     };
   } catch (error: any) {
     console.error('[saveTicketAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi lưu phiếu sự cố' };
+    return { ok: false, message: publicError(error, 'Lỗi khi lưu phiếu sự cố') };
   }
 }
 
@@ -88,7 +89,7 @@ export async function assignTicketAction(id: number, assignedToId: number) {
     };
   } catch (error: any) {
     console.error('[assignTicketAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi phân công' };
+    return { ok: false, message: publicError(error, 'Lỗi khi phân công') };
   }
 }
 
@@ -111,7 +112,7 @@ export async function updateTicketStatusAction(id: number, status: string, resol
     };
   } catch (error: any) {
     console.error('[updateTicketStatusAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi cập nhật trạng thái' };
+    return { ok: false, message: publicError(error, 'Lỗi khi cập nhật trạng thái') };
   }
 }
 
@@ -127,7 +128,7 @@ export async function deleteTicketAction(id: number) {
     return { ok: true, message: 'Đã xóa phiếu sự cố' };
   } catch (error: any) {
     console.error('[deleteTicketAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi xóa phiếu sự cố' };
+    return { ok: false, message: publicError(error, 'Lỗi khi xóa phiếu sự cố') };
   }
 }
 
@@ -210,7 +211,7 @@ export async function closeTicketWithBillingAction(
     };
   } catch (error: any) {
     console.error('[closeTicketWithBillingAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi đóng phiếu' };
+    return { ok: false, message: publicError(error, 'Lỗi khi đóng phiếu') };
   }
 }
 
@@ -233,6 +234,6 @@ export async function getTicketFormCatalogAction() {
     };
   } catch (error: any) {
     console.error('[getTicketFormCatalogAction error]:', error);
-    return { ok: false, message: error.message || 'Lỗi khi tải danh mục' };
+    return { ok: false, message: publicError(error, 'Lỗi khi tải danh mục') };
   }
 }

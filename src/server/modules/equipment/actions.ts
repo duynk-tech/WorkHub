@@ -1,5 +1,6 @@
 'use server';
 
+import { publicError } from '@/server/lib/public-error';
 import { revalidatePath } from 'next/cache';
 import { requireAuth, can } from '@/server/auth/context';
 import { prisma } from '@/lib/prisma';
@@ -35,7 +36,7 @@ export async function saveEquipmentAction(id: number | null, input: SaveEquipmen
   } catch (err) {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Lỗi khi lưu thiết bị',
+      message: publicError(err, 'Lỗi khi lưu thiết bị'),
     };
   }
 }
@@ -53,7 +54,7 @@ export async function deleteEquipmentAction(id: number) {
   } catch (err) {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Lỗi khi xóa thiết bị',
+      message: publicError(err, 'Lỗi khi xóa thiết bị'),
     };
   }
 }
@@ -89,7 +90,7 @@ export async function saveCustomerAction(data: {
   } catch (err) {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Lỗi khi tạo khách hàng',
+      message: publicError(err, 'Lỗi khi tạo khách hàng'),
     };
   }
 }
@@ -124,7 +125,7 @@ export async function saveCustomerLocationAction(data: {
   } catch (err) {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Lỗi khi thêm điểm lắp đặt',
+      message: publicError(err, 'Lỗi khi thêm điểm lắp đặt'),
     };
   }
 }
@@ -186,7 +187,7 @@ export async function recordMaintenanceDoneAction(data: {
   } catch (err) {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Lỗi khi ghi nhận bảo dưỡng',
+      message: publicError(err, 'Lỗi khi ghi nhận bảo dưỡng'),
     };
   }
 }

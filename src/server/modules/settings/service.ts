@@ -21,6 +21,18 @@ function fallbackOnError<T>(fallback: T) {
   };
 }
 
+/** Secret không giải mã được thì coi như chưa cấu hình: tích hợp dừng lại, trang vẫn mở được. */
+function openSecret(key: string, value: string): string {
+  if (!value) return '';
+  try {
+    return decryptSecret(value);
+  } catch (error) {
+    if (strictRead.getStore()) throw error;
+    console.error(`[settings] không giải mã được "${key}", kiểm tra APP_ENCRYPTION_KEY`);
+    return '';
+  }
+}
+
 export function invalidateSettingsCache() {
   if (process.env.VITEST) return;
   try {
@@ -40,7 +52,7 @@ export async function getSettingsByKeys(keys: string[]): Promise<Record<string, 
   for (const row of rows) {
     const value = row.valueJson;
     if (row.isSecret && typeof value === 'string') {
-      out[row.key] = value ? decryptSecret(value) : '';
+      out[row.key] = openSecret(row.key, value);
     } else {
       out[row.key] = value;
     }
@@ -72,7 +84,7 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
   if (!row) return fallback;
   const value = row.valueJson as T;
   if (row.isSecret && typeof value === 'string') {
-    return (value ? decryptSecret(value) : '') as T;
+    return openSecret(key, value) as T;
   }
   return (value ?? fallback) as T;
 }

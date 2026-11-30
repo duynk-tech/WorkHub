@@ -1,3 +1,4 @@
+import { publicError } from '@/server/lib/public-error';
 import 'server-only';
 
 import { revalidatePath } from 'next/cache';
@@ -45,7 +46,7 @@ export async function previewLeaveDaysAction(startDate: string, endDate: string,
       skipped: result.skipped.map((s) => ({ date: s.date.toISOString().slice(0, 10), reason: s.reason })),
     };
   } catch (e) {
-    return { ok: false as const, message: e instanceof Error ? e.message : 'Không tính được số ngày nghỉ' };
+    return { ok: false as const, message: publicError(e, 'Không tính được số ngày nghỉ') };
   }
 }
 
@@ -213,7 +214,7 @@ export async function submitLeaveAction(id: number | null, raw: unknown, ctxOver
       id: result.request.id,
     };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Nộp đơn thất bại' };
+    return { ok: false, message: publicError(e, 'Nộp đơn thất bại') };
   }
 }
 
