@@ -99,7 +99,7 @@ export function QuotationsScreen({
       }
       setCatalog({ customers: (res as any).customers, spareParts: (res as any).spareParts, stockMachines: (res as any).stockMachines });
     }
-    void openModal();
+    setModalOpen(true);
   };
 
   const [modalOpen, setModalOpen] = useState(false);

@@ -100,7 +100,7 @@ export function PurchasesScreen({
       const r = res as any;
       setCatalog({ spareParts: r.spareParts, customers: r.customers, equipments: r.equipments });
     }
-    void openOrderModal();
+    setOrderModalOpen(true);
   };
 
   const [orderModalOpen, setOrderModalOpen] = useState(false);
