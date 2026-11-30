@@ -9,6 +9,9 @@
 --                        chỉ đúng nhân viên có JWT employee_id = <employeeId> được nghe
 --
 -- JWT nhân viên do server WorkHub ký (SUPABASE_JWT_SECRET) với claim `employee_id`.
+--
+-- Gọi auth.jwt() qua `(select auth.jwt())`: Postgres tính một lần cho cả truy vấn thay vì từng dòng
+-- (sửa cảnh báo "Auth RLS Initialization Plan" của Supabase Advisor).
 -- ============================================================================
 
 -- RLS trên realtime.messages đã được Supabase bật sẵn; role `postgres` không phải owner nên
@@ -33,7 +36,7 @@ with check (
   realtime.topic() like 'space:%'
   and realtime.messages.extension in ('broadcast', 'presence')
   -- nhân viên (employee_id) hoặc khách tham quan có token tạm (guest_key)
-  and (coalesce(auth.jwt() ->> 'employee_id', '') <> '' or coalesce(auth.jwt() ->> 'guest_key', '') <> '')
+  and (coalesce((select auth.jwt()) ->> 'employee_id', '') <> '' or coalesce((select auth.jwt()) ->> 'guest_key', '') <> '')
 );
 
 drop policy if exists "space3d_read_own_dm" on realtime.messages;
@@ -42,7 +45,7 @@ on realtime.messages
 for select
 to authenticated
 using (
-  realtime.topic() = 'dm:' || (auth.jwt() ->> 'employee_id')
+  realtime.topic() = 'dm:' || ((select auth.jwt()) ->> 'employee_id')
   and realtime.messages.extension = 'broadcast'
 );
 
