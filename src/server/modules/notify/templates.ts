@@ -24,6 +24,12 @@ export const BUILTIN_TEMPLATES: Record<string, { name: string; title: string; bo
     bodyTemplate: '📅 Lịch nghỉ lễ năm {{year}} chưa được thiết lập. Tết Nguyên Đán {{year}} rơi vào {{tet}}.\n\nVào Cài đặt → Ngày lễ, bấm "Tạo lịch năm {{year}}" để hệ thống gợi ý rồi xác nhận: {{link}}',
     variables: ['year', 'tet', 'link'],
   },
+  TASK_IMPORT_ASSIGNED: {
+    name: 'Giao nhiều việc cùng lúc (nhập Excel)',
+    title: 'Bạn được giao {{count}} công việc mới',
+    bodyTemplate: '📋 {{creator}} vừa giao cho bạn {{count}} công việc:\n{{items}}\n\nXem danh sách: {{link}}',
+    variables: ['count', 'creator', 'items', 'link'],
+  },
   REPORT_SCHEDULE: {
     name: 'Báo cáo định kỳ',
     title: '{{reportName}} — {{period}}',

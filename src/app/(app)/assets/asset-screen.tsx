@@ -32,9 +32,11 @@ import {
   Trash2,
   Package,
   Building2,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { Button, Card, Input, Select, SearchableSelect, Badge } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/modal';
+import { ImportExcelModal } from '@/components/domain/import-excel-modal';
 import { useToast } from '@/components/ui/toast';
 import {
   ASSET_CATEGORIES,
@@ -70,6 +72,7 @@ export function AssetScreen({
   employees,
   filter,
   canCreate,
+  canImport = false,
   canEdit,
   canAssign,
   canUpgrade,
@@ -84,6 +87,7 @@ export function AssetScreen({
   employees: { id: number; fullName: string; code: string; avatarUrl?: string | null; department?: { name: string } | null }[];
   filter: { search: string; category: string; status: string; departmentId?: number };
   canCreate?: boolean;
+  canImport?: boolean;
   canEdit?: boolean;
   canAssign?: boolean;
   canUpgrade?: boolean;
@@ -106,6 +110,7 @@ export function AssetScreen({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   // Modal states
+  const [importOpen, setImportOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editAsset, setEditAsset] = useState<any>(null);
   const [assignAsset, setAssignAsset] = useState<any>(null);
@@ -255,6 +260,8 @@ export function AssetScreen({
             </Button>
           )}
 
+          {canImport && <Button variant="secondary" onClick={() => setImportOpen(true)}><FileSpreadsheet /> Nhập Excel</Button>}
+          {canImport && <ImportExcelModal kind="assets" open={importOpen} onClose={() => setImportOpen(false)} />}
           {canCreate && (
             <Button variant="primary" onClick={() => setCreateModalOpen(true)}>
               <Plus style={{ width: 16, height: 16, marginRight: 6 }} />

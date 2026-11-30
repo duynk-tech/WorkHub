@@ -3,13 +3,14 @@
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  Plus, Pencil, KeyRound, Users, UserPlus, Filter, ChevronLeft, ChevronRight, Mail, Phone, ShieldCheck,
+  Plus, Pencil, KeyRound, Users, UserPlus, Filter, ChevronLeft, ChevronRight, Mail, Phone, ShieldCheck, FileSpreadsheet,
 } from 'lucide-react';
 import {
   Button, Card, CardBody, Badge, Field, Input, Select, SearchableSelect, Textarea, Avatar, EmptyState,
   SearchInput, Checkbox, PageHeader,
 } from '@/components/ui';
 import { Modal } from '@/components/ui/modal';
+import { ImportExcelModal } from '@/components/domain/import-excel-modal';
 import { useToast } from '@/components/ui/toast';
 import { EmployeeStatusBadge } from '@/components/domain/task-badges';
 import { EMPLOYMENT_TYPE, EMPLOYEE_STATUS } from '@/lib/enums';
@@ -52,6 +53,7 @@ export function EmployeeScreen({
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [importOpen, setImportOpen] = useState(false);
   const toast = useToast();
   const [pending, startTransition] = useTransition();
 
@@ -117,8 +119,14 @@ export function EmployeeScreen({
       <PageHeader
         title="Quản lý nhân sự"
         description={`${data.total} nhân sự trong phạm vi dữ liệu của bạn`}
-        actions={canManage ? <Button variant="primary" onClick={openCreate}><Plus /> Thêm nhân sự</Button> : undefined}
+        actions={canManage ? (
+          <>
+            <Button variant="secondary" onClick={() => setImportOpen(true)}><FileSpreadsheet /> Nhập Excel</Button>
+            <Button variant="primary" onClick={openCreate}><Plus /> Thêm nhân sự</Button>
+          </>
+        ) : undefined}
       />
+      {canManage && <ImportExcelModal kind="employees" open={importOpen} onClose={() => setImportOpen(false)} />}
 
       <Card>
         <CardBody style={{ padding: 14 }}>

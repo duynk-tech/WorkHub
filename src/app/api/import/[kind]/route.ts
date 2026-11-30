@@ -3,31 +3,27 @@ import ExcelJS from 'exceljs';
 import { revalidatePath } from 'next/cache';
 import { requireAuth, can } from '@/server/auth/context';
 import { writeAudit } from '@/server/lib/audit';
-import { IMPORT_DEFINITIONS, type ImportKind } from '@/server/modules/import/definitions';
+import { IMPORT_DEFINITIONS, IMPORT_META, isImportKind } from '@/server/modules/import/definitions';
 import { parseImportRows } from '@/server/modules/import/parse';
+import { resolveImport } from '@/server/modules/import/resolve';
 import { commitImport, type DuplicateMode } from '@/server/modules/import/commit';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const PERMISSION: Record<ImportKind, string> = {
-  customers: 'FEATURE_CUSTOMER_MANAGE',
-  'spare-parts': 'FEATURE_SPARE_PARTS_MANAGE',
-};
 const MAX_BYTES = 5 * 1024 * 1024;
-const MAX_ROWS = 5000;
 
 /**
  * Nhập Excel hai bước trên cùng một endpoint:
  *  - mode=preview: đọc và kiểm tra, KHÔNG ghi DB — trả số dòng hợp lệ, lỗi kèm số dòng.
- *  - mode=commit: đọc lại chính file đó và ghi (khách hàng / phụ tùng).
+ *  - mode=commit: đọc lại chính file đó và ghi; đối chiếu lại từ đầu nên dữ liệu đổi giữa hai bước vẫn an toàn.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ kind: string }> }) {
   const ctx = await requireAuth();
   const { kind } = await params;
-  if (!(kind in IMPORT_DEFINITIONS)) return NextResponse.json({ ok: false, message: 'Loại dữ liệu không hỗ trợ' }, { status: 404 });
-  const k = kind as ImportKind;
-  if (!can(ctx, PERMISSION[k])) return NextResponse.json({ ok: false, message: 'Bạn không có quyền nhập dữ liệu này' }, { status: 403 });
+  if (!isImportKind(kind)) return NextResponse.json({ ok: false, message: 'Loại dữ liệu không hỗ trợ' }, { status: 404 });
+  const meta = IMPORT_META[kind];
+  if (!meta.permissions.some((p) => can(ctx, p))) return NextResponse.json({ ok: false, message: 'Bạn không có quyền nhập dữ liệu này' }, { status: 403 });
 
   const form = await req.formData();
   const file = form.get('file');
@@ -50,33 +46,37 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ kin
   ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
     rows[rowNumber - 1] = (row.values as unknown[]).slice(1);
   });
-  if (rows.length - 1 > MAX_ROWS) return NextResponse.json({ ok: false, message: `Tối đa ${MAX_ROWS} dòng mỗi lần nhập` }, { status: 400 });
+  if (Object.keys(rows).length - 1 > meta.maxRows) return NextResponse.json({ ok: false, message: `Tối đa ${meta.maxRows} dòng mỗi lần nhập` }, { status: 400 });
 
-  const def = IMPORT_DEFINITIONS[k];
+  const def = IMPORT_DEFINITIONS[kind];
   const parsed = parseImportRows<unknown>(Array.from(rows, (r) => r ?? []), def as never);
   if (parsed.missingColumns.length) {
     return NextResponse.json({ ok: false, message: `Thiếu cột bắt buộc: ${parsed.missingColumns.join(', ')}. Hãy dùng file mẫu.` }, { status: 400 });
   }
 
+  const resolved = await resolveImport(kind, ctx, parsed.valid, onDuplicate);
+  const errors = [...parsed.errors, ...resolved.errors].sort((x, y) => x.row - y.row);
+
   if (mode === 'preview') {
     return NextResponse.json({
       ok: true,
       totalRows: parsed.totalRows,
-      validCount: parsed.valid.length,
-      errors: parsed.errors.slice(0, 100),
-      errorCount: parsed.errors.length,
-      sample: parsed.valid.slice(0, 8),
+      validCount: resolved.valid.length,
+      existingCount: resolved.valid.filter((r) => r.existingId !== null).length,
+      errors: errors.slice(0, 100),
+      errorCount: errors.length,
     });
   }
 
-  const result = await commitImport(k, parsed.valid, onDuplicate);
+  const result = await commitImport(ctx, kind, resolved.valid, onDuplicate);
   await writeAudit({
     actorId: ctx.userId,
-    entityType: k === 'customers' ? 'Customer' : 'InventoryItem',
+    entityType: meta.entityType,
     entityId: null,
     action: 'IMPORT_EXCEL',
-    diff: { file: file.name, created: result.created, updated: result.updated, skipped: result.skipped, failed: result.failed.length, invalid: parsed.errors.length },
+    // Không đưa result.credentials vào nhật ký
+    diff: { file: file.name, created: result.created, updated: result.updated, skipped: result.skipped, failed: result.failed.length, invalid: errors.length },
   });
-  revalidatePath(k === 'customers' ? '/customers' : '/spare-parts');
-  return NextResponse.json({ ok: true, ...result, invalid: parsed.errors.length });
+  revalidatePath(meta.path);
+  return NextResponse.json({ ok: true, ...result, invalid: errors.length }, { headers: { 'Cache-Control': 'no-store' } });
 }

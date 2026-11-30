@@ -3,10 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { taskState, taskStatusSchema } from '@/lib/task-state';
 import { transitionTask, assertCompletion, assertChecklistEditable, syncChecklistProgress } from './mutations';
+import { createTaskRecord } from './create';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, can } from '@/server/auth/context';
-import { generateTaskCode, logActivity, notifyTaskAssigned, notifyTaskComment, notifyTaskParticipants, taskScopeWhere } from './service';
+import { logActivity, notifyTaskAssigned, notifyTaskComment, notifyTaskParticipants, taskScopeWhere } from './service';
 import { TASK_STATUS } from '@/lib/enums';
 import { parseRecurrence } from '@/lib/task-recurrence';
 import { writeAudit } from '@/server/lib/audit';
@@ -145,55 +146,16 @@ export async function saveTaskAction(id: number | null, raw: unknown): Promise<R
     }
 
     if (d.status === 'DONE' && (d.checklist.some(Boolean) || (d.reviewerId && d.reviewerId !== ctx.employeeId))) throw new Error('Tạo công việc trước khi kiểm tra và hoàn thành');
-    let code = '';
-    let task: Awaited<ReturnType<typeof prisma.task.create>> | null = null;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      code = await generateTaskCode(attempt);
-      try {
-        task = await prisma.task.create({
-          data: {
-            ...data,
-            ...taskState(d.status, d.progress, { status: 'TODO', progress: 0 }),
-            code,
-            creatorId: ctx.employeeId,
-            departmentId: d.departmentId ?? ctx.departmentId,
-            source: 'WEB',
-            watchers: d.watcherIds.length ? { create: d.watcherIds.map((employeeId) => ({ employeeId })) } : undefined,
-            checklist: d.checklist.length
-              ? { create: d.checklist.filter(Boolean).map((content, i) => ({ content, sortOrder: i })) }
-              : undefined,
-            reminders: d.reminderOffsetMinutes
-              ? { create: { offsetMinutesBeforeDue: d.reminderOffsetMinutes } }
-              : undefined,
-          },
-        });
-        break;
-      } catch (err: unknown) {
-        const prismaErr = err as { code?: string };
-        if (prismaErr?.code === 'P2002' && attempt < 4) continue;
-        throw err;
-      }
-    }
-    if (!task) throw new Error('Không thể sinh mã công việc duy nhất, vui lòng thử lại');
-
-    await logActivity(task.id, ctx.employeeId, 'CREATE');
+    const { status: _status, progress: _progress, ...fields } = data;
+    const task = await createTaskRecord(ctx, {
+      data: fields, status: d.status, progress: d.progress,
+      watcherIds: d.watcherIds, checklist: d.checklist, reminderOffsetMinutes: d.reminderOffsetMinutes,
+    });
     if (task.assigneeId && task.assigneeId !== ctx.employeeId) await notifyTaskAssigned(task.id, ctx.fullName);
-
-    dispatchOutboundWebhook('task.created', {
-      id: task.id,
-      code: task.code,
-      title: task.title,
-      status: task.status,
-      priority: task.priority,
-      assigneeId: task.assigneeId,
-      creatorId: task.creatorId,
-      departmentId: task.departmentId,
-      dueDate: task.dueDate?.toISOString() ?? null,
-    }).catch((err) => console.error('[Webhook task.created Error]:', err));
 
     revalidatePath('/tasks');
     if (d.parentTaskId) revalidatePath(`/tasks/${d.parentTaskId}`);
-    return { ok: true, message: `Đã tạo công việc ${code}`, id: task.id };
+    return { ok: true, message: `Đã tạo công việc ${task.code}`, id: task.id };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Lưu công việc thất bại' };
   }

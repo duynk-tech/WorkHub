@@ -16,7 +16,8 @@ export function cellText(v: unknown): string {
 }
 
 export interface ParsedImport<T> {
-  valid: { row: number; data: T }[];
+  /** `provided`: các cột thực sự có dữ liệu ở dòng đó — khi cập nhật chỉ ghi các cột này. */
+  valid: { row: number; data: T; provided: string[] }[];
   errors: { row: number; message: string }[];
   /** Cột bắt buộc không tìm thấy trong dòng tiêu đề. */
   missingColumns: string[];
@@ -45,10 +46,12 @@ export function parseImportRows<T>(rows: unknown[][], def: ImportDefinition<T>):
     const raw: Record<string, string> = {};
     for (const [key, idx] of colIndex) raw[key] = cellText(cells[idx]);
     if (Object.values(raw).every((v) => v === '')) continue;
+    // Người dùng quên xoá dòng ví dụ của file mẫu thì bỏ qua, không tạo dữ liệu giả
+    if (def.columns.every((c) => (raw[c.key] ?? '') === String(c.example ?? ''))) continue;
     result.totalRows += 1;
     const rowNo = i + 1; // số dòng như người dùng thấy trong Excel
 
-    const key = raw[def.keyField]?.trim();
+    const key = def.keyField ? raw[def.keyField]?.trim() : '';
     if (key) {
       const prev = seen.get(key.toLowerCase());
       if (prev) { result.errors.push({ row: rowNo, message: `Mã "${key}" trùng với dòng ${prev}` }); continue; }
@@ -56,8 +59,15 @@ export function parseImportRows<T>(rows: unknown[][], def: ImportDefinition<T>):
     }
 
     const parsed = def.parse(raw);
-    if (parsed.ok) result.valid.push({ row: rowNo, data: parsed.data });
+    if (parsed.ok) result.valid.push({ row: rowNo, data: parsed.data, provided: Object.keys(raw).filter((k) => raw[k] !== '') });
     else result.errors.push({ row: rowNo, message: parsed.message });
   }
   return result;
+}
+
+/** Giữ nguyên giá trị đang có, chỉ thay các trường mà dòng Excel có điền. */
+export function mergeProvided<E extends object, D extends object>(existing: E, data: D, provided: string[]): E & D {
+  const out = { ...existing } as Record<string, unknown>;
+  for (const k of provided) if (k in data) out[k] = (data as Record<string, unknown>)[k];
+  return out as E & D;
 }

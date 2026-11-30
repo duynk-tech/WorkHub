@@ -7,10 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Plus, ListChecks, LayoutGrid, List as ListIcon, Filter, MessageSquare, CheckSquare,
   Paperclip, ChevronLeft, ChevronRight, Clock, AlertTriangle, GitBranch, Download, SlidersHorizontal,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   Button, Card, CardBody, Badge, Avatar, EmptyState, SearchInput, Select, SearchableSelect, Input, Progress, PageHeader,
 } from '@/components/ui';
+import { ImportExcelModal } from '@/components/domain/import-excel-modal';
 import { useToast } from '@/components/ui/toast';
 import { useDebouncedSearch } from '@/components/ui/url-state';
 import { isTaskOverdue } from '@/lib/task-state';
@@ -65,6 +67,7 @@ export function TaskScreen({
   const toast = useToast();
   const [, startTransition] = useTransition();
   const search = useDebouncedSearch();
+  const [importOpen, setImportOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TaskFormValue | null>(null);
   const [draggingTask, setDraggingTask] = useState<{ id: number; status: string } | null>(null);
@@ -338,6 +341,7 @@ export function TaskScreen({
                   <Download /> Xuất Excel
                 </a>
               )}
+              {canCreate && <Button variant="secondary" onClick={() => setImportOpen(true)}><FileSpreadsheet /> Nhập Excel</Button>}
               {canCreate && (
                 <Button variant="primary" onClick={() => { setEditing(null); setFormOpen(true); }}>
                   <Plus /> Tạo công việc
@@ -348,6 +352,7 @@ export function TaskScreen({
         }
       />
       <SavedViewsBar module="tasks" />
+      {canCreate && <ImportExcelModal kind="tasks" open={importOpen} onClose={() => setImportOpen(false)} />}
 
       {view === 'list' && (
         <div className="tabs">

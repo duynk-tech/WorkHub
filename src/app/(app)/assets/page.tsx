@@ -53,6 +53,7 @@ export default async function AssetsPage({
       employees={JSON.parse(JSON.stringify(employees))}
       filter={filter}
       canCreate={can(ctx, 'FEATURE_ASSET_CREATE')}
+      canImport={can(ctx, 'FEATURE_ASSET_CREATE') || can(ctx, 'FEATURE_ASSET_EDIT')}
       canEdit={can(ctx, 'FEATURE_ASSET_EDIT')}
       canAssign={can(ctx, 'FEATURE_ASSET_ASSIGN')}
       canUpgrade={can(ctx, 'FEATURE_ASSET_UPGRADE')}
