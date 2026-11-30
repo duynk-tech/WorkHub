@@ -106,8 +106,8 @@ export function CustomerPaymentModal({
           style={{
             padding: '10px 12px',
             borderRadius: 'var(--radius-md)',
-            background: totalOutstanding > 0 ? '#fef3c7' : '#dcfce7',
-            color: totalOutstanding > 0 ? '#92400e' : '#15803d',
+            background: totalOutstanding > 0 ? 'var(--warning-soft)' : 'var(--success-soft)',
+            color: totalOutstanding > 0 ? 'var(--warning)' : 'var(--success)',
             fontSize: 13,
           }}
         >
@@ -130,7 +130,7 @@ export function CustomerPaymentModal({
           </Select>
         </Field>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
           <Field label="Số tiền đã thu (₫)" required>
             <PriceInput value={amount} onChange={(val) => setAmount(val || 0)} placeholder="0" showInWords exactWords />
           </Field>
@@ -150,7 +150,7 @@ export function CustomerPaymentModal({
           </Field>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Số chứng từ / UNC">
             <Input
               placeholder="VD: UNC-20260922-001"
@@ -164,7 +164,7 @@ export function CustomerPaymentModal({
         </div>
 
         {selected && amount > selected.remaining && (
-          <div style={{ fontSize: 12.5, color: '#b45309' }}>
+          <div style={{ fontSize: 12.5, color: 'var(--warning)' }}>
             Số tiền lớn hơn công nợ của đơn {selected.orderCode} ({fmt(selected.remaining)} ₫) — phần dư vẫn
             ghi vào đơn này, kiểm tra lại trước khi lưu.
           </div>

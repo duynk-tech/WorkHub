@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState, useTransition, useActionState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -265,7 +266,7 @@ export function ProfileScreen({
               {/* Avatar with hover trigger & camera button */}
               <div
                 className="profile-avatar-container"
-                onClick={() => setAvatarModalOpen(true)}
+                {...pressable(() => setAvatarModalOpen(true))}
                 title="Bấm để thay đổi ảnh đại diện"
               >
                 <div className="profile-avatar-circle">
@@ -399,7 +400,7 @@ export function ProfileScreen({
       <div className="grid-stats">
         {/* Phép còn lại */}
         <div className="profile-stat-box">
-          <div className="profile-stat-icon" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669' }}>
+          <div className="profile-stat-icon" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--success)' }}>
             <CalendarDays size={22} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -418,7 +419,7 @@ export function ProfileScreen({
 
         {/* Việc đang mở */}
         <div className="profile-stat-box">
-          <div className="profile-stat-icon" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#d97706' }}>
+          <div className="profile-stat-icon" style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--warning)' }}>
             <Clock size={22} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -436,7 +437,7 @@ export function ProfileScreen({
 
         {/* Việc đã hoàn thành */}
         <div className="profile-stat-box">
-          <div className="profile-stat-icon" style={{ background: 'rgba(37, 99, 235, 0.12)', color: '#2563eb' }}>
+          <div className="profile-stat-icon" style={{ background: 'rgba(37, 99, 235, 0.12)', color: 'var(--info)' }}>
             <CheckCircle2 size={22} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -454,7 +455,7 @@ export function ProfileScreen({
 
         {/* Đơn nghỉ đã duyệt */}
         <div className="profile-stat-box">
-          <div className="profile-stat-icon" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7c3aed' }}>
+          <div className="profile-stat-icon" style={{ background: 'rgba(124, 58, 237, 0.12)', color: 'var(--accent-violet)' }}>
             <ShieldCheck size={22} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -611,7 +612,7 @@ export function ProfileScreen({
                       type="button"
                       onClick={() => copyToClipboard(employee.email, 'Đã sao chép email')}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
-                      title="Sao chép email"
+                      title="Sao chép email" aria-label="Sao chép email"
                     >
                       <Copy size={13} />
                     </button>
@@ -642,7 +643,7 @@ export function ProfileScreen({
                       type="button"
                       onClick={() => copyToClipboard(employee.phone, 'Đã sao chép số điện thoại')}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
-                      title="Sao chép số điện thoại"
+                      title="Sao chép số điện thoại" aria-label="Sao chép số điện thoại"
                     >
                       <Copy size={13} />
                     </button>
@@ -729,7 +730,7 @@ export function ProfileScreen({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <CheckCircle2 size={18} style={{ color: '#059669', flexShrink: 0 }} />
+                      <CheckCircle2 size={18} style={{ color: 'var(--success)', flexShrink: 0 }} />
                       <div style={{ fontSize: 13, color: 'var(--text-strong)' }}>
                         Tài khoản Zalo của bạn đang được liên kết và hoạt động. Gõ{' '}
                         <code
@@ -1122,7 +1123,7 @@ export function ProfileScreen({
           <div className="stack" style={{ gap: 10 }}>
             {/* Option 1: Upload from computer */}
             <div
-              onClick={() => !avatarUploading && fileInputRef.current?.click()}
+              {...pressable(() => !avatarUploading && fileInputRef.current?.click())}
               style={{
                 border: '2px dashed var(--border-base)',
                 borderRadius: 'var(--radius-lg, 12px)',
@@ -1168,11 +1169,11 @@ export function ProfileScreen({
 
             {/* Option 2: Pick from Media library */}
             <div
-              onClick={() => {
+              {...pressable(() => {
                 if (!avatarUploading) {
                   setMediaPickerOpen(true);
                 }
-              }}
+              })}
               style={{
                 border: '1px solid var(--border-base)',
                 borderRadius: 'var(--radius-lg, 12px)',
@@ -1197,7 +1198,7 @@ export function ProfileScreen({
                   height: 42,
                   borderRadius: 10,
                   background: 'rgba(124, 58, 237, 0.1)',
-                  color: '#7c3aed',
+                  color: 'var(--accent-violet)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

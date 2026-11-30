@@ -282,7 +282,7 @@ export function SparePartsScreen({
             <ImportExcelModal kind="spare-parts" open={importOpen} onClose={() => setImportOpen(false)} />
             {spareParts.length === 0 && (
               <Button size="sm" variant="secondary" onClick={handleSeedData}>
-                <Sparkles size={15} style={{ marginRight: 6, color: '#d97706' }} /> Khởi tạo dữ liệu mẫu
+                <Sparkles size={15} style={{ marginRight: 6, color: 'var(--warning)' }} /> Khởi tạo dữ liệu mẫu
               </Button>
             )}
 
@@ -430,8 +430,8 @@ export function SparePartsScreen({
                   fontWeight: 600,
                   cursor: 'pointer',
                   border: lowStockOnly ? '1px solid #dc2626' : '1px solid var(--border-base)',
-                  background: lowStockOnly ? '#fee2e2' : 'var(--surface-card)',
-                  color: lowStockOnly ? '#dc2626' : 'var(--text-muted)',
+                  background: lowStockOnly ? 'var(--danger-soft)' : 'var(--surface-card)',
+                  color: lowStockOnly ? 'var(--danger)' : 'var(--text-muted)',
                   transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
                 }}
               >
@@ -488,7 +488,7 @@ export function SparePartsScreen({
                     </tr>
                   ) : (
                     partsPage.pageRows.map((item, idx) => {
-                      const catInfo = PART_CATEGORIES[item.category] || { label: item.category, color: '#64748b', bg: '#f1f5f9' };
+                      const catInfo = PART_CATEGORIES[item.category] || { label: item.category, color: 'var(--text-muted)', bg: 'var(--neutral-soft)' };
 
                       return (
                         <tr key={item.id} style={{ borderBottom: '1px solid var(--border-base)' }} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -531,8 +531,8 @@ export function SparePartsScreen({
                                     borderRadius: 4,
                                     fontSize: 11,
                                     fontWeight: 600,
-                                    background: '#f5f3ff',
-                                    color: '#7c3aed',
+                                    background: 'var(--accent-violet-soft)',
+                                    color: 'var(--accent-violet)',
                                     border: '1px solid #ddd6fe',
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -548,9 +548,9 @@ export function SparePartsScreen({
                                     borderRadius: 4,
                                     fontSize: 11,
                                     fontWeight: 600,
-                                    background: '#f0fdf4',
-                                    color: '#15803d',
-                                    border: '1px solid #bbf7d0',
+                                    background: 'var(--success-soft)',
+                                    color: 'var(--success)',
+                                    border: '1px solid var(--success-border)',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: 4,
@@ -581,7 +581,7 @@ export function SparePartsScreen({
                                 style={{
                                   fontSize: 15,
                                   fontWeight: 800,
-                                  color: item.isLowStock ? '#dc2626' : '#16a34a',
+                                  color: item.isLowStock ? 'var(--danger)' : 'var(--success)',
                                 }}
                               >
                                 {item.totalStock}
@@ -595,8 +595,8 @@ export function SparePartsScreen({
                                     borderRadius: 4,
                                     fontSize: 10.5,
                                     fontWeight: 700,
-                                    background: '#fee2e2',
-                                    color: '#dc2626',
+                                    background: 'var(--danger-soft)',
+                                    color: 'var(--danger)',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: 2,
@@ -624,8 +624,8 @@ export function SparePartsScreen({
                                       padding: '2px 6px',
                                       borderRadius: 4,
                                       fontSize: 11.5,
-                                      background: s.warehouse.type === 'CENTRAL' ? '#e0f2fe' : '#dcfce7',
-                                      color: s.warehouse.type === 'CENTRAL' ? '#0369a1' : '#15803d',
+                                      background: s.warehouse.type === 'CENTRAL' ? 'var(--info-soft)' : 'var(--success-soft)',
+                                      color: s.warehouse.type === 'CENTRAL' ? 'var(--info)' : 'var(--success)',
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 4,
@@ -641,7 +641,7 @@ export function SparePartsScreen({
 
                           <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                             {item.priceEur && (
-                              <div style={{ fontSize: 12, color: '#7c3aed', fontWeight: 600 }}>
+                              <div style={{ fontSize: 12, color: 'var(--accent-violet)', fontWeight: 600 }}>
                                 Hãng: €{Number(item.priceEur).toLocaleString('vi-VN')}
                               </div>
                             )}
@@ -668,7 +668,7 @@ export function SparePartsScreen({
                                     {
                                       key: 'pricing',
                                       label: 'Tính giá bán & cước phí',
-                                      icon: <Calculator size={15} style={{ color: '#7c3aed' }} />,
+                                      icon: <Calculator size={15} style={{ color: 'var(--accent-violet)' }} />,
                                       onClick: () => {
                                         setPricingTargetPart(item);
                                         setCalcModalOpen(true);
@@ -786,9 +786,9 @@ export function SparePartsScreen({
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
             {warehouses.map((w) => {
-              const typeCfg = WAREHOUSE_TYPES[w.type] || { label: w.type, color: '#64748b', bg: '#f1f5f9' };
+              const typeCfg = WAREHOUSE_TYPES[w.type] || { label: w.type, color: 'var(--text-muted)', bg: 'var(--neutral-soft)' };
               const totalItemsInWh = w.stocks?.reduce((sum: number, s: any) => sum + s.quantity, 0) || 0;
               const hasEquipments = w.equipments && w.equipments.length > 0;
 
@@ -821,7 +821,7 @@ export function SparePartsScreen({
                             display: 'grid',
                             placeItems: 'center',
                             flexShrink: 0,
-                            boxShadow: `0 2px 8px ${typeCfg.color}25`,
+                            boxShadow: `0 2px 8px color-mix(in srgb, ${typeCfg.color} 15%, transparent)`,
                           }}
                         >
                           <Building size={22} />
@@ -840,7 +840,7 @@ export function SparePartsScreen({
                                 borderRadius: 'var(--radius-xs)',
                                 background: typeCfg.bg,
                                 color: typeCfg.color,
-                                border: `1px solid ${typeCfg.color}35`,
+                                border: `1px solid color-mix(in srgb, ${typeCfg.color} 21%, transparent)`,
                               }}
                             >
                               {w.code}
@@ -854,7 +854,7 @@ export function SparePartsScreen({
 
                       {canManage && (
                         <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                          <Button
+                          <Button aria-label="Sửa kho"
                             size="sm"
                             variant="ghost"
                             onClick={() => {
@@ -915,7 +915,7 @@ export function SparePartsScreen({
                   {/* Phần chân Card: Thống kê & Danh mục thiết bị */}
                   <div style={{ marginTop: 16 }}>
                     {/* Thống kê 2 cột cân đối */}
-                    <div
+                    <div className="grid-collapse"
                       style={{
                         paddingTop: 12,
                         borderTop: '1px solid var(--border-base)',
@@ -942,16 +942,16 @@ export function SparePartsScreen({
 
                       <div
                         style={{
-                          background: '#f0fdf4',
+                          background: 'var(--success-soft)',
                           padding: '10px 12px',
                           borderRadius: 'var(--radius-md)',
                           border: '1px solid #dcfce7',
                         }}
                       >
-                        <div style={{ fontSize: 11.5, color: '#15803d', fontWeight: 500 }}>
+                        <div style={{ fontSize: 11.5, color: 'var(--success)', fontWeight: 500 }}>
                           Tổng tồn kho
                         </div>
-                        <div style={{ fontSize: 18, fontWeight: 800, color: '#16a34a', marginTop: 2 }}>
+                        <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--success)', marginTop: 2 }}>
                           {new Intl.NumberFormat('vi-VN').format(totalItemsInWh)}
                         </div>
                       </div>
@@ -991,8 +991,8 @@ export function SparePartsScreen({
                                 fontSize: 11,
                                 fontFamily: 'monospace',
                                 fontWeight: 700,
-                                background: '#eff6ff',
-                                color: '#2563eb',
+                                background: 'var(--info-soft)',
+                                color: 'var(--info)',
                                 border: '1px solid #bfdbfe',
                                 textDecoration: 'none',
                                 display: 'inline-flex',
@@ -1113,8 +1113,8 @@ export function SparePartsScreen({
               key: 'catalog',
               label: 'Thêm vào danh mục',
               desc: 'Khai mã phụ tùng hoặc máy nguyên chiếc mới, tồn kho bắt đầu từ 0',
-              color: '#2563eb',
-              bg: '#eff6ff',
+              color: 'var(--info)',
+              bg: 'var(--info-soft)',
               icon: Plus,
               onPick: () => {
                 setDocChooserOpen(false);
@@ -1126,8 +1126,8 @@ export function SparePartsScreen({
               key: 'po',
               label: 'Mua hàng',
               desc: 'Đặt hàng nhà cung cấp, tự tính chiết khấu số lượng và cước nhập',
-              color: '#7c3aed',
-              bg: '#f5f3ff',
+              color: 'var(--accent-violet)',
+              bg: 'var(--accent-violet-soft)',
               icon: Plane,
               onPick: () => {
                 setDocChooserOpen(false);
@@ -1138,8 +1138,8 @@ export function SparePartsScreen({
               key: 'machine',
               label: 'Thêm máy tại khách',
               desc: 'Khai hồ sơ máy đã lắp sẵn ở khách mà chưa qua kho',
-              color: '#0f766e',
-              bg: '#f0fdfa',
+              color: 'var(--success)',
+              bg: 'var(--success-soft)',
               icon: Utensils,
               onPick: () => {
                 setDocChooserOpen(false);

@@ -1,5 +1,6 @@
 'use client';
 
+import { pressableRow } from '@/lib/pressable';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -240,7 +241,7 @@ export function AttendanceScreen({ sheet, myRecord, departments, month, selected
                       <td
                         key={d}
                         style={{ textAlign: 'center', padding: '4px 2px', cursor: canEdit ? 'pointer' : 'default' }}
-                        onClick={() => openEdit(row, d)}
+                        {...pressableRow(() => openEdit(row, d))}
                         title={cell
                           ? `${meta?.label}${cell.checkInAt ? ` · vào ${fmtTime(cell.checkInAt)}` : ''}${cell.checkOutAt ? ` · ra ${fmtTime(cell.checkOutAt)}` : ''}${cell.lateMinutes ? ` · muộn ${cell.lateMinutes}p` : ''}`
                           : 'Chưa có dữ liệu'}
@@ -282,7 +283,7 @@ export function AttendanceScreen({ sheet, myRecord, departments, month, selected
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Giờ vào">
             <Input type="datetime-local" value={editForm.checkInAt} onChange={(e) => setEditForm((f) => ({ ...f, checkInAt: e.target.value }))} />
           </Field>

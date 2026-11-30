@@ -110,7 +110,7 @@ export function AssetDocumentModal({
       description="Biên bản giao nhận tài sản giữa công ty và người sử dụng"
       editForm={
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <Field label="Số biên bản">
               <Input value={docNumber} onChange={(e) => setDocNumber(e.target.value)} />
             </Field>
@@ -119,7 +119,7 @@ export function AssetDocumentModal({
             </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <div style={{ padding: 12, border: '1px solid var(--border-base)', borderRadius: 8, background: 'var(--surface-sunken)' }}>
               <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8, color: 'var(--text-strong)' }}>
                 {isHandover ? 'BÊN GIAO — CÔNG TY' : 'BÊN NHẬN — CÔNG TY'}
@@ -249,12 +249,12 @@ export function AssetDocumentModal({
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
           <thead>
             <tr style={{ background: '#cbd5e1' }}>
-              <th style={{ border: cellBorder, padding: '5px 7px', width: '35px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>STT</th>
-              <th style={{ border: cellBorder, padding: '5px 7px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>Tên tài sản & cấu hình</th>
-              <th style={{ border: cellBorder, padding: '5px 7px', width: '110px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>Mã tài sản</th>
-              <th style={{ border: cellBorder, padding: '5px 7px', width: '120px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>Số Serial (S/N)</th>
-              <th style={{ border: cellBorder, padding: '5px 7px', width: '45px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>SL</th>
-              <th style={{ border: cellBorder, padding: '5px 7px', width: '150px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>Tình trạng</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', width: '35px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>STT</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>Tên tài sản & cấu hình</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', width: '110px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>Mã tài sản</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', width: '120px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>Số Serial (S/N)</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', width: '45px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>SL</th>
+              <th style={{ border: cellBorder, padding: '5px 7px', width: '150px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>Tình trạng</th>
             </tr>
           </thead>
           <tbody>
@@ -262,7 +262,7 @@ export function AssetDocumentModal({
               <td style={{ border: cellBorder, padding: '6px 7px', textAlign: 'center', fontWeight: 700 }}>01</td>
               <td style={{ border: cellBorder, padding: '6px 7px' }}>
                 <div style={{ fontWeight: 700 }}>{asset.name}</div>
-                <div style={{ fontSize: '11px', color: '#475569' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                   Phân loại: {categoryName}
                   {asset.brand ? ` · ${asset.brand}` : ''}
                   {asset.model ? ` ${asset.model}` : ''}

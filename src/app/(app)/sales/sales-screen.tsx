@@ -1,14 +1,13 @@
 'use client';
 
+import { pressableRow } from '@/lib/pressable';
 import { SavedViewsBar } from '@/components/ui/saved-views';
 import dynamic from 'next/dynamic';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { ShoppingCart, Plus, Wallet, Truck, AlertTriangle, Printer, Undo2, PackageCheck, CircleX, Target } from 'lucide-react';
-import {
-  Badge, Button, Card, Input, PageHeader, SearchInput, SearchableSelect, StatCard,
-} from '@/components/ui';
+import { Badge, Button, Card, Input, PageHeader, SearchInput, SearchableSelect, StatCard, StatusBadge } from '@/components/ui';
 import { UrlPagination, useDebouncedSearch, useUrlParams } from '@/components/ui/url-state';
 import { SortHeader } from '@/components/ui/sort-header';
 import { fmtDate } from '@/lib/date';
@@ -395,7 +394,7 @@ export function SalesScreen({
           <div
             style={{
               width: 56, height: 56, borderRadius: '50%',
-              background: '#ecfdf5', color: '#0f9960',
+              background: 'var(--success-soft)', color: 'var(--success)',
               display: 'grid', placeItems: 'center', margin: '0 auto 16px',
             }}
           >
@@ -432,10 +431,9 @@ export function SalesScreen({
             </thead>
             <tbody>
               {orders.map((o: any) => {
-                const st = ORDER_STATUSES[o.status];
                 const isFullyReturned = Boolean(o.hasReturns) && !o.hasReturnableItems;
                 return (
-                  <tr key={o.id} onClick={() => setDetailId(o.id)} style={{ cursor: 'pointer' }}>
+                  <tr key={o.id} {...pressableRow(() => setDetailId(o.id))} style={{ cursor: 'pointer' }}>
                     <td>
                       <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--brand)', whiteSpace: 'nowrap' }}>
                         {o.orderCode}
@@ -447,21 +445,7 @@ export function SalesScreen({
                       {o.salesperson && <div className="hint">NV KD: {o.salesperson.fullName}</div>}
                     </td>
                     <td>
-                      {st ? (
-                        <span
-                          className="badge"
-                          style={{
-                            background: st.bg,
-                            color: st.color,
-                            border: `1px solid ${st.color}35`,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {st.label}
-                        </span>
-                      ) : (
-                        o.status
-                      )}
+                      <StatusBadge map={ORDER_STATUSES} value={o.status} />
                     </td>
                     <td>
                       {o.status === 'CANCELLED' ? (
@@ -481,9 +465,9 @@ export function SalesScreen({
                     </td>
                     <td className="num">
                       {o.remaining > 0 ? (
-                        <span style={{ fontWeight: 700, color: '#dc2626' }}>{money(o.remaining)}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--danger)' }}>{money(o.remaining)}</span>
                       ) : (
-                        <span style={{ color: '#15803d' }}>Đã thu đủ</span>
+                        <span style={{ color: 'var(--success)' }}>Đã thu đủ</span>
                       )}
                     </td>
                     <td

@@ -37,11 +37,11 @@ const isLocked = (u: UserView) => Boolean(u.lockedUntil && new Date(u.lockedUnti
  */
 const STATE_CHIPS: { key: StateKey; label: string; color: string; match: (u: UserView) => boolean }[] = [
   { key: 'ALL', label: 'Tất cả', color: 'var(--brand)', match: () => true },
-  { key: 'ACTIVE', label: 'Hoạt động', color: '#16a34a', match: (u) => u.isActive && !isLocked(u) },
-  { key: 'DISABLED', label: 'Vô hiệu hóa', color: '#64748b', match: (u) => !u.isActive },
-  { key: 'LOCKED', label: 'Đang khóa tạm', color: '#dc2626', match: isLocked },
-  { key: 'NEVER', label: 'Chưa đăng nhập', color: '#d97706', match: (u) => !u.lastLoginAt },
-  { key: 'NO_ROLE', label: 'Chưa có vai trò', color: '#dc2626', match: (u) => u.roles.length === 0 },
+  { key: 'ACTIVE', label: 'Hoạt động', color: 'var(--success)', match: (u) => u.isActive && !isLocked(u) },
+  { key: 'DISABLED', label: 'Vô hiệu hóa', color: 'var(--text-muted)', match: (u) => !u.isActive },
+  { key: 'LOCKED', label: 'Đang khóa tạm', color: 'var(--danger)', match: isLocked },
+  { key: 'NEVER', label: 'Chưa đăng nhập', color: 'var(--warning)', match: (u) => !u.lastLoginAt },
+  { key: 'NO_ROLE', label: 'Chưa có vai trò', color: 'var(--danger)', match: (u) => u.roles.length === 0 },
 ];
 
 export function AccountScreen({ users, roles, currentUserId, canManage, canResetPassword }: Props) {
@@ -263,7 +263,7 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
                             className="btn btn-ghost btn-sm"
                             style={{ height: 22, padding: '0 6px', fontSize: 11.5 }}
                             onClick={() => openRoleEdit(u)}
-                            title="Chỉnh sửa vai trò"
+                            title="Chỉnh sửa vai trò" aria-label="Chỉnh sửa vai trò"
                           >
                             <UserCog size={12} />
                           </button>

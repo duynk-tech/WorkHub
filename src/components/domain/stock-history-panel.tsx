@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Card, Button, Field, Input, Select, SearchableSelect, Modal, ConfirmDialog } from '@/components/ui';
+import { Card, Button, Field, Input, Select, SearchableSelect, Modal, ConfirmDialog, StatusBadge } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { Check, X, ChevronLeft, ChevronRight, ClipboardList, ShieldAlert } from 'lucide-react';
 import {
@@ -21,10 +21,10 @@ import {
 
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0));
 
-const TX_STATUSES: Record<string, { label: string; color: string; bg: string }> = {
-  COMPLETED: { label: 'Đã ghi sổ', color: '#15803d', bg: '#dcfce7' },
-  PENDING_APPROVAL: { label: 'Chờ duyệt', color: '#b45309', bg: '#fef3c7' },
-  REJECTED: { label: 'Đã từ chối', color: '#b91c1c', bg: '#fee2e2' },
+const TX_STATUSES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  COMPLETED: { label: 'Đã ghi sổ', badgeTone: 'success', color: 'var(--success)', bg: 'var(--success-soft)' },
+  PENDING_APPROVAL: { label: 'Chờ duyệt', badgeTone: 'warning', color: 'var(--warning)', bg: 'var(--warning-soft)' },
+  REJECTED: { label: 'Đã từ chối', badgeTone: 'danger', color: 'var(--danger)', bg: 'var(--danger-soft)' },
 };
 
 export function StockHistoryPanel({
@@ -203,7 +203,7 @@ export function StockHistoryPanel({
           <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
             {data ? `${data.total} phiếu · trang ${data.page}/${data.totalPages}` : 'Đang tải…'}
             {pendingCount > 0 && (
-              <strong style={{ color: '#b45309' }}> · {pendingCount} phiếu chờ duyệt ở trang này</strong>
+              <strong style={{ color: 'var(--warning)' }}> · {pendingCount} phiếu chờ duyệt ở trang này</strong>
             )}
           </span>
 
@@ -256,8 +256,7 @@ export function StockHistoryPanel({
                 </tr>
               ) : (
                 rows.map((tx: any) => {
-                  const typeCfg = TRANSACTION_TYPES[tx.type] || { label: tx.type, color: '#64748b', bg: '#f1f5f9' };
-                  const stCfg = TX_STATUSES[tx.status] || TX_STATUSES.COMPLETED;
+                  const typeCfg = TRANSACTION_TYPES[tx.type] || { label: tx.type, color: 'var(--text-muted)', bg: 'var(--neutral-soft)' };
                   const reason = REASON_CODES[tx.reasonCode];
 
                   return (
@@ -300,7 +299,7 @@ export function StockHistoryPanel({
                           </div>
                         )}
                         {tx.rejectReason && (
-                          <div style={{ color: '#b91c1c', marginTop: 2 }}>Từ chối: {tx.rejectReason}</div>
+                          <div style={{ color: 'var(--danger)', marginTop: 2 }}>Từ chối: {tx.rejectReason}</div>
                         )}
                       </td>
                       <td style={{ ...td, whiteSpace: 'nowrap', fontWeight: 600 }}>
@@ -322,18 +321,7 @@ export function StockHistoryPanel({
                         })()}
                       </td>
                       <td style={{ ...td, whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: 4,
-                            fontWeight: 600,
-                            fontSize: 11,
-                            background: stCfg.bg,
-                            color: stCfg.color,
-                          }}
-                        >
-                          {stCfg.label}
-                        </span>
+                        <StatusBadge map={TX_STATUSES} value={tx.status} />
                       </td>
                       <td style={{ ...td, whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>
                         {/* Ngày chứng từ, không phải ngày gõ phiếu vào máy */}
@@ -353,12 +341,12 @@ export function StockHistoryPanel({
                                 style={{
                                   padding: '4px 8px',
                                   borderRadius: 'var(--radius-sm)',
-                                  background: '#dcfce7',
-                                  color: '#15803d',
+                                  background: 'var(--success-soft)',
+                                  color: 'var(--success)',
                                   border: 'none',
                                   cursor: 'pointer',
                                 }}
-                                title="Duyệt và ghi sổ"
+                                title="Duyệt và ghi sổ" aria-label="Duyệt và ghi sổ"
                               >
                                 <Check size={14} />
                               </button>
@@ -369,12 +357,12 @@ export function StockHistoryPanel({
                                 style={{
                                   padding: '4px 8px',
                                   borderRadius: 'var(--radius-sm)',
-                                  background: '#fee2e2',
-                                  color: '#b91c1c',
+                                  background: 'var(--danger-soft)',
+                                  color: 'var(--danger)',
                                   border: 'none',
                                   cursor: 'pointer',
                                 }}
-                                title="Từ chối"
+                                title="Từ chối" aria-label="Từ chối"
                               >
                                 <X size={14} />
                               </button>

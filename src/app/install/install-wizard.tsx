@@ -197,7 +197,7 @@ export function InstallWizard({
                   <Field label="Họ và tên" required>
                     <Input value={form.adminFullName} onChange={(e) => setForm((f) => ({ ...f, adminFullName: e.target.value }))} placeholder="Nguyễn Văn A" autoFocus />
                   </Field>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                  <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                     <Field label="Tên đăng nhập" required>
                       <Input value={form.adminUsername} onChange={(e) => setForm((f) => ({ ...f, adminUsername: e.target.value.toLowerCase() }))} />
                     </Field>

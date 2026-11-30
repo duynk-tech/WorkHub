@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable, pressableRow } from '@/lib/pressable';
 import { SavedViewsBar } from '@/components/ui/saved-views';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import Link from 'next/link';
@@ -371,7 +372,7 @@ export function TaskScreen({
               key={t.key}
               className="tab"
               data-active={filter.scope === t.key}
-              onClick={() => setParam('scope', t.key === 'open' ? '' : t.key)}
+              {...pressable(() => setParam('scope', t.key === 'open' ? '' : t.key))} aria-pressed={filter.scope === t.key}
             >
               {t.label} ({t.count})
             </div>
@@ -452,7 +453,7 @@ export function TaskScreen({
                 </thead>
                 <tbody>
                   {data.rows.map((t) => (
-                    <tr key={t.id} onClick={() => router.push(`/tasks/${t.id}`)} data-selected={selected.has(t.id) || undefined}>
+                    <tr key={t.id} {...pressableRow(() => router.push(`/tasks/${t.id}`))} data-selected={selected.has(t.id) || undefined}>
                       <td style={{ verticalAlign: 'middle' }} onClick={(e) => e.stopPropagation()}>
                         <input type="checkbox" checked={selected.has(t.id)} onChange={() => toggleOne(t.id)} aria-label={`Chọn ${t.code}`} />
                       </td>

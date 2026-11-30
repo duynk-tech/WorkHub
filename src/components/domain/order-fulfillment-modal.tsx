@@ -201,8 +201,8 @@ export function OrderFulfillmentModal({
               alignItems: 'center',
               padding: '10px 12px',
               borderRadius: 'var(--radius-md)',
-              background: '#dcfce7',
-              color: '#15803d',
+              background: 'var(--success-soft)',
+              color: 'var(--success)',
               fontSize: 13,
             }}
           >
@@ -345,7 +345,7 @@ export function OrderFulfillmentModal({
                 alignItems: 'center',
                 fontSize: 12.5,
                 fontWeight: 600,
-                color: '#d97706',
+                color: 'var(--warning)',
                 marginBottom: 6,
               }}
             >
@@ -416,7 +416,7 @@ export function OrderFulfillmentModal({
           </div>
         )}
         {isIssue && shortageInSelectedWarehouse && (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 'var(--radius-md)', background: '#fff7ed', border: '1px solid #fed7aa', fontSize: 12.5, color: '#9a3412' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 'var(--radius-md)', background: 'var(--warning-soft)', border: '1px solid var(--warning-border)', fontSize: 12.5, color: 'var(--warning)' }}>
             <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: 1 }} />
             <span>
               Kho đã chọn còn thiếu:{' '}

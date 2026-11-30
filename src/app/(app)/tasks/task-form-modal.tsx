@@ -144,7 +144,7 @@ export function TaskFormModal({
         </>
       }
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+      <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
         {!form.id && templates.length > 0 && (
           <Field label="Dùng mẫu" className="span-2" hint="Điền sẵn tiêu đề, mô tả, ưu tiên và checklist — vẫn sửa được trước khi tạo">
             <SearchableSelect
@@ -269,7 +269,7 @@ export function TaskFormModal({
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addChecklistItem(); } }}
                 placeholder="Thêm một bước rồi nhấn Enter…"
               />
-              <Button variant="secondary" iconOnly onClick={addChecklistItem}><Plus /></Button>
+              <Button aria-label="Thêm bước" variant="secondary" iconOnly onClick={addChecklistItem}><Plus /></Button>
             </div>
             {form.checklist.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>

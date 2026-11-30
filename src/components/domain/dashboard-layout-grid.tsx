@@ -270,7 +270,7 @@ export function DashboardLayoutGrid({
                     {layout.length > 1 && (
                       <button
                         type="button"
-                        title="Ẩn khối này khỏi bảng"
+                        title="Ẩn khối này khỏi bảng" aria-label="Ẩn khối này khỏi bảng"
                         onClick={() => removeWidget(entry.key)}
                         style={{
                           marginLeft: 2,

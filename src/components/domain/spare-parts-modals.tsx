@@ -183,22 +183,22 @@ export function SparePartModal({
             style={{
               padding: '6px 10px',
               borderRadius: 6,
-              background: '#eff6ff',
+              background: 'var(--info-soft)',
               border: '1px solid #bfdbfe',
-              color: '#1d4ed8',
+              color: 'var(--info)',
               fontSize: 11.5,
               display: 'flex',
               alignItems: 'center',
               gap: 6,
             }}
           >
-            <Info size={14} style={{ flexShrink: 0, color: '#2563eb' }} />
+            <Info size={14} style={{ flexShrink: 0, color: 'var(--info)' }} />
             <span>Khai báo danh mục: mã mới tạo với tồn kho = 0. Hàng thực tế ghi tồn khi lập phiếu nhập kho hoặc đơn hàng order.</span>
           </div>
         )}
 
         {/* Hàng 1: Tên & Phân loại (& Loại máy F&B nếu có) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
           <div style={{ gridColumn: isEquipmentCategory(form.category) ? 'span 1' : 'span 2' }}>
             <Field label="Tên phụ tùng / linh kiện" required>
               <Input
@@ -242,7 +242,7 @@ export function SparePartModal({
         </div>
 
         {/* Hàng 2: Hãng SX, Dòng máy tương thích, Hình thức cung ứng */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
           <Field label="Hãng sản xuất / Thương hiệu">
             <Input
               placeholder="Selmi, Taylor, Omron, Bando..."
@@ -272,7 +272,7 @@ export function SparePartModal({
         </div>
 
         {/* Hàng 3: Đơn vị tính, Cảnh báo tồn, Vòng đời linh kiện */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
           <Field label="Đơn vị tính" required>
             <Input
               required
@@ -301,7 +301,7 @@ export function SparePartModal({
         </div>
 
         {/* Hàng 4: Giá và Ngoại tệ - Chuẩn 3 cột cân đối, không lệch */}
-        <div
+        <div className="grid-collapse"
           style={{
             padding: '10px 12px',
             background: 'var(--surface-sunken)',
@@ -357,8 +357,8 @@ export function SparePartModal({
                 type="button"
                 onClick={() => setPriceCalcOpen(true)}
                 style={{
-                  background: '#f5f3ff',
-                  color: '#7c3aed',
+                  background: 'var(--accent-violet-soft)',
+                  color: 'var(--accent-violet)',
                   border: '1px solid #ddd6fe',
                   borderRadius: 4,
                   padding: '1.5px 6px',
@@ -395,8 +395,8 @@ export function SparePartModal({
               style={{
                 gridColumn: 'span 3',
                 fontSize: 11,
-                color: '#7c3aed',
-                background: '#faf5ff',
+                color: 'var(--accent-violet)',
+                background: 'var(--accent-violet-soft)',
                 border: '1px dashed #ddd6fe',
                 borderRadius: 4,
                 padding: '3px 8px',
@@ -405,7 +405,7 @@ export function SparePartModal({
                 gap: 6,
               }}
             >
-              <span>🚚 Cước VC: <strong>{shippingFee.toLocaleString('vi-VN')}₫</strong> · Phí khác: <strong>{otherFee.toLocaleString('vi-VN')}₫</strong></span>
+              <span>Cước VC: <strong>{shippingFee.toLocaleString('vi-VN')}₫</strong> · Phí khác: <strong>{otherFee.toLocaleString('vi-VN')}₫</strong></span>
             </div>
           )}
         </div>
@@ -422,7 +422,7 @@ export function SparePartModal({
         </Field>
 
         {/* Hàng 5: Mô tả kỹ thuật & Hình ảnh phụ tùng */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, alignItems: 'start' }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, alignItems: 'start' }}>
           <div style={{ gridColumn: 'span 1' }}>
             <Field label="Mô tả kỹ thuật & thông số">
               <Input
@@ -976,7 +976,7 @@ export function StockTransactionModal({
               ))}
             </select>
             {fromOrderId ? (
-              <div style={{ fontSize: 12, color: '#0f766e', marginTop: 6 }}>
+              <div style={{ fontSize: 12, color: 'var(--success)', marginTop: 6 }}>
                 Số lượng lấy theo phiếu. Khi lưu, phiếu sẽ chuyển sang <strong>Đã nhập kho</strong> và tồn kho
                 tăng đúng một lần.
               </div>
@@ -1023,15 +1023,15 @@ export function StockTransactionModal({
 
         {/* Chi phí cước vận chuyển & chi phí khác — chỉ cho phiếu NHẬP */}
         {type === 'IN' && (
-          <div
+          <div className="grid-collapse"
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr 1fr',
               gap: 12,
               padding: 12,
               borderRadius: 'var(--radius-md)',
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
+              background: 'var(--warning-soft)',
+              border: '1px solid var(--warning-border)',
             }}
           >
             <Field label="Cước vận chuyển (₫)" hint="Vận tải, giao hàng…">
@@ -1097,7 +1097,7 @@ export function StockTransactionModal({
             <div
               style={{
                 border: '1px solid #bfdbfe',
-                background: '#eff6ff',
+                background: 'var(--info-soft)',
                 borderRadius: 'var(--radius-md)',
                 padding: 12,
                 marginBottom: 10,
@@ -1114,20 +1114,20 @@ export function StockTransactionModal({
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: '#1d4ed8' }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--info)' }}>
                   Tạo nhanh mã phụ tùng cho dòng {quickRow + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuickRow(null)}
-                  style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#1d4ed8', padding: 2 }}
-                  title="Đóng khung tạo nhanh"
+                  style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--info)', padding: 2 }}
+                  title="Đóng khung tạo nhanh" aria-label="Đóng khung tạo nhanh"
                 >
                   <X size={15} />
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr 0.8fr 1.2fr', gap: 10 }}>
+              <div className="grid-collapse grid-collapse-md" style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr 0.8fr 1.2fr', gap: 10 }}>
                 <Field label="Tên phụ tùng" required>
                   <Input
                     autoFocus
@@ -1195,7 +1195,7 @@ export function StockTransactionModal({
                 </Button>
               </div>
 
-              <div style={{ fontSize: 11.5, color: '#1d4ed8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--info)', lineHeight: 1.45 }}>
                 Mã tạo ra có tồn kho bằng 0; số lượng thực nhập lấy theo dòng của phiếu này. Giá bán
                 sẽ được tính theo cấu hình margin, chỉnh lại trong danh mục nếu cần.
               </div>
@@ -1304,7 +1304,7 @@ export function StockTransactionModal({
                         textAlign: 'right',
                         fontWeight: 700,
                         fontSize: 12,
-                        color: '#0f766e',
+                        color: 'var(--success)',
                         whiteSpace: 'nowrap',
                       }}
                       title={`${Number(row.unitPrice || 0).toLocaleString()} + ${Number(row.allocatedShipping || 0).toLocaleString()} cước + ${Number(row.allocatedOtherFee || 0).toLocaleString()} phí`}
@@ -1325,7 +1325,7 @@ export function StockTransactionModal({
                     cursor: items.length <= 1 ? 'not-allowed' : 'pointer',
                     padding: 4,
                   }}
-                  title="Xóa dòng"
+                  title="Xóa dòng" aria-label="Xóa dòng"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -1343,7 +1343,7 @@ export function StockTransactionModal({
               gridTemplateColumns: '1fr 1fr 1fr 1fr',
               gap: 10,
               padding: '10px 12px',
-              background: '#dbeafe',
+              background: 'var(--info-soft)',
               borderRadius: 'var(--radius-md)',
               fontWeight: 600,
               textAlign: 'center',
@@ -1351,26 +1351,26 @@ export function StockTransactionModal({
             }}
           >
             <div>
-              <div style={{ color: '#6b7280', fontSize: 11 }}>Tiền hàng</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Tiền hàng</div>
               <div style={{ color: 'var(--text-strong)' }}>{liveMetrics.merchandiseTotal.toLocaleString()} ₫</div>
             </div>
             <div>
-              <div style={{ color: '#6b7280', fontSize: 11 }}>Tổng cước (Σ)</div>
-              <div style={{ color: '#b45309' }}>{liveMetrics.totalShipping.toLocaleString()} ₫</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Tổng cước (Σ)</div>
+              <div style={{ color: 'var(--warning)' }}>{liveMetrics.totalShipping.toLocaleString()} ₫</div>
             </div>
             <div>
-              <div style={{ color: '#6b7280', fontSize: 11 }}>Tổng phí khác (Σ)</div>
-              <div style={{ color: '#7c3aed' }}>{liveMetrics.totalOther.toLocaleString()} ₫</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Tổng phí khác (Σ)</div>
+              <div style={{ color: 'var(--accent-violet)' }}>{liveMetrics.totalOther.toLocaleString()} ₫</div>
             </div>
             <div>
-              <div style={{ color: '#6b7280', fontSize: 11 }}>Tổng vốn lô hàng</div>
-              <div style={{ color: '#0f766e', fontWeight: 800, fontSize: 14 }}>{liveMetrics.totalLandedCost.toLocaleString()} ₫</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Tổng vốn lô hàng</div>
+              <div style={{ color: 'var(--success)', fontWeight: 800, fontSize: 14 }}>{liveMetrics.totalLandedCost.toLocaleString()} ₫</div>
             </div>
           </div>
         )}
 
         {/* Lý do & Ghi chú */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Lý do xuất/nhập/điều chuyển" required>
             <Input
               required
@@ -1390,7 +1390,7 @@ export function StockTransactionModal({
         </div>
 
         {/* Người giao & người nhận — ký nhận trên phiếu in */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Người giao hàng">
             <Input
               sizeSm placeholder="Họ tên người bàn giao"
@@ -1648,7 +1648,7 @@ export function QuickReplacePartModal({
             </select>
           </Field>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <Field label="Xuất từ kho" required>
               <select
                 className="select"
@@ -1663,7 +1663,7 @@ export function QuickReplacePartModal({
                   </option>
                 ))}
               </select>
-              <div style={{ fontSize: 11, color: currentStock > 0 ? '#16a34a' : '#dc2626', marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: currentStock > 0 ? 'var(--success)' : 'var(--danger)', marginTop: 4 }}>
                 Tồn tại kho này: <strong>{currentStock}</strong> {selectedPart?.unit || 'chiếc'}
               </div>
             </Field>

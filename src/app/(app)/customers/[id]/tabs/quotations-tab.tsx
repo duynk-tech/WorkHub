@@ -2,7 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MapPin, Edit2, Trash2, Calendar, FileText, Clock, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react';
-import { Card, Button } from '@/components/ui';
+import { Card, Button, StatusBadge } from '@/components/ui';
 import { QUOTATION_STATUSES } from '@/server/modules/customer/types';
 import type { CustomerDetailState } from '../use-customer-detail';
 
@@ -29,11 +29,6 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
             </Card>
           ) : (
             customer.quotations.map((q: any) => {
-              const stInfo = QUOTATION_STATUSES[q.status] || {
-                label: q.status,
-                color: '#64748b',
-                bg: '#f1f5f9',
-              };
               const convertedOrder = q.orders?.[0];
               const expired =
                 q.validUntil && new Date(q.validUntil) < new Date() && q.status !== 'ACCEPTED';
@@ -46,18 +41,7 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                         <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
                           Báo giá: {q.quoteCode}
                         </span>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: stInfo.bg,
-                            color: stInfo.color,
-                          }}
-                        >
-                          {stInfo.label}
-                        </span>
+                        <StatusBadge map={QUOTATION_STATUSES} value={q.status} />
                         {expired && (
                           <span
                             style={{
@@ -65,8 +49,8 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                               borderRadius: 'var(--radius-sm)',
                               fontSize: 11.5,
                               fontWeight: 600,
-                              background: '#fef3c7',
-                              color: '#d97706',
+                              background: 'var(--warning-soft)',
+                              color: 'var(--warning)',
                             }}
                           >
                             Quá hạn hiệu lực
@@ -79,8 +63,8 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                               borderRadius: 'var(--radius-sm)',
                               fontSize: 11.5,
                               fontWeight: 600,
-                              background: '#ecfdf5',
-                              color: '#047857',
+                              background: 'var(--success-soft)',
+                              color: 'var(--success)',
                             }}
                           >
                             Đã chốt thành đơn {convertedOrder.orderCode}
@@ -117,7 +101,7 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
 
                       <div style={{ display: 'flex', gap: 4 }}>
                         <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                          <button
+                          <button aria-label="In báo giá"
                             type="button"
                             onClick={() => setPrintingQuotation(q)}
                             style={{
@@ -139,14 +123,14 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                         {canManage && !convertedOrder && (
                           <>
                             <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                              <button
+                              <button aria-label="Chuyển thành đơn bán"
                                 type="button"
                                 onClick={() => handleConvertQuotation(q)}
                                 style={{
                                   padding: '5px 8px',
                                   borderRadius: 'var(--radius-sm)',
-                                  background: '#ecfdf5',
-                                  color: '#047857',
+                                  background: 'var(--success-soft)',
+                                  color: 'var(--success)',
                                   border: 'none',
                                   cursor: 'pointer',
                                   display: 'inline-flex',
@@ -158,7 +142,7 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                               <span className="tooltip">Tạo đơn từ báo giá</span>
                             </div>
                             <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                              <button
+                              <button aria-label="Sửa báo giá"
                                 type="button"
                                 onClick={() => setEditingQuotation(q)}
                                 style={{
@@ -177,7 +161,7 @@ export function QuotationsTab({ s }: { s: CustomerDetailState }) {
                               <span className="tooltip">Sửa báo giá</span>
                             </div>
                             <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                              <button
+                              <button aria-label="Xóa báo giá"
                                 type="button"
                                 onClick={() => handleDeleteQuotation(q.id)}
                                 style={{

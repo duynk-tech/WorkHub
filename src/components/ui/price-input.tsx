@@ -199,7 +199,7 @@ export const PriceInput = React.forwardRef<HTMLInputElement, PriceInputProps>(
               style={{
                 position: 'absolute',
                 right: sizeSm ? 8 : 10,
-                color: 'var(--text-muted, #64748b)',
+                color: 'var(--text-muted)',
                 fontSize: sizeSm ? 11 : 13,
                 fontWeight: 600,
                 pointerEvents: 'none',
@@ -215,7 +215,7 @@ export const PriceInput = React.forwardRef<HTMLInputElement, PriceInputProps>(
           <div
             style={{
               fontSize: 11,
-              color: 'var(--text-muted, #64748b)',
+              color: 'var(--text-muted)',
               marginTop: 2,
               paddingLeft: 2,
               fontWeight: 500,

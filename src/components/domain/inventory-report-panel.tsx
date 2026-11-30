@@ -134,7 +134,7 @@ export function InventoryReportPanel({ companyInfo }: { companyInfo?: CompanyInf
               <td style={td}>{money(line.unitPrice)}</td><td style={td}>{line.discount ? `${line.discount < 0 ? '+' : '−'}${money(Math.abs(line.discount))}` : '—'}</td>
               <td style={{ ...td, fontWeight: 650 }}>{money(line.revenue)}</td><td style={td}>{money(line.baseCost)}</td><td style={td}>{money(line.shippingCost)}</td><td style={td}>{money(line.otherCost)}</td>
               <td style={td} title={!line.costKnown ? 'Chưa có giá vốn thiết bị' : line.kind === 'Phụ tùng' && !costComponentsKnown ? 'Một số phiếu cũ không có tách chi phí' : undefined}>{money(line.cogs)}</td>
-              <td style={{ ...td, fontWeight: 650, color: line.grossProfit == null ? 'var(--text-muted)' : line.grossProfit < 0 ? '#dc2626' : '#15803d' }}>{money(line.grossProfit)}</td>
+              <td style={{ ...td, fontWeight: 650, color: line.grossProfit == null ? 'var(--text-muted)' : line.grossProfit < 0 ? 'var(--danger)' : 'var(--success)' }}>{money(line.grossProfit)}</td>
             </tr>)}</tbody>
             {filtered.length > 0 && <tfoot><tr style={{ background: 'var(--surface-sunken)', fontWeight: 700, borderTop: '2px solid var(--border-base)' }}>
               <td colSpan={6} style={{ ...textTd, position: 'sticky', left: 0, zIndex: 2, background: 'var(--surface-sunken)' }}>Tổng {fmt(filtered.length)} dòng đang lọc</td><td style={td}>{fmt(sum('quantity'))}</td><td style={td}>—</td><td style={td}>{money(sum('discount'))}</td><td style={td}>{money(sum('revenue'))}</td>
@@ -157,7 +157,7 @@ export function InventoryReportPanel({ companyInfo }: { companyInfo?: CompanyInf
     {report && report.unmatchedReturns?.length > 0 && <Card style={{ padding: 14, borderColor: '#f59e0b' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <div style={{ fontWeight: 700, color: 'var(--text-strong)' }}>Phiếu trả chưa đối chiếu ({fmt(report.summary.unmatchedReturnCount || 0)} phiếu)</div>
-        <strong style={{ color: '#b45309' }}>{money(report.summary.unmatchedReturnAmount || 0)}</strong>
+        <strong style={{ color: 'var(--warning)' }}>{money(report.summary.unmatchedReturnAmount || 0)}</strong>
       </div>
       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>Các phiếu này không gắn với đơn bán gốc nên được theo dõi riêng, chưa trừ vào doanh thu, VAT hoặc lợi nhuận theo mặt hàng.</div>
       <div style={{ overflowX: 'auto' }}><table className="table table-compact" style={{ minWidth: 620 }}>

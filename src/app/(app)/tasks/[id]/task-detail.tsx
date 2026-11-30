@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import { isTaskOverdue } from '@/lib/task-state';
 import { describeRecurrence } from '@/lib/task-recurrence';
 import { useState, useTransition, useEffect, useRef } from 'react';
@@ -225,13 +226,13 @@ export function TaskDetail({
                 {Object.entries(TASK_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </Select>
               <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}><Pencil /> Sửa</Button>
-              {canDelete && <Button size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(true)}><Trash2 /></Button>}
+              {canDelete && <Button aria-label="Xóa công việc" size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(true)}><Trash2 /></Button>}
             </>
           )}
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 330px', gap: 16, alignItems: 'start' }} className="detail-layout">
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 330px', gap: 16, alignItems: 'start' }} className="detail-layout grid-collapse">
         <div className="stack">
           <Card>
             <CardHeader>
@@ -250,7 +251,7 @@ export function TaskDetail({
               ) : (
                 <div
                   className={canEdit ? 'clickable' : undefined}
-                  onClick={canEdit ? () => setEditOpen(true) : undefined}
+                  {...pressable(canEdit ? () => setEditOpen(true) : undefined)}
                   style={{
                     padding: '12px 14px',
                     borderRadius: 'var(--radius-md)',
@@ -311,7 +312,7 @@ export function TaskDetail({
                     }}
                   />
                   <Button
-                    size="sm" variant="secondary" iconOnly disabled={!checklistDraft.trim()}
+                    aria-label="Thêm mục checklist" size="sm" variant="secondary" iconOnly disabled={!checklistDraft.trim()}
                     onClick={() => { run(() => addChecklistItemAction(task.id, checklistDraft)); setChecklistDraft(''); }}
                   >
                     <Plus />
@@ -478,15 +479,15 @@ export function TaskDetail({
 
           <Card>
             <div className="tabs" style={{ margin: '12px 16px 0' }}>
-              <div className="tab" data-active={tab === 'comments'} onClick={() => handleTabChange('comments')}>
+              <div className="tab" data-active={tab === 'comments'} {...pressable(() => handleTabChange('comments'))} aria-pressed={tab === 'comments'}>
                 <MessageSquare size={14} />
                 Bình luận ({task._count?.comments ?? task.comments.length})
               </div>
-              <div className="tab" data-active={tab === 'time'} onClick={() => handleTabChange('time')}>
+              <div className="tab" data-active={tab === 'time'} {...pressable(() => handleTabChange('time'))} aria-pressed={tab === 'time'}>
                 <Timer size={14} />
                 Chấm giờ ({task._count?.timeLogs ?? task.timeLogs.length})
               </div>
-              <div className="tab" data-active={tab === 'activity'} onClick={() => handleTabChange('activity')}>
+              <div className="tab" data-active={tab === 'activity'} {...pressable(() => handleTabChange('activity'))} aria-pressed={tab === 'activity'}>
                 <Activity size={14} />
                 Lịch sử
               </div>

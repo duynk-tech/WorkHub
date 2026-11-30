@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable, pressableRow } from '@/lib/pressable';
 import { useState, useTransition, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -765,16 +766,16 @@ export function IntegrationScreen({
       />
 
       <div className="tabs">
-        <div className="tab" data-active={tab === 'mcp'} onClick={() => handleTabChange('mcp')}>
+        <div className="tab" data-active={tab === 'mcp'} {...pressable(() => handleTabChange('mcp'))} aria-pressed={tab === 'mcp'}>
           <Plug size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />MCP Client ({clients.length})
         </div>
-        <div className="tab" data-active={tab === 'zalo'} onClick={() => handleTabChange('zalo')}>
+        <div className="tab" data-active={tab === 'zalo'} {...pressable(() => handleTabChange('zalo'))} aria-pressed={tab === 'zalo'}>
           <MessageCircle size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />Zalo AI Bot
         </div>
-        <div className="tab" data-active={tab === 'webhook'} onClick={() => handleTabChange('webhook')}>
+        <div className="tab" data-active={tab === 'webhook'} {...pressable(() => handleTabChange('webhook'))} aria-pressed={tab === 'webhook'}>
           <Webhook size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />Webhook ({webhooks.length})
         </div>
-        <div className="tab" data-active={tab === 'logs'} onClick={() => handleTabChange('logs')}>
+        <div className="tab" data-active={tab === 'logs'} {...pressable(() => handleTabChange('logs'))} aria-pressed={tab === 'logs'}>
           <Terminal size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />Nhật ký gọi MCP
         </div>
       </div>
@@ -807,7 +808,7 @@ export function IntegrationScreen({
               </div>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
                 {/* 1. Remote MCP */}
                 <div style={{
                   border: '1px solid var(--border-subtle)',
@@ -837,7 +838,7 @@ export function IntegrationScreen({
                     </div>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 4 }}>
-                    💡 Khi ChatGPT kết nối, nó sẽ tự gửi yêu cầu đăng ký client (DCR) và chuyển hướng người dùng đến màn hình xác nhận quyền (Consent Screen).
+                    Khi ChatGPT kết nối, nó sẽ tự gửi yêu cầu đăng ký client (DCR) và chuyển hướng người dùng đến màn hình xác nhận quyền (Consent Screen).
                   </div>
                 </div>
 
@@ -870,7 +871,7 @@ export function IntegrationScreen({
                     </div>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 4 }}>
-                    🔑 Trong Custom GPT: Chọn <b>Import from URL</b> → Chọn Auth: <b>API Key</b> → Auth Type: <b>Bearer</b> → Nhập MCP API Key đã tạo bên dưới.
+                    Trong Custom GPT: Chọn <b>Import from URL</b> → Chọn Auth: <b>API Key</b> → Auth Type: <b>Bearer</b> → Nhập MCP API Key đã tạo bên dưới.
                   </div>
                 </div>
               </div>
@@ -914,7 +915,7 @@ export function IntegrationScreen({
               {clients.length === 0 ? (
                 <EmptyState icon={<Plug size={20} />} title="Chưa có MCP client" description="Tạo API key để kết nối trợ lý AI với hệ thống." />
               ) : (
-                <table className="table">
+                <div style={{ overflowX: 'auto' }}><table className="table">
                   <thead>
                     <tr>
                       <th>Client</th><th>Chạy dưới danh tính</th><th>Phạm vi công cụ</th>
@@ -966,7 +967,7 @@ export function IntegrationScreen({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               )}
             </CardBody>
           </Card>
@@ -1025,7 +1026,7 @@ export function IntegrationScreen({
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
                         gap: 10,
                         opacity: on ? 1 : 0.45,
                       }}
@@ -1150,10 +1151,10 @@ export function IntegrationScreen({
                           <tr
                             key={log.id}
                             style={{ cursor: 'pointer' }}
-                            onClick={() => {
+                            {...pressableRow(() => {
                               setSelectedZaloLog(log);
                               setShowRawPayload(false);
-                            }}
+                            })}
                           >
                             <td className="hint" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
                               {fmtDateTime(log.createdAt)}
@@ -1212,7 +1213,7 @@ export function IntegrationScreen({
                                     setSelectedZaloLog(log);
                                     setShowRawPayload(false);
                                   }}
-                                  title="Xem chi tiết"
+                                  title="Xem chi tiết" aria-label="Xem chi tiết"
                                 >
                                   <Eye size={13} />
                                 </Button>
@@ -1227,7 +1228,7 @@ export function IntegrationScreen({
                                       e.stopPropagation();
                                       setConfirmDeleteLogId(log.id);
                                     }}
-                                    title="Xóa bản ghi này"
+                                    title="Xóa bản ghi này" aria-label="Xóa bản ghi này"
                                   >
                                     <Trash2 size={13} />
                                   </Button>
@@ -1451,7 +1452,7 @@ export function IntegrationScreen({
                         fontSize: 12,
                         fontWeight: 550,
                       }}
-                      onClick={() => setShowRawPayload(!showRawPayload)}
+                      {...pressable(() => setShowRawPayload(!showRawPayload))}
                     >
                       <span className="row" style={{ gap: 6, alignItems: 'center' }}>
                         <Code size={13} />
@@ -1503,7 +1504,7 @@ export function IntegrationScreen({
             {webhooks.length === 0 ? (
               <EmptyState icon={<Webhook size={20} />} title="Chưa có webhook" description="Đăng ký endpoint để nhận sự kiện từ WorkHub." />
             ) : (
-              <table className="table">
+              <div style={{ overflowX: 'auto' }}><table className="table">
                 <thead>
                   <tr><th>Tên</th><th>URL</th><th>Sự kiện</th><th>Lần gọi cuối</th><th style={{ width: 120 }}></th></tr>
                 </thead>
@@ -1548,7 +1549,7 @@ export function IntegrationScreen({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </CardBody>
         </Card>
@@ -1561,7 +1562,7 @@ export function IntegrationScreen({
             {recentCalls.length === 0 ? (
               <EmptyState icon={<Terminal size={20} />} title="Chưa có lượt gọi nào" />
             ) : (
-              <table className="table table-compact">
+              <div style={{ overflowX: 'auto' }}><table className="table table-compact">
                 <thead>
                   <tr><th>Thời điểm</th><th>Client</th><th>Công cụ</th><th>Kết quả</th><th className="num">Thời gian</th></tr>
                 </thead>
@@ -1581,7 +1582,7 @@ export function IntegrationScreen({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </CardBody>
         </Card>
@@ -1630,7 +1631,7 @@ export function IntegrationScreen({
             <div
               className="tab"
               data-active={zaloConfigTab === 'connection'}
-              onClick={() => setZaloConfigTab('connection')}
+              {...pressable(() => setZaloConfigTab('connection'))} aria-pressed={zaloConfigTab === 'connection'}
               style={{ whiteSpace: 'nowrap', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               <Plug size={13} />
@@ -1639,7 +1640,7 @@ export function IntegrationScreen({
             <div
               className="tab"
               data-active={zaloConfigTab === 'prompt'}
-              onClick={() => setZaloConfigTab('prompt')}
+              {...pressable(() => setZaloConfigTab('prompt'))} aria-pressed={zaloConfigTab === 'prompt'}
               style={{ whiteSpace: 'nowrap', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               <Wand2 size={13} />
@@ -1648,7 +1649,7 @@ export function IntegrationScreen({
             <div
               className="tab"
               data-active={zaloConfigTab === 'tools'}
-              onClick={() => setZaloConfigTab('tools')}
+              {...pressable(() => setZaloConfigTab('tools'))} aria-pressed={zaloConfigTab === 'tools'}
               style={{ whiteSpace: 'nowrap', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               <Wrench size={13} />
@@ -1657,7 +1658,7 @@ export function IntegrationScreen({
             <div
               className="tab"
               data-active={zaloConfigTab === 'playground'}
-              onClick={() => setZaloConfigTab('playground')}
+              {...pressable(() => setZaloConfigTab('playground'))} aria-pressed={zaloConfigTab === 'playground'}
               style={{ whiteSpace: 'nowrap', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               <Play size={13} />
@@ -2150,7 +2151,7 @@ export function IntegrationScreen({
               </Field>
 
               {/* Tinh chỉnh siêu tham số (Hyperparameters Tuning) */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 12 }}>
                 {/* Temperature */}
                 <div style={{ background: 'var(--surface-sunken)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: 14 }}>
                   <div className="row-between" style={{ marginBottom: 6 }}>
@@ -2214,7 +2215,7 @@ export function IntegrationScreen({
               <div style={{ border: '1px dashed var(--border-base)', borderRadius: 'var(--radius-md)', padding: 10, background: 'var(--surface-sunken)' }}>
                 <div
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => setShowAdvancedLlm(!showAdvancedLlm)}
+                  {...pressable(() => setShowAdvancedLlm(!showAdvancedLlm))}
                 >
                   <span style={{ fontSize: 12.5, fontWeight: 560, color: 'var(--text-strong)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Settings size={13} />
@@ -2292,7 +2293,7 @@ export function IntegrationScreen({
                   <Terminal size={14} color="var(--brand)" />
                   <span>Công cụ lõi hệ thống WorkHub (MCP Built-in Tools):</span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10, maxHeight: 260, overflowY: 'auto' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 10, maxHeight: 260, overflowY: 'auto' }}>
                   {tools.map((t) => (
                     <div
                       key={t.name}
@@ -2328,7 +2329,7 @@ export function IntegrationScreen({
                     Chưa có Custom Tool nào. Bấm &quot;Thêm Custom Tool&quot; để kết nối AI Agent với các API bên ngoài của bạn.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 10 }}>
                     {customToolsList.map((ct) => (
                       <div
                         key={ct.id}
@@ -2341,7 +2342,7 @@ export function IntegrationScreen({
                         }}
                       >
                         <div className="row-between" style={{ marginBottom: 4 }}>
-                          <code style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: '#8b5cf6', fontWeight: 600 }}>{ct.name}</code>
+                          <code style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--accent-violet)', fontWeight: 600 }}>{ct.name}</code>
                           <Badge tone={ct.httpConfig?.method === 'POST' ? 'brand' : 'neutral'}>
                             {ct.actionType === 'HTTP' ? (ct.httpConfig?.method || 'GET') : 'CODE'}
                           </Badge>
@@ -2352,7 +2353,7 @@ export function IntegrationScreen({
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{(ct.parameters || []).length} tham số</span>
                           {canManageZalo && (
                             <div className="row" style={{ gap: 4 }}>
-                              <Button size="sm" variant="ghost" iconOnly onClick={() => handleEditTool(ct)} title="Sửa tool">
+                              <Button size="sm" variant="ghost" iconOnly onClick={() => handleEditTool(ct)} title="Sửa tool" aria-label="Sửa tool">
                                 <Edit2 size={12} />
                               </Button>
                               <Button
@@ -2366,7 +2367,7 @@ export function IntegrationScreen({
                                   setTestArgs(initialArgs);
                                   setTestResult(null);
                                 }}
-                                title="Chạy thử tool"
+                                title="Chạy thử tool" aria-label="Chạy thử tool"
                               >
                                 <Play size={12} />
                               </Button>
@@ -2501,7 +2502,7 @@ export function IntegrationScreen({
                               height: 28,
                               borderRadius: '50%',
                               background: 'var(--brand)',
-                              color: '#fff',
+                              color: 'var(--brand-contrast)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -2634,7 +2635,7 @@ export function IntegrationScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Tên client" required className="span-2" hint="vd: Claude Desktop, Trợ lý Zalo nội bộ">
             <Input value={clientForm.name} onChange={(e) => setClientForm((f) => ({ ...f, name: e.target.value }))} />
           </Field>
@@ -2871,7 +2872,7 @@ export function IntegrationScreen({
               <div
                 className="tab"
                 data-active={toolModalTab === 'info'}
-                onClick={() => setToolModalTab('info')}
+                {...pressable(() => setToolModalTab('info'))} aria-pressed={toolModalTab === 'info'}
               >
                 <Bot size={13} style={{ display: 'inline', marginRight: 5, verticalAlign: -1 }} />
                 1. Thông tin AI
@@ -2879,7 +2880,7 @@ export function IntegrationScreen({
               <div
                 className="tab"
                 data-active={toolModalTab === 'params'}
-                onClick={() => setToolModalTab('params')}
+                {...pressable(() => setToolModalTab('params'))} aria-pressed={toolModalTab === 'params'}
               >
                 <Layers size={13} style={{ display: 'inline', marginRight: 5, verticalAlign: -1 }} />
                 2. Tham số ({toolModal.parameters?.length || 0})
@@ -2887,7 +2888,7 @@ export function IntegrationScreen({
               <div
                 className="tab"
                 data-active={toolModalTab === 'action'}
-                onClick={() => setToolModalTab('action')}
+                {...pressable(() => setToolModalTab('action'))} aria-pressed={toolModalTab === 'action'}
               >
                 <Globe size={13} style={{ display: 'inline', marginRight: 5, verticalAlign: -1 }} />
                 3. Cấu hình {toolModal.actionType}
@@ -2928,7 +2929,7 @@ export function IntegrationScreen({
                     </Button>
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                   <Field label="Tên định danh cho AI (name)" required hint="Chỉ chữ cái, số và dấu gạch dưới (vd: tra_cuu_don_hang)">
                     <Input
                       value={toolModal.name}
@@ -2959,7 +2960,7 @@ export function IntegrationScreen({
                   />
                 </Field>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                   <Field label="Loại thực thi">
                     <Select
                       value={toolModal.actionType}
@@ -3043,7 +3044,7 @@ export function IntegrationScreen({
                           />
                           Bắt buộc
                         </label>
-                        <Button
+                        <Button aria-label="Xóa tham số"
                           size="sm"
                           variant="ghost"
                           style={{ color: 'var(--danger)', padding: 4 }}
@@ -3058,7 +3059,7 @@ export function IntegrationScreen({
 
                 <Alert tone="info">
                   <div style={{ fontSize: 12 }}>
-                    💡 <b>Mẹo cấu hình</b>: Bạn có thể sử dụng cú pháp <code>{`{{tên_tham_số}}`}</code> trong URL, Headers hoặc Body JSON ở bước tiếp theo để tự động đưa giá trị người dùng nhập vào request.
+                    <b>Mẹo cấu hình</b>: Bạn có thể sử dụng cú pháp <code>{`{{tên_tham_số}}`}</code> trong URL, Headers hoặc Body JSON ở bước tiếp theo để tự động đưa giá trị người dùng nhập vào request.
                   </div>
                 </Alert>
               </div>
@@ -3081,7 +3082,7 @@ export function IntegrationScreen({
                       <div
                         className="row-between"
                         style={{ cursor: 'pointer', userSelect: 'none' }}
-                        onClick={() => setShowCurlImporter(!showCurlImporter)}
+                        {...pressable(() => setShowCurlImporter(!showCurlImporter))}
                       >
                         <div className="row" style={{ gap: 8 }}>
                           <div
@@ -3238,7 +3239,7 @@ export function IntegrationScreen({
                   <div
                     className="row-between"
                     style={{ cursor: 'pointer', userSelect: 'none' }}
-                    onClick={() => setShowInlineTest(!showInlineTest)}
+                    {...pressable(() => setShowInlineTest(!showInlineTest))}
                   >
                     <div className="row" style={{ gap: 7 }}>
                       <Play size={13} style={{ color: 'var(--brand)' }} />
@@ -3446,7 +3447,7 @@ export function IntegrationScreen({
             Khi nhân sự nhắn tin qua Zalo, Gemini AI Agent sẽ tự động quyết định gọi một hoặc nhiều công cụ dưới đây theo quyền hạn thực tế của nhân sự đó.
           </div>
           <div style={{ maxHeight: 420, overflowY: 'auto', border: '1px solid var(--border-base)', borderRadius: 'var(--radius-md)' }}>
-            <table className="table" style={{ margin: 0 }}>
+            <div style={{ overflowX: 'auto' }}><table className="table" style={{ margin: 0 }}>
               <thead>
                 <tr>
                   <th>Công cụ (MCP Tool)</th>
@@ -3470,7 +3471,7 @@ export function IntegrationScreen({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
       </Modal>

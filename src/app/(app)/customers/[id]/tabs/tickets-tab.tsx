@@ -2,7 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from 'next/link';
-import { Card } from '@/components/ui';
+import { Card, StatusBadge } from '@/components/ui';
 import { TICKET_PRIORITIES, TICKET_STATUSES } from '@/server/modules/equipment/types';
 import type { CustomerDetailState } from '../use-customer-detail';
 
@@ -36,7 +36,7 @@ export function TicketsTab({ s }: { s: CustomerDetailState }) {
                 ) : (
                   customer.tickets.map((t: any) => (
                     <tr key={t.id} style={{ borderBottom: '1px solid var(--border-base)' }} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: '#dc2626', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--danger)', whiteSpace: 'nowrap' }}>
                         {t.ticketCode}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
@@ -65,34 +65,10 @@ export function TicketsTab({ s }: { s: CustomerDetailState }) {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            background: TICKET_PRIORITIES[t.priority]?.bg || '#f1f5f9',
-                            color: TICKET_PRIORITIES[t.priority]?.color || '#475569',
-                          }}
-                        >
-                          {TICKET_PRIORITIES[t.priority]?.label || 'Không xác định'}
-                        </span>
+                        <StatusBadge map={TICKET_PRIORITIES} value={t.priority} />
                       </td>
                       <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: TICKET_STATUSES[t.status]?.bg || '#f1f5f9',
-                            color: TICKET_STATUSES[t.status]?.color || '#475569',
-                          }}
-                        >
-                          {TICKET_STATUSES[t.status]?.label || 'Không xác định'}
-                        </span>
+                        <StatusBadge map={TICKET_STATUSES} value={t.status} />
                       </td>
                       <td style={{ padding: '12px 14px', color: 'var(--text-strong)', whiteSpace: 'nowrap' }}>
                         {t.assignedTo?.fullName || 'Chưa gán'}

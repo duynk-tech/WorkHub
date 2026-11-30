@@ -25,7 +25,7 @@ export function LocationsTab({ s }: { s: CustomerDetailState }) {
               </Button>
             </div>
           )}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14 }}>
             {customer.locations?.length === 0 ? (
               <Card style={{ gridColumn: '1 / -1', padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
                 Chưa có điểm lắp đặt hoặc chi nhánh nào được khai báo
@@ -34,7 +34,7 @@ export function LocationsTab({ s }: { s: CustomerDetailState }) {
             customer.locations.map((loc: any) => (
               <Card key={loc.id} style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 'var(--radius-sm)', background: '#e0f2fe', color: '#0284c7', display: 'grid', placeItems: 'center' }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 'var(--radius-sm)', background: 'var(--info-soft)', color: 'var(--info)', display: 'grid', placeItems: 'center' }}>
                     <MapPin size={18} />
                   </div>
                   <div>

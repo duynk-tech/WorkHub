@@ -76,7 +76,7 @@ describe('Đơn giá dòng hàng đơn bán (Sales Order Pricing)', () => {
       expect(opt?.subLabel).not.toContain('Chưa có giá bán');
     });
 
-    it('cảnh báo rõ ⚠️ Chưa có giá bán khi sản phẩm không có giá niêm yết/tính sẵn', () => {
+    it('cảnh báo rõ Chưa có giá bán khi sản phẩm không có giá niêm yết/tính sẵn', () => {
       const opts = buildCatalogOptions({
         spareParts: sampleSpareParts,
         strictSellingPrice: true,
@@ -84,10 +84,10 @@ describe('Đơn giá dòng hàng đơn bán (Sales Order Pricing)', () => {
 
       const opt = opts.find((o) => o.value === 'SP:3');
       expect(opt).toBeDefined();
-      expect(opt?.subLabel).toContain('⚠️ Chưa có giá bán');
+      expect(opt?.subLabel).toContain('Chưa có giá bán');
     });
 
-    it('máy trong kho có giá bán thì hiển thị giá, chưa có thì cảnh báo ⚠️ Chưa có giá bán', () => {
+    it('máy trong kho có giá bán thì hiển thị giá, chưa có thì cảnh báo Chưa có giá bán', () => {
       const opts = buildCatalogOptions({
         stockMachines: sampleStockMachines,
         strictSellingPrice: true,
@@ -97,7 +97,7 @@ describe('Đơn giá dòng hàng đơn bán (Sales Order Pricing)', () => {
       expect(optWithPrice?.subLabel).toContain('150.000.000 ₫');
 
       const optNoPrice = opts.find((o) => o.value === 'EQ:102');
-      expect(optNoPrice?.subLabel).toContain('⚠️ Chưa có giá bán');
+      expect(optNoPrice?.subLabel).toContain('Chưa có giá bán');
     });
   });
 

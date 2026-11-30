@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable, pressableRow } from '@/lib/pressable';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Upload,
@@ -301,7 +302,7 @@ export function MediaScreen() {
       {/* Dropzone Kéo-Thả Tải Lên Nhanh */}
       <Card
         className="p-6 border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 transition cursor-pointer text-center bg-slate-50/50 dark:bg-slate-900/50"
-        onClick={() => !uploading && fileInputRef.current?.click()}
+        {...pressableRow(() => !uploading && fileInputRef.current?.click())}
         onDragOver={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -394,7 +395,7 @@ export function MediaScreen() {
                 {/* Thumbnail */}
                 <div
                   className="relative aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center p-2 cursor-pointer overflow-hidden"
-                  onClick={() => setActivePreview(file)}
+                  {...pressable(() => setActivePreview(file))}
                   title="Bấm để xem ảnh lớn"
                 >
                   <img
@@ -411,7 +412,7 @@ export function MediaScreen() {
                     <button
                       type="button"
                       className="p-1.5 bg-white text-slate-800 rounded-full shadow hover:bg-slate-100 transition"
-                      title="Xem ảnh lớn"
+                      title="Xem ảnh lớn" aria-label="Xem ảnh lớn"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActivePreview(file);
@@ -465,7 +466,7 @@ export function MediaScreen() {
                         type="button"
                         onClick={() => setFileToDelete(file)}
                         className="p-1 text-slate-400 hover:text-rose-600 transition"
-                        title="Xóa tệp này"
+                        title="Xóa tệp này" aria-label="Xóa tệp này"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

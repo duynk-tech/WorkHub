@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable, pressableRow } from '@/lib/pressable';
 import { useState, useTransition, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -139,8 +140,8 @@ export function LeaveScreen({
 
       {canManageBalance && (
         <div className="tabs">
-          <div className="tab" data-active={tab === 'requests'} onClick={() => handleTabChange('requests')}>Đơn nghỉ phép</div>
-          <div className="tab" data-active={tab === 'balances'} onClick={() => handleTabChange('balances')}>Quỹ phép nhân sự ({teamBalances.length})</div>
+          <div className="tab" data-active={tab === 'requests'} {...pressable(() => handleTabChange('requests'))} aria-pressed={tab === 'requests'}>Đơn nghỉ phép</div>
+          <div className="tab" data-active={tab === 'balances'} {...pressable(() => handleTabChange('balances'))} aria-pressed={tab === 'balances'}>Quỹ phép nhân sự ({teamBalances.length})</div>
         </div>
       )}
 
@@ -215,7 +216,7 @@ export function LeaveScreen({
                     const doneSteps = new Set(tasks.filter((t: any) => t.status === 'APPROVED').map((t: any) => t.stepOrder)).size;
                     const totalSteps = new Set(tasks.map((t: any) => t.stepOrder)).size;
                     return (
-                      <tr key={r.id} onClick={() => router.push(`/leaves/${r.id}`)}>
+                      <tr key={r.id} {...pressableRow(() => router.push(`/leaves/${r.id}`))}>
                         <td style={{ whiteSpace: 'nowrap' }}><span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, whiteSpace: 'nowrap' }}>{r.code}</span></td>
                         <td>
                           <div className="row" style={{ gap: 9 }}>
@@ -339,7 +340,7 @@ export function LeaveScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Phép chuẩn (ngày)" required>
             <Input type="number" step="0.5" value={balanceForm.standardDays} onChange={(e) => setBalanceForm((f) => ({ ...f, standardDays: Number(e.target.value) }))} />
           </Field>

@@ -88,7 +88,7 @@ export function LeaveRequestModal({ open, onClose, leaveTypes, employees, remain
         </>
       }
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+      <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
         <Field label="Loại nghỉ phép" required className="span-2" hint={selectedType?.description}>
           <SearchableSelect
             value={String(form.leaveTypeId ?? '')}

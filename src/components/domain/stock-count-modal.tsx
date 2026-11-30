@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Modal, ConfirmDialog } from '@/components/ui/modal';
-import { Button, Field, Input, Select, SearchableSelect } from '@/components/ui';
+import { Button, Field, Input, Select, SearchableSelect, StatusBadge } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { ClipboardList, Save, CheckCircle2 } from 'lucide-react';
 import {
@@ -19,11 +19,11 @@ import {
  * để sửa tồn kho thay vì tạo phiếu xuất/nhập tùy tiện.
  */
 
-const STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
-  COUNTING: { label: 'Đang kiểm đếm', color: '#b45309', bg: '#fef3c7' },
-  SUBMITTED: { label: 'Chờ duyệt chênh lệch', color: '#1d4ed8', bg: '#dbeafe' },
-  COMPLETED: { label: 'Đã cân bằng kho', color: '#15803d', bg: '#dcfce7' },
-  CANCELLED: { label: 'Đã hủy', color: '#64748b', bg: '#f1f5f9' },
+const STATUS_LABELS: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  COUNTING: { label: 'Đang kiểm đếm', badgeTone: 'warning', color: 'var(--warning)', bg: 'var(--warning-soft)' },
+  SUBMITTED: { label: 'Chờ duyệt chênh lệch', badgeTone: 'info', color: 'var(--info)', bg: 'var(--info-soft)' },
+  COMPLETED: { label: 'Đã cân bằng kho', badgeTone: 'success', color: 'var(--success)', bg: 'var(--success-soft)' },
+  CANCELLED: { label: 'Đã hủy', badgeTone: 'danger', color: 'var(--text-muted)', bg: 'var(--neutral-soft)' },
 };
 
 export function StockCountModal({
@@ -211,7 +211,6 @@ export function StockCountModal({
         {counts.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {counts.map((c: any) => {
-              const st = STATUS_LABELS[c.status] || STATUS_LABELS.COUNTING;
               const active = current?.id === c.id;
               return (
                 <button
@@ -231,7 +230,7 @@ export function StockCountModal({
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                     {c.warehouse?.name} · {c.items?.length || 0} mặt hàng
                   </div>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: st.color }}>{st.label}</span>
+                  <StatusBadge map={STATUS_LABELS} value={c.status} />
                 </button>
               );
             })}
@@ -245,18 +244,7 @@ export function StockCountModal({
               <strong style={{ fontSize: 13.5, color: 'var(--text-strong)' }}>
                 {current.countCode} · {current.warehouse?.name}
               </strong>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  background: (STATUS_LABELS[current.status] || STATUS_LABELS.COUNTING).bg,
-                  color: (STATUS_LABELS[current.status] || STATUS_LABELS.COUNTING).color,
-                }}
-              >
-                {(STATUS_LABELS[current.status] || STATUS_LABELS.COUNTING).label}
-              </span>
+              <StatusBadge map={STATUS_LABELS} value={current.status} />
               {!editable && (
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   Đợt đã chốt — chỉ xem lại số liệu
@@ -265,7 +253,7 @@ export function StockCountModal({
             </div>
 
             <div style={{ maxHeight: '44vh', overflowY: 'auto', border: '1px solid var(--border-base)', borderRadius: 'var(--radius-md)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+              <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
                 <thead>
                   <tr
                     style={{
@@ -310,7 +298,7 @@ export function StockCountModal({
                             padding: '7px 12px',
                             textAlign: 'right',
                             fontWeight: 700,
-                            color: diff === null ? 'var(--text-muted)' : diff === 0 ? '#15803d' : diff > 0 ? '#1d4ed8' : '#b91c1c',
+                            color: diff === null ? 'var(--text-muted)' : diff === 0 ? 'var(--success)' : diff > 0 ? 'var(--info)' : 'var(--danger)',
                           }}
                         >
                           {diff === null ? 'chưa đếm' : diff === 0 ? 'khớp' : diff > 0 ? `+${diff}` : diff}
@@ -319,7 +307,7 @@ export function StockCountModal({
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           </div>
         )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -231,7 +232,7 @@ export function MediaPickerModal({
             size="sm"
             onClick={loadMedia}
             disabled={loading}
-            title="Tải lại danh sách"
+            title="Tải lại danh sách" aria-label="Tải lại danh sách"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </Button>
@@ -283,7 +284,7 @@ export function MediaPickerModal({
               return (
                 <div
                   key={item.name}
-                  onClick={() => toggleSelect(item.url)}
+                  {...pressable(() => toggleSelect(item.url))}
                   style={{
                     position: 'relative',
                     height: 110,

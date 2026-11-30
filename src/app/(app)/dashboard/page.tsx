@@ -161,15 +161,15 @@ function DonutChartCard({
   );
 }
 
-/** Nhãn trạng thái lấy thẳng màu từ bảng cấu hình của từng module. */
+/** Nhãn trạng thái lấy tone từ bảng định nghĩa của từng module. */
 function StatusChip({
   cfg, fallback,
 }: {
-  cfg?: { label: string; color: string; bg: string };
+  cfg?: { label: string; badgeTone: React.ComponentProps<typeof Badge>['tone'] };
   fallback?: string;
 }) {
   if (!cfg) return fallback ? <Badge tone="outline">{fallback}</Badge> : null;
-  return <Badge style={{ background: cfg.bg, color: cfg.color }}>{cfg.label}</Badge>;
+  return <Badge tone={cfg.badgeTone}>{cfg.label}</Badge>;
 }
 
 /** Số liệu bán hàng: đơn chưa xong, báo giá đang chờ khách chốt và công nợ phải thu. */

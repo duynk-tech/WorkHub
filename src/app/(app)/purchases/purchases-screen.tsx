@@ -1,5 +1,6 @@
 'use client';
 
+import { pressableRow } from '@/lib/pressable';
 import { SavedViewsBar } from '@/components/ui/saved-views';
 import dynamic from 'next/dynamic';
 import React, { useState, useTransition } from 'react';
@@ -174,19 +175,19 @@ export function PurchasesScreen({
         </Card>
         <Card style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Đang vận chuyển & thông quan</div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--info)', marginTop: 4 }}>
             {inTransitCount}
           </div>
         </Card>
         <Card style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Tổng giá vốn về kho</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: '#1d4ed8', marginTop: 4 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--info)', marginTop: 4 }}>
             {new Intl.NumberFormat('vi-VN').format(totalCost)} ₫
           </div>
         </Card>
         <Card style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Còn nợ Nhà cung cấp</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: totalDebt > 0 ? '#b91c1c' : '#16a34a', marginTop: 4 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: totalDebt > 0 ? 'var(--danger)' : 'var(--success)', marginTop: 4 }}>
             {new Intl.NumberFormat('vi-VN').format(totalDebt)} ₫
           </div>
         </Card>
@@ -249,8 +250,8 @@ export function PurchasesScreen({
                   cursor: 'pointer',
                   border: '1px solid',
                   borderColor: orderKind === tab.key ? '#7c3aed' : 'var(--border-base)',
-                  background: orderKind === tab.key ? '#f5f3ff' : 'var(--surface-card)',
-                  color: orderKind === tab.key ? '#7c3aed' : 'var(--text-muted)',
+                  background: orderKind === tab.key ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
+                  color: orderKind === tab.key ? 'var(--accent-violet)' : 'var(--text-muted)',
                 }}
               >
                 {tab.label}
@@ -289,8 +290,8 @@ export function PurchasesScreen({
               width: 56,
               height: 56,
               borderRadius: '50%',
-              background: '#f5f3ff',
-              color: '#7c3aed',
+              background: 'var(--accent-violet-soft)',
+              color: 'var(--accent-violet)',
               display: 'grid',
               placeItems: 'center',
               margin: '0 auto 16px',
@@ -321,36 +322,30 @@ export function PurchasesScreen({
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr style={{ background: '#f1f5f9' }}>
-                <th style={{ width: 36, background: '#f1f5f9' }}></th>
-                <th style={{ width: 140, whiteSpace: 'nowrap', background: '#f1f5f9' }}>Mã phiếu</th>
-                <th style={{ background: '#f1f5f9' }}>Nhà cung cấp / Kho</th>
-                <th style={{ width: 130, background: '#f1f5f9' }}>Loại</th>
-                <th style={{ width: 160, background: '#f1f5f9' }}>Trạng thái</th>
-                <th style={{ width: 110, background: '#f1f5f9' }}>Dự kiến về</th>
-                <th className="num" style={{ width: 150, background: '#f1f5f9' }}>Giá vốn (Trả NCC)</th>
-                <th className="num" style={{ width: 140, background: '#f1f5f9' }}>Còn nợ NCC</th>
-                <th style={{ width: 92, background: '#f1f5f9' }}></th>
+              <tr style={{ background: 'var(--neutral-soft)' }}>
+                <th style={{ width: 36, background: 'var(--neutral-soft)' }}></th>
+                <th style={{ width: 140, whiteSpace: 'nowrap', background: 'var(--neutral-soft)' }}>Mã phiếu</th>
+                <th style={{ background: 'var(--neutral-soft)' }}>Nhà cung cấp / Kho</th>
+                <th style={{ width: 130, background: 'var(--neutral-soft)' }}>Loại</th>
+                <th style={{ width: 160, background: 'var(--neutral-soft)' }}>Trạng thái</th>
+                <th style={{ width: 110, background: 'var(--neutral-soft)' }}>Dự kiến về</th>
+                <th className="num" style={{ width: 150, background: 'var(--neutral-soft)' }}>Giá vốn (Trả NCC)</th>
+                <th className="num" style={{ width: 140, background: 'var(--neutral-soft)' }}>Còn nợ NCC</th>
+                <th style={{ width: 92, background: 'var(--neutral-soft)' }}></th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order: any) => {
-                const statusCfg = ORDER_STATUSES[order.status] || {
-                  label: order.status,
-                  color: '#64748b',
-                  bg: '#f1f5f9',
-                  step: 0,
-                };
-                const currentStep = statusCfg.step ?? 0;
+                                const currentStep = ORDER_STATUSES[order.status]?.step ?? 0;
                 const isOpen = openOrderIds.has(order.id);
 
                 return (
                   <React.Fragment key={order.id}>
                     <tr
-                      onClick={() => toggleOrder(order.id)}
+                      {...pressableRow(() => toggleOrder(order.id))}
                       style={{
                         cursor: 'pointer',
-                        background: isOpen ? '#faf5ff' : undefined,
+                        background: isOpen ? 'var(--accent-violet-soft)' : undefined,
                         borderLeft: isOpen ? '3px solid #7c3aed' : '3px solid transparent',
                         transition: 'background 0.15s ease',
                       }}
@@ -360,7 +355,7 @@ export function PurchasesScreen({
                       </td>
 
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#7c3aed' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--accent-violet)' }}>
                           {order.orderCode}
                         </span>
                         <div className="hint">{order.totalItemsQty || 0} đv · {order._count?.items ?? order.items?.length ?? 0} mã</div>
@@ -377,8 +372,8 @@ export function PurchasesScreen({
                       <td>
                         <Badge
                           style={{
-                            background: order.customerOrderId ? '#fef3c7' : '#dcfce7',
-                            color: order.customerOrderId ? '#b45309' : '#15803d',
+                            background: order.customerOrderId ? 'var(--warning-soft)' : 'var(--success-soft)',
+                            color: order.customerOrderId ? 'var(--warning)' : 'var(--success)',
                           }}
                         >
                           {order.customerOrderId ? 'Theo đơn khách' : 'Nhập dự trữ'}
@@ -386,7 +381,7 @@ export function PurchasesScreen({
                       </td>
 
                       <td>
-                        <Badge style={{ background: statusCfg.bg, color: statusCfg.color }}>
+                        <Badge tone={ORDER_STATUSES[order.status]?.badgeTone ?? 'neutral'}>
                           {orderStatusLabel(order.status)}
                         </Badge>
                       </td>
@@ -424,11 +419,11 @@ export function PurchasesScreen({
                             new Date(order.dueDate) < new Date(new Date().toDateString());
                           if (total <= 0) return <span className="text-faint">—</span>;
                           return remaining === 0 ? (
-                            <span style={{ color: '#15803d' }}>Đã trả đủ</span>
+                            <span style={{ color: 'var(--success)' }}>Đã trả đủ</span>
                           ) : (
-                            <span style={{ fontWeight: 700, color: overdue ? '#b91c1c' : '#b45309' }}>
+                            <span style={{ fontWeight: 700, color: overdue ? 'var(--danger)' : 'var(--warning)' }}>
                               {new Intl.NumberFormat('vi-VN').format(remaining)} ₫
-                              {overdue && <div className="hint" style={{ color: '#b91c1c' }}>Quá hạn</div>}
+                              {overdue && <div className="hint" style={{ color: 'var(--danger)' }}>Quá hạn</div>}
                             </span>
                           );
                         })()}
@@ -447,8 +442,8 @@ export function PurchasesScreen({
                               padding: '4px 8px',
                               fontSize: 12,
                               fontWeight: 600,
-                              color: '#6d28d9',
-                              background: '#f5f3ff',
+                              color: 'var(--accent-violet)',
+                              background: 'var(--accent-violet-soft)',
                               border: '1px solid #ddd6fe',
                               borderRadius: 6,
                               cursor: 'pointer',
@@ -529,9 +524,9 @@ export function PurchasesScreen({
                         <td
                           colSpan={9}
                           style={{
-                            background: '#f8fafc',
+                            background: 'var(--surface-sunken)',
                             padding: '12px 18px 20px',
-                            borderBottom: '2px solid #e2e8f0',
+                            borderBottom: '2px solid var(--border-base)',
                             borderLeft: '3px solid #7c3aed',
                           }}
                         >
@@ -541,7 +536,7 @@ export function PurchasesScreen({
                               style={{
                                 display: 'grid',
                                 gridTemplateColumns: `repeat(${stages.length}, 1fr)`,
-                                background: '#ffffff',
+                                background: 'var(--surface-card)',
                                 padding: '12px 10px',
                                 borderRadius: 8,
                                 border: '1px solid var(--border-base)',
@@ -593,13 +588,13 @@ export function PurchasesScreen({
                                           ? '#16a34a'
                                           : isCurrent
                                           ? '#7c3aed'
-                                          : 'var(--surface-card, #ffffff)',
-                                        color: isDone || isCurrent ? '#ffffff' : 'var(--text-muted, #94a3b8)',
+                                          : 'var(--surface-card)',
+                                        color: isDone || isCurrent ? '#ffffff' : 'var(--text-muted)',
                                         border: isDone
                                           ? 'none'
                                           : isCurrent
                                           ? '2px solid #6d28d9'
-                                          : '1px solid var(--border-base, #cbd5e1)',
+                                          : '1px solid var(--border-base)',
                                         boxShadow: isCurrent ? '0 0 0 3px rgba(124, 58, 237, 0.2)' : 'none',
                                         transition: 'background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease',
                                       }}
@@ -614,7 +609,7 @@ export function PurchasesScreen({
                                         maxWidth: '100%',
                                         fontSize: 10.5,
                                         fontWeight: isCurrent ? 700 : isDone ? 600 : 500,
-                                        color: isCurrent ? '#7c3aed' : isDone ? '#16a34a' : 'var(--text-muted)',
+                                        color: isCurrent ? 'var(--accent-violet)' : isDone ? 'var(--success)' : 'var(--text-muted)',
                                         lineHeight: 1.15,
                                         whiteSpace: 'nowrap',
                                         overflow: 'hidden',
@@ -675,7 +670,7 @@ export function PurchasesScreen({
                               );
 
                               return (
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 14 }}>
                                   {/* Cột trái: Mặt hàng */}
                                   <div
                                     style={{
@@ -701,8 +696,8 @@ export function PurchasesScreen({
                                             alignItems: 'center',
                                             gap: 4,
                                             border: 'none',
-                                            background: '#f5f3ff',
-                                            color: '#7c3aed',
+                                            background: 'var(--accent-violet-soft)',
+                                            color: 'var(--accent-violet)',
                                             padding: '3px 8px',
                                             borderRadius: 4,
                                             fontSize: 11,
@@ -746,7 +741,7 @@ export function PurchasesScreen({
                                             <div style={{ fontWeight: 700, color: 'var(--text-strong)' }}>
                                               x{it.quantity} {it.item?.unit || 'cái'}
                                             </div>
-                                            <div style={{ fontSize: 12, color: '#1d4ed8', fontWeight: 700 }}>
+                                            <div style={{ fontSize: 12, color: 'var(--info)', fontWeight: 700 }}>
                                               {new Intl.NumberFormat('vi-VN').format(it.totalCostWithFees)} ₫
                                               <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 500 }}>
                                                 Tiền hàng {new Intl.NumberFormat('vi-VN').format(it.costSubtotal)} · Cước {new Intl.NumberFormat('vi-VN').format(it.lineShipping)} · Phí khác {new Intl.NumberFormat('vi-VN').format(it.lineOther)}
@@ -783,7 +778,7 @@ export function PurchasesScreen({
                                         }}
                                       >
                                         <span>Chi phí vốn & Công nợ NCC</span>
-                                        <Badge style={{ background: '#eff6ff', color: '#1d4ed8', fontSize: 10 }}>
+                                        <Badge style={{ background: 'var(--info-soft)', color: 'var(--info)', fontSize: 10 }}>
                                           Phiếu mua hàng NCC
                                         </Badge>
                                       </div>
@@ -805,9 +800,9 @@ export function PurchasesScreen({
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             padding: '4px 8px',
-                                            background: '#eff6ff',
+                                            background: 'var(--info-soft)',
                                             borderRadius: 4,
-                                            color: '#1d4ed8',
+                                            color: 'var(--info)',
                                             fontWeight: 700,
                                           }}
                                         >
@@ -835,15 +830,15 @@ export function PurchasesScreen({
                                             alignItems: 'center',
                                             paddingTop: 8,
                                             marginTop: 4,
-                                            borderTop: '2px solid #cbd5e1',
+                                            borderTop: '2px solid var(--border-strong)',
                                             fontSize: 13,
-                                            color: '#1d4ed8',
+                                            color: 'var(--info)',
                                           }}
                                         >
                                           <span style={{ fontWeight: 800 }}>TỔNG CỘNG :</span>
                                           <div style={{ textAlign: 'right' }}>
                                             {totalEur > 0 && curSym !== '₫' && (
-                                              <div style={{ fontSize: 12, color: '#2563eb', fontWeight: 700 }}>
+                                              <div style={{ fontSize: 12, color: 'var(--info)', fontWeight: 700 }}>
                                                 {totalEur.toLocaleString('vi-VN', {
                                                   minimumFractionDigits: 2,
                                                   maximumFractionDigits: 2,
@@ -851,14 +846,14 @@ export function PurchasesScreen({
                                                 {curSym}
                                               </div>
                                             )}
-                                            <div style={{ fontSize: 14, fontWeight: 800, color: '#1d4ed8' }}>
+                                            <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--info)' }}>
                                               {new Intl.NumberFormat('vi-VN').format(Number(order.totalVnd))} ₫
                                             </div>
                                           </div>
                                         </div>
 
                                         {order.customer && (
-                                          <div style={{ fontSize: 11, color: '#6b7280', paddingTop: 4 }}>
+                                          <div style={{ fontSize: 11, color: 'var(--text-muted)', paddingTop: 4 }}>
                                             Khách hàng: <span style={{ fontWeight: 600, color: '#374151' }}>{order.customer.name}</span>
                                           </div>
                                         )}

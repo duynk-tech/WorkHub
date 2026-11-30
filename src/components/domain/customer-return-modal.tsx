@@ -203,7 +203,7 @@ export function CustomerReturnModal({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
           <Field label="Xử lý tiền">
             <Select value={settlement} onChange={(e) => setSettlement(e.target.value)}>
               <option value="CREDIT">Giảm trừ công nợ</option>
@@ -242,8 +242,8 @@ export function CustomerReturnModal({
             alignItems: 'center',
             padding: '10px 12px',
             borderRadius: 'var(--radius-md)',
-            background: settlement === 'REFUND' ? '#fef3c7' : '#e0f2fe',
-            color: settlement === 'REFUND' ? '#92400e' : '#0369a1',
+            background: settlement === 'REFUND' ? 'var(--warning-soft)' : 'var(--info-soft)',
+            color: settlement === 'REFUND' ? 'var(--warning)' : 'var(--info)',
             fontSize: 13,
           }}
         >

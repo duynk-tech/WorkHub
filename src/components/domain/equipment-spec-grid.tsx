@@ -20,9 +20,9 @@ export function EquipmentSpecGrid({
         marginTop: 3,
         marginBottom: 2,
         padding: compact ? 6 : '0 0 0 8px',
-        border: compact ? '1px solid #e2e8f0' : undefined,
+        border: compact ? '1px solid var(--border-base)' : undefined,
         borderRadius: compact ? 6 : undefined,
-        background: compact ? '#f8fafc' : undefined,
+        background: compact ? 'var(--surface-sunken)' : undefined,
         fontSize: compact ? '10px' : '10.5px',
         lineHeight: 1.45,
       }}
@@ -46,13 +46,13 @@ export function EquipmentSpecGrid({
               minWidth: 0,
               padding: compact ? '3px 5px' : 0,
               borderRadius: compact ? 4 : undefined,
-              background: compact ? '#fff' : undefined,
+              background: compact ? 'var(--surface-card)' : undefined,
             }}
           >
             <span
               style={{
                 fontWeight: 600,
-                color: compact ? '#64748b' : '#475569',
+                color: compact ? 'var(--text-muted)' : 'var(--text-muted)',
                 whiteSpace: compact ? 'normal' : 'nowrap',
                 flexShrink: 0,
                 fontSize: compact ? '9px' : undefined,
@@ -62,7 +62,7 @@ export function EquipmentSpecGrid({
             </span>
             <span
               style={{
-                color: '#1e293b',
+                color: 'var(--text-strong)',
                 fontWeight: 450,
                 wordBreak: 'break-word',
               }}

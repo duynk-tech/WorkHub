@@ -243,8 +243,7 @@ export function AssetScreen({
       {/* 1. Header & Quick Actions */}
       <div className="page-header">
         <div>
-          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Laptop style={{ width: 24, height: 24, color: 'var(--primary, #0284c7)' }} />
+          <h1 className="page-title">
             Thiết bị & Tài sản IT
           </h1>
           <p className="page-desc">
@@ -279,26 +278,26 @@ export function AssetScreen({
         </Card>
 
         <Card style={{ padding: '14px 16px', background: 'var(--surface)' }}>
-          <div style={{ fontSize: 12, color: '#0284c7', fontWeight: 500, display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: 12, color: 'var(--info)', fontWeight: 500, display: 'flex', justifyContent: 'space-between' }}>
             <span>Đang cấp phát</span>
             <span>{metrics.total ? `${Math.round((metrics.inUse / metrics.total) * 100)}%` : '0%'}</span>
           </div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: '#0284c7' }}>{metrics.inUse}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: 'var(--info)' }}>{metrics.inUse}</div>
         </Card>
 
         <Card style={{ padding: '14px 16px', background: 'var(--surface)' }}>
-          <div style={{ fontSize: 12, color: '#10b981', fontWeight: 500 }}>Sẵn sàng trong kho</div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: '#10b981' }}>{metrics.inStock}</div>
+          <div style={{ fontSize: 12, color: 'var(--success)', fontWeight: 500 }}>Sẵn sàng trong kho</div>
+          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: 'var(--success)' }}>{metrics.inStock}</div>
         </Card>
 
         <Card style={{ padding: '14px 16px', background: 'var(--surface)' }}>
-          <div style={{ fontSize: 12, color: '#f59e0b', fontWeight: 500 }}>Bảo hành / Sửa chữa</div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: '#f59e0b' }}>{metrics.maintenance}</div>
+          <div style={{ fontSize: 12, color: 'var(--warning)', fontWeight: 500 }}>Bảo hành / Sửa chữa</div>
+          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: 'var(--warning)' }}>{metrics.maintenance}</div>
         </Card>
 
         <Card style={{ padding: '14px 16px', background: 'var(--surface)' }}>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 500 }}>Đã thanh lý</div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: '#64748b' }}>{metrics.liquidated}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Đã thanh lý</div>
+          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, color: 'var(--text-muted)' }}>{metrics.liquidated}</div>
         </Card>
       </div>
 
@@ -392,7 +391,7 @@ export function AssetScreen({
         <div style={{ overflowX: 'auto' }}>
           <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: 'var(--surface-subtle, #f8fafc)', borderBottom: '1px solid var(--border)' }}>
+              <tr style={{ background: 'var(--surface-subtle)', borderBottom: '1px solid var(--border)' }}>
                 <th style={{ width: 40, padding: '10px 14px', textAlign: 'center' }}>
                   <input
                     type="checkbox"
@@ -411,7 +410,7 @@ export function AssetScreen({
                     position: 'sticky',
                     right: 0,
                     zIndex: 2,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     padding: '10px 14px',
                     width: 120,
                     textAlign: 'right',
@@ -464,7 +463,7 @@ export function AssetScreen({
                           <button
                             type="button"
                             onClick={() => handlePrintSingle(item)}
-                            title="Bấm để xem & in mã QR"
+                            title="Bấm để xem & in mã QR" aria-label="Bấm để xem & in mã QR"
                             style={{
                               background: 'transparent',
                               border: 'none',
@@ -580,9 +579,9 @@ export function AssetScreen({
                                 width: 26,
                                 height: 26,
                                 borderRadius: '50%',
-                                background: 'var(--surface-sunken, #f1f5f9)',
-                                color: 'var(--text-muted, #64748b)',
-                                border: '1px solid var(--border-subtle, #e2e8f0)',
+                                background: 'var(--surface-sunken)',
+                                color: 'var(--text-muted)',
+                                border: '1px solid var(--border-subtle)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -592,10 +591,10 @@ export function AssetScreen({
                               <Package size={13} />
                             </div>
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted, #64748b)' }}>
+                              <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}>
                                 Trong kho
                               </div>
-                              <div style={{ fontSize: 11, color: 'var(--text-muted, #94a3b8)' }}>
+                              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                 Chưa cấp phát
                               </div>
                             </div>
@@ -611,10 +610,10 @@ export function AssetScreen({
                       {/* Hạn bảo hành */}
                       <td style={{ padding: '12px 14px', fontSize: 12.5 }}>
                         {item.warrantyExpiresAt ? (
-                          <span style={{ color: isWarrantyExpired ? '#ef4444' : 'inherit' }}>
+                          <span style={{ color: isWarrantyExpired ? 'var(--danger)' : 'inherit' }}>
                             {fmtDate(item.warrantyExpiresAt)}
                             {isWarrantyExpired && (
-                              <span style={{ fontSize: 10, display: 'block', color: '#ef4444' }}>
+                              <span style={{ fontSize: 10, display: 'block', color: 'var(--danger)' }}>
                                 (Hết hạn)
                               </span>
                             )}
@@ -632,7 +631,7 @@ export function AssetScreen({
                           zIndex: 1,
                           background: isSelected
                             ? 'var(--primary-subtle, #f0f9ff)'
-                            : 'var(--surface-card, #ffffff)',
+                            : 'var(--surface-card)',
                           padding: '12px 14px',
                           textAlign: 'right',
                           borderLeft: '1px solid var(--border)',
@@ -695,13 +694,13 @@ export function AssetScreen({
               overflowY: 'auto',
               zIndex: 9999,
               boxShadow: 'var(--shadow-xl, 0 10px 25px -5px rgba(0,0,0,0.2), 0 8px 10px -6px rgba(0,0,0,0.1))',
-              border: '1px solid var(--border-base, #cbd5e1)',
-              background: 'var(--surface-card, #ffffff)',
+              border: '1px solid var(--border-base)',
+              background: 'var(--surface-card)',
               borderRadius: 'var(--radius-lg, 8px)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="dropdown-head" style={{ fontSize: 12, padding: '8px 12px', background: 'var(--surface-sunken, #f8fafc)' }}>
+            <div className="dropdown-head" style={{ fontSize: 12, padding: '8px 12px', background: 'var(--surface-sunken)' }}>
               <span style={{ fontWeight: 600, color: 'var(--text-strong)' }}>{item.assetCode}</span>
               <span className="hint" style={{ fontSize: 11 }}>Menu thao tác</span>
             </div>
@@ -736,7 +735,7 @@ export function AssetScreen({
                 <button
                   type="button"
                   className="dropdown-item"
-                  style={{ width: '100%', color: '#ef4444', display: 'flex', alignItems: 'center', gap: 8 }}
+                  style={{ width: '100%', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: 8 }}
                   onClick={() => {
                     setMenuState(null);
                     setRevokeAsset(item);
@@ -749,7 +748,7 @@ export function AssetScreen({
                 <button
                   type="button"
                   className="dropdown-item"
-                  style={{ width: '100%', color: '#0284c7', display: 'flex', alignItems: 'center', gap: 8 }}
+                  style={{ width: '100%', color: 'var(--info)', display: 'flex', alignItems: 'center', gap: 8 }}
                   onClick={() => {
                     setMenuState(null);
                     setAssignAsset(item);

@@ -721,7 +721,7 @@ export function CustomerQuotationPrintModal({
           </div>
 
           <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-strong)', marginTop: 8 }}>
-            📋 Thuế VAT, Phí giao hàng & Điều khoản thương mại
+            Thuế VAT, Phí giao hàng & Điều khoản thương mại
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 12 }}>
             <Field label="Thuế VAT">

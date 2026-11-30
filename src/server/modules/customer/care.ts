@@ -14,11 +14,13 @@ import { prisma } from '@/lib/prisma';
 
 export type CareReason = 'WARRANTY_SOON' | 'WARRANTY_JUST_EXPIRED' | 'PM_DUE' | 'PM_OVERDUE';
 
-export const CARE_REASONS: Record<CareReason, { label: string; color: string; bg: string }> = {
-  PM_OVERDUE: { label: 'Quá hạn bảo dưỡng', color: '#b91c1c', bg: '#fee2e2' },
-  WARRANTY_JUST_EXPIRED: { label: 'Bảo hành vừa hết', color: '#c2410c', bg: '#ffedd5' },
-  WARRANTY_SOON: { label: 'Sắp hết bảo hành', color: '#b45309', bg: '#fef3c7' },
-  PM_DUE: { label: 'Đến hạn bảo dưỡng', color: '#0369a1', bg: '#e0f2fe' },
+export const CARE_REASONS: Record<CareReason, {
+  label: string; color: string; bg: string; badgeTone: 'danger' | 'warning' | 'info';
+}> = {
+  PM_OVERDUE: { label: 'Quá hạn bảo dưỡng', badgeTone: 'danger', color: '#b91c1c', bg: '#fee2e2' },
+  WARRANTY_JUST_EXPIRED: { label: 'Bảo hành vừa hết', badgeTone: 'warning', color: '#c2410c', bg: '#ffedd5' },
+  WARRANTY_SOON: { label: 'Sắp hết bảo hành', badgeTone: 'warning', color: '#b45309', bg: '#fef3c7' },
+  PM_DUE: { label: 'Đến hạn bảo dưỡng', badgeTone: 'info', color: '#0369a1', bg: '#e0f2fe' },
 };
 
 export interface CareMachine {

@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import Link from 'next/link';
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -194,7 +195,7 @@ export function RoleScreen({
 
       {/* 4 Compact Overview Stat Cards (FMP Worker AccessPage style) */}
       <div className="grid-stats">
-        <div style={{ cursor: 'pointer' }} onClick={() => setTab('roles')}>
+        <div style={{ cursor: 'pointer' }} {...pressable(() => setTab('roles'))}>
           <StatCard
             label="Vai trò"
             value={roles.length}
@@ -202,7 +203,7 @@ export function RoleScreen({
             hint={`${builtInCount} vai trò mặc định`}
           />
         </div>
-        <div style={{ cursor: 'pointer' }} onClick={() => setTab('permissions')}>
+        <div style={{ cursor: 'pointer' }} {...pressable(() => setTab('permissions'))}>
           <StatCard
             label="Quyền chi tiết"
             value={permissions.length}
@@ -210,7 +211,7 @@ export function RoleScreen({
             hint={`${groups.length} nhóm nghiệp vụ`}
           />
         </div>
-        <div style={{ cursor: 'pointer' }} onClick={() => setTab('features')}>
+        <div style={{ cursor: 'pointer' }} {...pressable(() => setTab('features'))}>
           <StatCard
             label="Tính năng & Menu"
             value={ALL_MENU_ROWS.length}
@@ -246,7 +247,7 @@ export function RoleScreen({
       {/* TAB 1: ROLES (FMP Worker RoleCards + Detail) */}
       {tab === 'roles' && (
         <div className="stack" style={{ gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
             {roles.map((r) => {
               const isSel = selected?.id === r.id;
               const menuCount = r.permissions.filter((c) => c.startsWith('MENU_')).length;
@@ -306,7 +307,7 @@ export function RoleScreen({
                       <Pencil size={13} /> Sửa quyền
                     </Button>
                     {!selected.isSystem && (
-                      <Button size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}>
+                      <Button aria-label="Xóa vai trò" size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}>
                         <Trash2 size={14} />
                       </Button>
                     )}
@@ -530,7 +531,7 @@ export function RoleScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
           <Field label="Tên vai trò" required>
             <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="vd: Trưởng nhóm dự án" />
           </Field>

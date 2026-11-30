@@ -215,7 +215,7 @@ export function SparePartOrderModal({
         value: '__NEW_PART__',
         label: '+ Tạo mã phụ tùng mới vào danh mục...',
         keywords: 'tao moi them phu tung new part linh kien',
-        group: '⚡ Thao tác nhanh',
+        group: 'Thao tác nhanh',
       },
     ];
 
@@ -234,7 +234,7 @@ export function SparePartOrderModal({
           label: `[MÁY] ${p.name}`,
           subLabel: `Mã: ${p.itemCode} · ${stockText} ${p.unit || 'cái'} · Vốn: ${p.priceEur ? `${p.priceEur} €` : (p.costPrice ? `${Number(p.costPrice).toLocaleString('vi-VN')} ₫` : '0 ₫')}`,
           keywords: `${p.itemCode} ${p.name} ${p.manufacturer || ''} ${p.compatibleWith || ''} may moc equipment`,
-          group: '🏭 Thiết bị nguyên chiếc & Cụm máy',
+          group: 'Thiết bị nguyên chiếc & Cụm máy',
         });
       }
     }
@@ -251,7 +251,7 @@ export function SparePartOrderModal({
         label: p.name,
         subLabel: `Mã: ${p.itemCode} · ${stockText} ${p.unit || 'cái'} · Vốn: ${p.priceEur ? `${p.priceEur} €` : (p.costPrice ? `${Number(p.costPrice).toLocaleString('vi-VN')} ₫` : '0 ₫')}`,
         keywords: `${p.itemCode} ${p.name} ${p.manufacturer || ''} ${p.compatibleWith || ''} phu tung linh kien`,
-        group: '🔧 Linh kiện & Phụ tùng thay thế',
+        group: 'Linh kiện & Phụ tùng thay thế',
       });
     }
 
@@ -832,11 +832,11 @@ export function SparePartOrderModal({
               gap: 8,
               alignItems: 'start',
               padding: '8px 12px',
-              background: 'var(--surface-sunken, #f8fafc)',
+              background: 'var(--surface-sunken)',
               borderRadius: 8,
-              border: '1px solid var(--border-base, #e2e8f0)',
+              border: '1px solid var(--border-base)',
             }}
-            className="po-header-grid"
+            className="po-header-grid grid-collapse grid-collapse-md"
           >
             <Field label="Nhà cung cấp" required>
               <Input
@@ -926,11 +926,11 @@ export function SparePartOrderModal({
             <div
               style={{
                 padding: '9px 12px',
-                background: '#f0fdf4',
-                border: '1px solid #86efac',
+                background: 'var(--success-soft)',
+                border: '1px solid var(--success-border)',
                 borderRadius: 8,
                 fontSize: 12,
-                color: '#166534',
+                color: 'var(--success)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
@@ -938,7 +938,7 @@ export function SparePartOrderModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <Info size={15} style={{ flexShrink: 0, color: '#16a34a', marginTop: 1 }} />
+                <Info size={15} style={{ flexShrink: 0, color: 'var(--success)', marginTop: 1 }} />
                 <div>
                   <strong>Quy trình Quản lý Lô Hàng:</strong> Đơn hàng này đại diện cho 1 lô hàng nhập mới từ nhà cung cấp. Khi lô hàng về kho và chuyển trạng thái sang <strong>&quot;Đã nhập kho&quot; (STOCKED)</strong>:
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 3, fontSize: 11.5 }}>
@@ -955,12 +955,12 @@ export function SparePartOrderModal({
                   border: 'none',
                   background: 'none',
                   cursor: 'pointer',
-                  color: '#166534',
+                  color: 'var(--success)',
                   padding: 2,
                   display: 'flex',
                   alignItems: 'center',
                 }}
-                title="Đóng"
+                title="Đóng" aria-label="Đóng"
               >
                 <X size={14} />
               </button>
@@ -979,7 +979,7 @@ export function SparePartOrderModal({
                   size="sm"
                   variant="secondary"
                   onClick={() => setNewPartModalOpen(true)}
-                  style={{ borderColor: '#ddd6fe', color: '#7c3aed', background: '#faf5ff', fontSize: 11.5, height: 28, padding: '0 8px' }}
+                  style={{ borderColor: '#ddd6fe', color: 'var(--accent-violet)', background: 'var(--accent-violet-soft)', fontSize: 11.5, height: 28, padding: '0 8px' }}
                 >
                   <Plus size={12} /> Thêm phụ tùng mới
                 </Button>
@@ -995,14 +995,14 @@ export function SparePartOrderModal({
                 <button
                   type="button"
                   onClick={() => setBatchGuideOpen((prev) => !prev)}
-                  title="Bấm để xem quy trình Quản lý Lô Hàng"
+                  title="Bấm để xem quy trình Quản lý Lô Hàng" aria-label="Bấm để xem quy trình Quản lý Lô Hàng"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#15803d',
-                    background: batchGuideOpen ? '#bbf7d0' : '#f0fdf4',
-                    border: '1px solid #86efac',
+                    color: 'var(--success)',
+                    background: batchGuideOpen ? '#bbf7d0' : 'var(--success-soft)',
+                    border: '1px solid var(--success-border)',
                     borderRadius: '50%',
                     width: 26,
                     height: 26,
@@ -1015,10 +1015,10 @@ export function SparePartOrderModal({
               </div>
             </div>
 
-            <div style={{ border: '1px solid var(--border-base, #e2e8f0)', borderRadius: 8, overflowX: 'auto', background: '#ffffff' }}>
+            <div style={{ border: '1px solid var(--border-base)', borderRadius: 8, overflowX: 'auto', background: 'var(--surface-card)' }}>
               <table style={{ width: '100%', minWidth: 800, borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
-                  <tr style={{ background: 'var(--surface-sunken, #f8fafc)', borderBottom: '1px solid var(--border-base, #e2e8f0)', color: 'var(--text-muted)' }}>
+                  <tr style={{ background: 'var(--surface-sunken)', borderBottom: '1px solid var(--border-base)', color: 'var(--text-muted)' }}>
                     <th style={{ padding: '7px 8px', textAlign: 'left' }}>
                       Mặt hàng
                     </th>
@@ -1054,8 +1054,8 @@ export function SparePartOrderModal({
                       <tr
                         key={idx}
                         style={{
-                          borderBottom: '1px solid var(--border-base, #e2e8f0)',
-                          background: idx % 2 === 1 ? '#fbfcfe' : '#ffffff',
+                          borderBottom: '1px solid var(--border-base)',
+                          background: idx % 2 === 1 ? 'var(--surface-sunken)' : 'var(--surface-card)',
                         }}
                       >
                         {/* 1. Mặt hàng */}
@@ -1089,25 +1089,25 @@ export function SparePartOrderModal({
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 3,
-                                      background: 'var(--surface-sunken, #f1f5f9)',
+                                      background: 'var(--surface-sunken)',
                                       padding: '2px 6px',
                                       borderRadius: 4,
-                                      border: '1px solid var(--border-subtle, #e2e8f0)',
+                                      border: '1px solid var(--border-subtle)',
                                       lineHeight: 1.2,
                                     }}
                                   >
-                                    Mã: <strong style={{ color: 'var(--text-strong, #0f172a)' }}>{selectedPart.itemCode}</strong>
+                                    Mã: <strong style={{ color: 'var(--text-strong)' }}>{selectedPart.itemCode}</strong>
                                   </span>
                                   <span
                                     style={{
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 3,
-                                      background: isStockPositive ? '#f0fdf4' : '#fef2f2',
-                                      color: isStockPositive ? '#15803d' : '#b91c1c',
+                                      background: isStockPositive ? 'var(--success-soft)' : 'var(--danger-soft)',
+                                      color: isStockPositive ? 'var(--success)' : 'var(--danger)',
                                       padding: '2px 6px',
                                       borderRadius: 4,
-                                      border: `1px solid ${isStockPositive ? '#bbf7d0' : '#fecaca'}`,
+                                      border: `1px solid ${isStockPositive ? 'var(--success-border)' : 'var(--danger-border)'}`,
                                       lineHeight: 1.2,
                                     }}
                                     title={
@@ -1235,8 +1235,8 @@ export function SparePartOrderModal({
                             <button
                               type="button"
                               onClick={() => handleRemoveItem(idx)}
-                              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#dc2626', padding: '6px 2px', display: 'inline-flex' }}
-                              title="Xóa dòng"
+                              style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--danger)', padding: '6px 2px', display: 'inline-flex' }}
+                              title="Xóa dòng" aria-label="Xóa dòng"
                             >
                               <Trash2 size={13} />
                             </button>
@@ -1248,7 +1248,7 @@ export function SparePartOrderModal({
 
                   {/* Dòng bấm nhanh để thêm mặt hàng mới ngay dưới row cuối */}
                   <tr>
-                    <td colSpan={7} style={{ padding: '6px 8px', background: '#faf5ff', borderTop: '1px dashed #ddd6fe' }}>
+                    <td colSpan={7} style={{ padding: '6px 8px', background: 'var(--accent-violet-soft)', borderTop: '1px dashed #ddd6fe' }}>
                       <button
                         type="button"
                         onClick={handleAddItem}
@@ -1259,7 +1259,7 @@ export function SparePartOrderModal({
                           background: 'none',
                           border: 'none',
                           cursor: 'pointer',
-                          color: '#7c3aed',
+                          color: 'var(--accent-violet)',
                           fontWeight: 600,
                           fontSize: 12,
                           padding: '4px 6px',
@@ -1275,7 +1275,7 @@ export function SparePartOrderModal({
 
                 <tfoot>
                   {/* Hàng tổng cộng các cột */}
-                  <tr style={{ background: '#f8fafc', borderTop: '2px solid var(--border-base, #cbd5e1)', fontWeight: 600 }}>
+                  <tr style={{ background: 'var(--surface-sunken)', borderTop: '2px solid var(--border-base)', fontWeight: 600 }}>
                     <td style={{ padding: '8px 8px', color: 'var(--text-strong)' }}>
                       Tổng cộng ({items.length} mặt hàng):
                     </td>
@@ -1283,13 +1283,13 @@ export function SparePartOrderModal({
                       {calculation.totalQty} cái
                     </td>
                     <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, fontSize: 11 }}>
-                      <div style={{ color: '#64748b' }}>{calculation.subtotalEur.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
-                      <div style={{ color: '#334155' }}>{calculation.subtotalVnd.toLocaleString('vi-VN')} ₫</div>
+                      <div style={{ color: 'var(--text-muted)' }}>{calculation.subtotalEur.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
+                      <div style={{ color: 'var(--text-base)' }}>{calculation.subtotalVnd.toLocaleString('vi-VN')} ₫</div>
                     </td>
-                    <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: '#0284c7', fontSize: 11.5 }}>
+                    <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: 'var(--info)', fontSize: 11.5 }}>
                       {calculation.totalShippingFee.toLocaleString('vi-VN')} ₫
                     </td>
-                    <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: '#d97706', fontSize: 11.5 }}>
+                    <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: 'var(--warning)', fontSize: 11.5 }}>
                       {calculation.totalOtherFee.toLocaleString('vi-VN')} ₫
                     </td>
                     <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: 'var(--text-strong)', fontSize: 11.5, whiteSpace: 'nowrap' }}>
@@ -1299,7 +1299,7 @@ export function SparePartOrderModal({
                   </tr>
 
                   {/* Thuế VAT */}
-                  <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+                  <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)' }}>
                     <td
                       colSpan={5}
                       style={{
@@ -1323,9 +1323,9 @@ export function SparePartOrderModal({
                                   padding: '2px 8px',
                                   fontSize: 11,
                                   borderRadius: 4,
-                                  border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base, #cbd5e1)',
-                                  background: isSelected ? '#f5f3ff' : '#fff',
-                                  color: isSelected ? '#7c3aed' : 'var(--text-base, #475569)',
+                                  border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base)',
+                                  background: isSelected ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
+                                  color: isSelected ? 'var(--accent-violet)' : 'var(--text-base)',
                                   fontWeight: isSelected ? 700 : 500,
                                   cursor: 'pointer',
                                   transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
@@ -1352,10 +1352,10 @@ export function SparePartOrderModal({
                               padding: '2px 4px',
                               fontSize: 11,
                               textAlign: 'center',
-                              border: '1px solid var(--border-base, #cbd5e1)',
+                              border: '1px solid var(--border-base)',
                               borderRadius: 4,
-                              background: 'var(--surface-card, #fff)',
-                              color: 'var(--text-strong, #0f172a)',
+                              background: 'var(--surface-card)',
+                              color: 'var(--text-strong)',
                             }}
                           />
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>%</span>
@@ -1379,7 +1379,7 @@ export function SparePartOrderModal({
                   </tr>
 
                   {/* Tổng cộng thanh toán */}
-                  <tr style={{ background: '#f1f5f9', borderTop: '1px solid #94a3b8', fontWeight: 800 }}>
+                  <tr style={{ background: 'var(--neutral-soft)', borderTop: '1px solid var(--border-strong)', fontWeight: 800 }}>
                     <td
                       colSpan={5}
                       style={{
@@ -1393,7 +1393,7 @@ export function SparePartOrderModal({
                     >
                       TỔNG CỘNG{calculation.vatPercentNum > 0 ? ' (ĐÃ GỒM VAT)' : ''}:
                     </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'right', color: '#7c3aed', fontSize: 14, whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--accent-violet)', fontSize: 14, whiteSpace: 'nowrap' }}>
                       {calculation.finalTotalWithVatVnd.toLocaleString('vi-VN')}&nbsp;₫
                     </td>
                     <td></td>
@@ -1404,7 +1404,7 @@ export function SparePartOrderModal({
           </div>
 
           {/* Ghi chú & Mã vận đơn tracking */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>
             <div>
               <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>
                 Mã vận đơn quốc tế (nếu có)
@@ -1429,7 +1429,7 @@ export function SparePartOrderModal({
           </div>
 
           {/* Footer Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 8, paddingTop: 10, borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 8, paddingTop: 10, borderTop: '1px solid var(--border-base)' }}>
             <Button type="button" variant="secondary" onClick={requestClose} disabled={loading}>
               Hủy
             </Button>
@@ -1437,7 +1437,7 @@ export function SparePartOrderModal({
               type="button"
               variant="secondary"
               onClick={() => setQuotationOpen(true)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid #ddd6fe', color: '#6d28d9', background: '#faf5ff' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid #ddd6fe', color: 'var(--accent-violet)', background: 'var(--accent-violet-soft)' }}
               title="Xem và in Phiếu đặt hàng Nhà cung cấp (PO / A4 / PDF)"
             >
               <Printer size={15} /> In Phiếu đặt Hàng NCC
@@ -1575,10 +1575,10 @@ export function OrderStatusModal({
                 style={{
                   marginTop: 8,
                   padding: '8px 12px',
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
+                  background: 'var(--success-soft)',
+                  border: '1px solid var(--success-border)',
                   borderRadius: 8,
-                  color: '#15803d',
+                  color: 'var(--success)',
                   fontSize: 12,
                   display: 'flex',
                   alignItems: 'center',
@@ -1598,10 +1598,10 @@ export function OrderStatusModal({
                 style={{
                   marginTop: 8,
                   padding: '8px 12px',
-                  background: '#f0fdfa',
-                  border: '1px solid #99f6e4',
+                  background: 'var(--success-soft)',
+                  border: '1px solid var(--success-border)',
                   borderRadius: 8,
-                  color: '#0f766e',
+                  color: 'var(--success)',
                   fontSize: 12,
                 }}
               >

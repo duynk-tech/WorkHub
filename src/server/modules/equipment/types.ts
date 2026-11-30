@@ -15,23 +15,23 @@ export const OWNERSHIP_TYPES: Record<string, { label: string; badgeTone: 'succes
 };
 
 /** Mức độ ưu tiên phiếu sự cố. Nhận cả 2 quy ước mã đang tồn tại trong dữ liệu. */
-export const TICKET_PRIORITIES: Record<string, { label: string; color: string; bg: string }> = {
-  P1_CRITICAL: { label: 'Khẩn cấp', color: '#dc2626', bg: '#fee2e2' },
-  CRITICAL: { label: 'Khẩn cấp', color: '#dc2626', bg: '#fee2e2' },
-  P2_MAJOR: { label: 'Ưu tiên cao', color: '#d97706', bg: '#fef3c7' },
-  HIGH: { label: 'Ưu tiên cao', color: '#d97706', bg: '#fef3c7' },
-  MEDIUM: { label: 'Trung bình', color: '#d97706', bg: '#fef3c7' },
-  P3_ROUTINE: { label: 'Thông thường', color: '#475569', bg: '#f1f5f9' },
-  LOW: { label: 'Thông thường', color: '#475569', bg: '#f1f5f9' },
+export const TICKET_PRIORITIES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  P1_CRITICAL: { label: 'Khẩn cấp', badgeTone: 'danger', color: '#dc2626', bg: '#fee2e2' },
+  CRITICAL: { label: 'Khẩn cấp', badgeTone: 'danger', color: '#dc2626', bg: '#fee2e2' },
+  P2_MAJOR: { label: 'Ưu tiên cao', badgeTone: 'warning', color: '#d97706', bg: '#fef3c7' },
+  HIGH: { label: 'Ưu tiên cao', badgeTone: 'warning', color: '#d97706', bg: '#fef3c7' },
+  MEDIUM: { label: 'Trung bình', badgeTone: 'info', color: '#d97706', bg: '#fef3c7' },
+  P3_ROUTINE: { label: 'Thông thường', badgeTone: 'info', color: '#475569', bg: '#f1f5f9' },
+  LOW: { label: 'Thông thường', badgeTone: 'neutral', color: '#475569', bg: '#f1f5f9' },
 };
 
 /** Trạng thái xử lý phiếu sự cố / bảo dưỡng. */
-export const TICKET_STATUSES: Record<string, { label: string; color: string; bg: string }> = {
-  OPEN: { label: 'Chờ tiếp nhận', color: '#0369a1', bg: '#e0f2fe' },
-  ASSIGNED: { label: 'Đã phân công', color: '#0369a1', bg: '#e0f2fe' },
-  IN_PROGRESS: { label: 'Đang xử lý', color: '#0369a1', bg: '#e0f2fe' },
-  RESOLVED: { label: 'Đã hoàn tất', color: '#15803d', bg: '#dcfce7' },
-  CLOSED: { label: 'Đã đóng phiếu', color: '#15803d', bg: '#dcfce7' },
+export const TICKET_STATUSES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  OPEN: { label: 'Chờ tiếp nhận', badgeTone: 'info', color: '#0369a1', bg: '#e0f2fe' },
+  ASSIGNED: { label: 'Đã phân công', badgeTone: 'info', color: '#0369a1', bg: '#e0f2fe' },
+  IN_PROGRESS: { label: 'Đang xử lý', badgeTone: 'info', color: '#0369a1', bg: '#e0f2fe' },
+  RESOLVED: { label: 'Đã hoàn tất', badgeTone: 'success', color: '#15803d', bg: '#dcfce7' },
+  CLOSED: { label: 'Đã đóng phiếu', badgeTone: 'success', color: '#15803d', bg: '#dcfce7' },
 };
 
 export const EQUIPMENT_STATUSES: Record<string, { label: string; badgeTone: 'success' | 'danger' | 'warning' | 'info' | 'neutral' }> = {

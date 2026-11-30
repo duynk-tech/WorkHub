@@ -201,7 +201,7 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Ngày" required>
             <Input type="date" value={form.date.length === 10 ? form.date : ''} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </Field>

@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import { useMemo, useState, useTransition, type ReactNode } from 'react';
 import {
   ChevronRight, Plus, Pencil, Trash2, Users, Building2, Layers, UserX,
@@ -132,13 +133,13 @@ export function DepartmentManager({ tree, employees, stats, canManage }: Props) 
         <div
           className="tree-row"
           data-selected={selected?.id === node.id}
-          onClick={() => setSelected(node)}
+          {...pressable(() => setSelected(node))}
         >
           {hasChildren ? (
             <span
               className="tree-toggle"
               data-open={isOpen}
-              onClick={(e) => { e.stopPropagation(); toggle(node.id); }}
+              {...pressable((e) => { e.stopPropagation(); toggle(node.id); })}
             >
               <ChevronRight size={14} />
             </span>
@@ -213,7 +214,7 @@ export function DepartmentManager({ tree, employees, stats, canManage }: Props) 
           </CardBody>
         </Card>
       ) : (
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 340px) minmax(0, 1fr)', gap: 16 }} className="dept-layout department-manager-layout">
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 340px) minmax(0, 1fr)', gap: 16 }} className="dept-layout department-manager-layout grid-collapse">
         <Card className="dept-tree-card">
           <CardHeader>
             <CardTitle>Sơ đồ tổ chức</CardTitle>
@@ -239,7 +240,7 @@ export function DepartmentManager({ tree, employees, stats, canManage }: Props) 
                 <div className="toolbar">
                   <Button size="sm" variant="secondary" onClick={() => openCreate(selected.id)}><Plus /> Đơn vị con</Button>
                   <Button size="sm" variant="secondary" onClick={() => openEdit(selected)}><Pencil /> Sửa</Button>
-                  <Button size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}><Trash2 /></Button>
+                  <Button aria-label="Xóa đơn vị" size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}><Trash2 /></Button>
                 </div>
               )}
             </CardHeader>
@@ -308,7 +309,7 @@ export function DepartmentManager({ tree, employees, stats, canManage }: Props) 
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Tên phòng ban" required className="span-2">
             <Input
               value={form.name}

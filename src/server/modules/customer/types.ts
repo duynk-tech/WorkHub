@@ -1,27 +1,27 @@
-export const ORDER_TYPES: Record<string, { label: string; color: string; bg: string }> = {
-  MACHINE_PURCHASE: { label: 'Mua máy mới', color: '#1d4ed8', bg: '#eff6ff' },
-  RENTAL: { label: 'Thuê máy', color: '#6d28d9', bg: '#f5f3ff' },
-  CONSIGNMENT: { label: 'Ký gửi máy', color: '#b45309', bg: '#fef3c7' },
-  SPARE_PART: { label: 'Linh kiện / Vật tư', color: '#0f766e', bg: '#f0fdfa' },
-  SERVICE: { label: 'Dịch vụ / Bảo dưỡng', color: '#4338ca', bg: '#eef2ff' },
+export const ORDER_TYPES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  MACHINE_PURCHASE: { label: 'Mua máy mới', badgeTone: 'info', color: '#1d4ed8', bg: '#eff6ff' },
+  RENTAL: { label: 'Thuê máy', badgeTone: 'brand', color: '#6d28d9', bg: '#f5f3ff' },
+  CONSIGNMENT: { label: 'Ký gửi máy', badgeTone: 'warning', color: '#b45309', bg: '#fef3c7' },
+  SPARE_PART: { label: 'Linh kiện / Vật tư', badgeTone: 'info', color: '#0f766e', bg: '#f0fdfa' },
+  SERVICE: { label: 'Dịch vụ / Bảo dưỡng', badgeTone: 'info', color: '#4338ca', bg: '#eef2ff' },
 };
 
-export const ORDER_STATUSES: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Chờ xác nhận', color: '#b45309', bg: '#fef3c7' },
-  CONFIRMED: { label: 'Đã xác nhận', color: '#2563eb', bg: '#eff6ff' },
-  AWAITING_STOCK: { label: 'Chờ hàng về', color: '#7c3aed', bg: '#f5f3ff' },
-  READY_TO_DELIVER: { label: 'Đã có hàng, chờ giao', color: '#0284c7', bg: '#f0f9ff' },
-  DELIVERED: { label: 'Đã bàn giao', color: '#047857', bg: '#ecfdf5' },
-  COMPLETED: { label: 'Hoàn tất', color: '#15803d', bg: '#dcfce7' },
-  CANCELLED: { label: 'Đã hủy', color: '#b91c1c', bg: '#fef2f2' },
+export const ORDER_STATUSES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  PENDING: { label: 'Chờ xác nhận', badgeTone: 'warning', color: '#b45309', bg: '#fef3c7' },
+  CONFIRMED: { label: 'Đã xác nhận', badgeTone: 'info', color: '#2563eb', bg: '#eff6ff' },
+  AWAITING_STOCK: { label: 'Chờ hàng về', badgeTone: 'warning', color: '#7c3aed', bg: '#f5f3ff' },
+  READY_TO_DELIVER: { label: 'Đã có hàng, chờ giao', badgeTone: 'info', color: '#0284c7', bg: '#f0f9ff' },
+  DELIVERED: { label: 'Đã bàn giao', badgeTone: 'success', color: '#047857', bg: '#ecfdf5' },
+  COMPLETED: { label: 'Hoàn tất', badgeTone: 'success', color: '#15803d', bg: '#dcfce7' },
+  CANCELLED: { label: 'Đã hủy', badgeTone: 'danger', color: '#b91c1c', bg: '#fef2f2' },
 };
 
-export const QUOTATION_STATUSES: Record<string, { label: string; color: string; bg: string }> = {
-  DRAFT: { label: 'Nháp', color: '#64748b', bg: '#f1f5f9' },
-  SENT: { label: 'Đã gửi khách', color: '#2563eb', bg: '#dbeafe' },
-  ACCEPTED: { label: 'Khách đã duyệt', color: '#059669', bg: '#d1fae5' },
-  REJECTED: { label: 'Khách từ chối', color: '#dc2626', bg: '#fee2e2' },
-  EXPIRED: { label: 'Hết hiệu lực', color: '#d97706', bg: '#fef3c7' },
+export const QUOTATION_STATUSES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  DRAFT: { label: 'Nháp', badgeTone: 'neutral', color: '#64748b', bg: '#f1f5f9' },
+  SENT: { label: 'Đã gửi khách', badgeTone: 'info', color: '#2563eb', bg: '#dbeafe' },
+  ACCEPTED: { label: 'Khách đã duyệt', badgeTone: 'success', color: '#059669', bg: '#d1fae5' },
+  REJECTED: { label: 'Khách từ chối', badgeTone: 'danger', color: '#dc2626', bg: '#fee2e2' },
+  EXPIRED: { label: 'Hết hiệu lực', badgeTone: 'warning', color: '#d97706', bg: '#fef3c7' },
 };
 
 export interface CustomerQuotationItemInput {

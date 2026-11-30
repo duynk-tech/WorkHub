@@ -997,7 +997,7 @@ export function AssetPrintStickerModal({
 
       <div style={{ background: 'var(--surface-subtle, #f8fafc)', padding: 16, borderRadius: 8, marginBottom: 16 }}>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>
-          💡 <strong>Mẹo in tem:</strong> Máy in tem nhãn nhiệt (50x30mm hoặc 60x40mm) hoặc in trên giấy dán A4. Mỗi tem bao gồm Logo công ty, Mã tài sản, Tên máy, Serial number, Cấu hình tóm tắt và Mã QR vector chuẩn sắc nét.
+          <strong>Mẹo in tem:</strong> Máy in tem nhãn nhiệt (50x30mm hoặc 60x40mm) hoặc in trên giấy dán A4. Mỗi tem bao gồm Logo công ty, Mã tài sản, Tên máy, Serial number, Cấu hình tóm tắt và Mã QR vector chuẩn sắc nét.
         </p>
       </div>
 

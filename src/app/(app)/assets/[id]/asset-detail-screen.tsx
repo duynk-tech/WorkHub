@@ -166,7 +166,7 @@ export function AssetDetailScreen({
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: 'var(--surface-muted, #f1f5f9)',
+              background: 'var(--surface-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -289,7 +289,7 @@ export function AssetDetailScreen({
             )}
 
             {canDelete && (
-              <Button variant="ghost" size="sm" onClick={() => setDeleteConfirmOpen(true)} loading={deleting} style={{ color: '#ef4444' }}>
+              <Button aria-label="Xóa tài sản" variant="ghost" size="sm" onClick={() => setDeleteConfirmOpen(true)} loading={deleting} style={{ color: 'var(--danger)' }}>
                 <Trash2 style={{ width: 14, height: 14 }} />
               </Button>
             )}
@@ -302,10 +302,10 @@ export function AssetDetailScreen({
             style={{
               marginTop: 16,
               padding: '12px 16px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: 'var(--danger-soft)',
+              border: '1px solid var(--danger-border)',
               borderRadius: 8,
-              color: '#991b1b',
+              color: 'var(--danger)',
               fontSize: 13,
               display: 'flex',
               justifyContent: 'space-between',
@@ -315,14 +315,14 @@ export function AssetDetailScreen({
             }}
           >
             <div>
-              <strong>⚠️ Thiết bị đã thanh lý vào ngày {fmtDate(asset.liquidation.liquidationDate)}</strong>
-              <div style={{ marginTop: 2, color: '#b91c1c' }}>
+              <strong>Thiết bị đã thanh lý vào ngày {fmtDate(asset.liquidation.liquidationDate)}</strong>
+              <div style={{ marginTop: 2, color: 'var(--danger)' }}>
                 Lý do: {asset.liquidation.reason} • Hình thức: {LIQUIDATION_TYPES[asset.liquidation.liquidationType] || asset.liquidation.liquidationType}
                 {asset.liquidation.buyer && ` • Người mua: ${asset.liquidation.buyer}`}
               </div>
             </div>
             {asset.liquidation.recoveredAmount != null && (
-              <div style={{ fontWeight: 700, fontSize: 14, color: '#991b1b' }}>
+              <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--danger)' }}>
                 Thu hồi: {formatCurrency(Number(asset.liquidation.recoveredAmount))}
               </div>
             )}
@@ -427,18 +427,18 @@ export function AssetDetailScreen({
       {activeTab === 'specs' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Top Section: 2 Balanced Cards (Hiện trạng & Mua hàng) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 20 }}>
             {/* Card 1: Hiện trạng & Người sử dụng */}
             <Card style={{ padding: 20, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-                <UserCheck style={{ width: 18, height: 18, color: '#10b981' }} />
+                <UserCheck style={{ width: 18, height: 18, color: 'var(--success)' }} />
                 <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Hiện trạng & Người sử dụng</h3>
               </div>
 
               {asset.currentAssignee ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
                   {/* User Profile Header */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8, border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--surface-subtle)', borderRadius: 8, border: '1px solid var(--border)' }}>
                     <div
                       style={{
                         width: 44,
@@ -496,7 +496,7 @@ export function AssetDetailScreen({
                 </div>
               ) : asset.currentDepartment ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8, border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--surface-subtle)', borderRadius: 8, border: '1px solid var(--border)' }}>
                     <div
                       style={{
                         width: 44,
@@ -535,10 +535,10 @@ export function AssetDetailScreen({
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1, justifyContent: 'center' }}>
-                  <div style={{ padding: '20px 16px', textAlign: 'center', background: '#f0fdf4', borderRadius: 8, border: '1px solid #bbf7d0' }}>
-                    <PackageCheck style={{ width: 36, height: 36, color: '#16a34a', margin: '0 auto 8px', display: 'block' }} />
-                    <div style={{ fontWeight: 700, fontSize: 15, color: '#15803d' }}>Thiết bị đang lưu trong kho IT</div>
-                    <div style={{ fontSize: 12.5, color: '#166534', marginTop: 4 }}>Sẵn sàng cấp phát bàn giao cho nhân sự mới</div>
+                  <div style={{ padding: '20px 16px', textAlign: 'center', background: 'var(--success-soft)', borderRadius: 8, border: '1px solid var(--success-border)' }}>
+                    <PackageCheck style={{ width: 36, height: 36, color: 'var(--success)', margin: '0 auto 8px', display: 'block' }} />
+                    <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--success)' }}>Thiết bị đang lưu trong kho IT</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--success)', marginTop: 4 }}>Sẵn sàng cấp phát bàn giao cho nhân sự mới</div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', fontSize: 13 }}>
@@ -558,7 +558,7 @@ export function AssetDetailScreen({
             {/* Card 2: Mua hàng & Bảo hành */}
             <Card style={{ padding: 20, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-                <ShieldCheck style={{ width: 18, height: 18, color: '#8b5cf6' }} />
+                <ShieldCheck style={{ width: 18, height: 18, color: 'var(--accent-violet)' }} />
                 <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Hồ sơ Mua hàng & Bảo hành</h3>
               </div>
 
@@ -588,7 +588,7 @@ export function AssetDetailScreen({
                 <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', alignItems: 'center', padding: '9px 4px', borderBottom: '1px solid var(--border)', gap: 12 }}>
                   <span style={{ color: 'var(--text-muted)', fontWeight: 500, whiteSpace: 'nowrap' }}>Hạn bảo hành</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 600, color: isWarrantyExpired ? '#ef4444' : 'var(--text)' }}>
+                    <span style={{ fontWeight: 600, color: isWarrantyExpired ? 'var(--danger)' : 'var(--text)' }}>
                       {asset.warrantyExpiresAt ? fmtDate(asset.warrantyExpiresAt) : '—'}
                     </span>
                     {asset.warrantyExpiresAt && (
@@ -647,7 +647,7 @@ export function AssetDetailScreen({
             </div>
 
             {/* 2 Cột thông số: Cố định Label 160px, Value left-aligned thẳng hàng */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '14px 32px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '14px 32px' }}>
               {/* Cột 1 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div
@@ -658,7 +658,7 @@ export function AssetDetailScreen({
                     padding: '10px 12px',
                     borderBottom: '1px solid var(--border)',
                     borderRadius: 6,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     gap: 16,
                   }}
                 >
@@ -697,7 +697,7 @@ export function AssetDetailScreen({
                     padding: '10px 12px',
                     borderBottom: '1px solid var(--border)',
                     borderRadius: 6,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     gap: 16,
                   }}
                 >
@@ -739,7 +739,7 @@ export function AssetDetailScreen({
                     padding: '10px 12px',
                     borderBottom: '1px solid var(--border)',
                     borderRadius: 6,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     gap: 16,
                   }}
                 >
@@ -778,7 +778,7 @@ export function AssetDetailScreen({
                     padding: '10px 12px',
                     borderBottom: '1px solid var(--border)',
                     borderRadius: 6,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     gap: 16,
                   }}
                 >
@@ -817,7 +817,7 @@ export function AssetDetailScreen({
                 style={{
                   marginTop: 18,
                   padding: '12px 16px',
-                  background: 'var(--surface-subtle, #f8fafc)',
+                  background: 'var(--surface-subtle)',
                   borderRadius: 8,
                   border: '1px solid var(--border)',
                   fontSize: 13,
@@ -960,7 +960,7 @@ export function AssetDetailScreen({
             <div style={{ overflowX: 'auto' }}>
               <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ background: 'var(--surface-subtle, #f8fafc)', borderBottom: '1px solid var(--border)' }}>
+                  <tr style={{ background: 'var(--surface-subtle)', borderBottom: '1px solid var(--border)' }}>
                     <th style={{ padding: '8px 12px' }}>Ngày nâng cấp</th>
                     <th style={{ padding: '8px 12px' }}>Linh kiện</th>
                     <th style={{ padding: '8px 12px' }}>Hành động</th>
@@ -983,7 +983,7 @@ export function AssetDetailScreen({
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>
                         {item.beforeSpec || '—'}
                       </td>
-                      <td style={{ padding: '10px 12px', fontWeight: 700, color: '#0284c7' }}>
+                      <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--info)' }}>
                         {item.afterSpec}
                       </td>
                       <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
@@ -1034,7 +1034,7 @@ export function AssetDetailScreen({
                       border: '1px solid var(--border)',
                       borderRadius: 8,
                       padding: 16,
-                      background: isPending ? 'var(--surface-subtle, #fefce8)' : 'var(--surface)',
+                      background: isPending ? 'var(--surface-subtle)' : 'var(--surface)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
@@ -1081,7 +1081,7 @@ export function AssetDetailScreen({
                         </div>
 
                         {item.result && (
-                          <div style={{ fontSize: 12.5, marginTop: 8, color: '#15803d', background: '#f0fdf4', padding: '6px 10px', borderRadius: 4 }}>
+                          <div style={{ fontSize: 12.5, marginTop: 8, color: 'var(--success)', background: 'var(--success-soft)', padding: '6px 10px', borderRadius: 4 }}>
                             Kết quả: {item.result}
                           </div>
                         )}
@@ -1128,8 +1128,8 @@ export function AssetDetailScreen({
                 border: '2.5px solid #0f172a',
                 borderRadius: 10,
                 padding: '14px 16px',
-                background: '#ffffff',
-                color: '#0f172a',
+                background: 'var(--surface-card)',
+                color: 'var(--text-strong)',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
                 boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
                 width: 320,
@@ -1141,7 +1141,7 @@ export function AssetDetailScreen({
                 <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                   WORKHUB ASSET
                 </span>
-                <span style={{ fontSize: 9.5, color: '#475569', fontWeight: 600 }}>
+                <span style={{ fontSize: 9.5, color: 'var(--text-muted)', fontWeight: 600 }}>
                   IT-SUPPORT
                 </span>
               </div>
@@ -1153,17 +1153,17 @@ export function AssetDetailScreen({
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', fontFamily: 'monospace' }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-strong)', fontFamily: 'monospace' }}>
                     {asset.assetCode}
                   </div>
                   <div style={{ fontSize: 11.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={asset.name}>
                     {asset.name}
                   </div>
-                  <div style={{ fontSize: 10, color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-base)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {[specs.cpu, specs.ram, specs.storage].filter(Boolean).join(' • ') || 'Tiêu chuẩn'}
                   </div>
                   {asset.serialNumber && (
-                    <div style={{ fontSize: 9.5, color: '#64748b', fontFamily: 'monospace' }}>
+                    <div style={{ fontSize: 9.5, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                       S/N: {asset.serialNumber}
                     </div>
                   )}
@@ -1171,11 +1171,11 @@ export function AssetDetailScreen({
               </div>
 
               {/* Footer tem */}
-              <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px dashed #cbd5e1', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 9, color: '#64748b' }}>
+              <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px dashed var(--border-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
                   {asset.brand || 'WorkHub Device'}
                 </span>
-                <span style={{ fontSize: 9, fontWeight: 600, color: '#0f172a' }}>
+                <span style={{ fontSize: 9, fontWeight: 600, color: 'var(--text-strong)' }}>
                   Quét mã xem hồ sơ máy
                 </span>
               </div>
@@ -1190,7 +1190,7 @@ export function AssetDetailScreen({
                 style={{
                   fontFamily: 'monospace',
                   fontSize: 12,
-                  background: 'var(--surface-subtle, #f8fafc)',
+                  background: 'var(--surface-subtle)',
                   padding: '8px 12px',
                   borderRadius: 6,
                   border: '1px solid var(--border)',

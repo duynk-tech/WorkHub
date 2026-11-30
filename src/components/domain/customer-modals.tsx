@@ -115,7 +115,7 @@ export function CustomerModal({
           />
         </Field>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Số điện thoại liên hệ" required>
             <Input
               placeholder="VD: 0908123456"
@@ -450,8 +450,8 @@ export function CustomerOrderModal({
             display: 'flex',
             gap: 4,
             padding: '0 16px',
-            borderBottom: '1px solid var(--border-base, #e2e8f0)',
-            background: 'var(--surface-sunken, #f8fafc)',
+            borderBottom: '1px solid var(--border-base)',
+            background: 'var(--surface-sunken)',
             flexShrink: 0,
           }}
         >
@@ -462,7 +462,7 @@ export function CustomerOrderModal({
               padding: '9px 16px',
               fontSize: 13,
               fontWeight: activeTab === 'detail' ? 700 : 500,
-              color: activeTab === 'detail' ? '#7c3aed' : 'var(--text-muted)',
+              color: activeTab === 'detail' ? 'var(--accent-violet)' : 'var(--text-muted)',
               borderBottom: activeTab === 'detail' ? '2px solid #7c3aed' : '2px solid transparent',
               background: 'none',
               borderTop: 'none',
@@ -483,7 +483,7 @@ export function CustomerOrderModal({
               padding: '9px 16px',
               fontSize: 13,
               fontWeight: activeTab === 'invoice' ? 700 : 500,
-              color: activeTab === 'invoice' ? '#7c3aed' : 'var(--text-muted)',
+              color: activeTab === 'invoice' ? 'var(--accent-violet)' : 'var(--text-muted)',
               borderBottom: activeTab === 'invoice' ? '2px solid #7c3aed' : '2px solid transparent',
               background: 'none',
               borderTop: 'none',
@@ -502,8 +502,8 @@ export function CustomerOrderModal({
                   fontSize: 10,
                   padding: '1px 6px',
                   borderRadius: 999,
-                  background: '#dcfce7',
-                  color: '#15803d',
+                  background: 'var(--success-soft)',
+                  color: 'var(--success)',
                   fontWeight: 700,
                 }}
               >
@@ -538,11 +538,11 @@ export function CustomerOrderModal({
               gap: 8,
               alignItems: 'start',
               padding: '8px 12px',
-              background: 'var(--surface-sunken, #f8fafc)',
+              background: 'var(--surface-sunken)',
               borderRadius: 8,
-              border: '1px solid var(--border-base, #e2e8f0)',
+              border: '1px solid var(--border-base)',
             }}
-            className="po-header-grid"
+            className="po-header-grid grid-collapse grid-collapse-md"
           >
             <Field label="Hình thức giao dịch">
               <Select disabled={!!quickSale} value={orderType} onChange={(e) => setOrderType(e.target.value)}>
@@ -647,14 +647,14 @@ export function CustomerOrderModal({
                 gap: 8,
                 padding: '8px 12px',
                 borderRadius: 'var(--radius-md)',
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#b91c1c',
+                background: 'var(--danger-soft)',
+                border: '1px solid var(--danger-border)',
+                color: 'var(--danger)',
                 fontSize: 12.5,
                 fontWeight: 500,
               }}
             >
-              <AlertTriangle size={15} style={{ flexShrink: 0, color: '#dc2626' }} />
+              <AlertTriangle size={15} style={{ flexShrink: 0, color: 'var(--danger)' }} />
               <span>
                 Có sản phẩm chưa có giá bán tính sẵn. Vui lòng kiểm tra và nhập đơn giá bán trước khi tạo đơn hàng.
               </span>
@@ -704,8 +704,8 @@ export function CustomerOrderModal({
               {/* 1. Thông tin hóa đơn VAT */}
               <div
                 style={{
-                  background: 'var(--surface-sunken, #f8fafc)',
-                  border: '1px solid var(--border-base, #e2e8f0)',
+                  background: 'var(--surface-sunken)',
+                  border: '1px solid var(--border-base)',
                   borderRadius: 8,
                   padding: '14px 16px',
                 }}
@@ -713,7 +713,7 @@ export function CustomerOrderModal({
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Receipt size={16} color="#7c3aed" /> Thông tin hóa đơn VAT điện tử (nếu có)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1.2fr', gap: 12 }}>
+                <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1.2fr', gap: 12 }}>
                   <Field label="Số hóa đơn (Số HĐ)">
                     <Input
                       placeholder="VD: 00001234"
@@ -741,8 +741,8 @@ export function CustomerOrderModal({
               {/* 2. Thông tin pháp nhân khách hàng nhận hóa đơn */}
               <div
                 style={{
-                  background: 'var(--surface-sunken, #f8fafc)',
-                  border: '1px solid var(--border-base, #e2e8f0)',
+                  background: 'var(--surface-sunken)',
+                  border: '1px solid var(--border-base)',
                   borderRadius: 8,
                   padding: '14px 16px',
                 }}
@@ -750,7 +750,7 @@ export function CustomerOrderModal({
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Building2 size={16} color="#2563eb" /> Đơn vị nhận hóa đơn (Khách hàng)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '8px 16px', fontSize: 12.5 }}>
+                <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '8px 16px', fontSize: 12.5 }}>
                   <div>
                     <span style={{ color: 'var(--text-muted)' }}>Tên đơn vị:</span>{' '}
                     <strong style={{ color: 'var(--text-strong)' }}>{customer?.profile?.legalName || customer?.name || customerName}</strong>
@@ -778,8 +778,8 @@ export function CustomerOrderModal({
               {/* 3. Bảng giá trị đối soát theo hóa đơn */}
               <div
                 style={{
-                  background: 'var(--surface-sunken, #f8fafc)',
-                  border: '1px solid var(--border-base, #e2e8f0)',
+                  background: 'var(--surface-sunken)',
+                  border: '1px solid var(--border-base)',
                   borderRadius: 8,
                   padding: '14px 16px',
                 }}
@@ -787,7 +787,7 @@ export function CustomerOrderModal({
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong)', marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>Giá trị thanh toán trên hóa đơn ({items.filter((it) => it.name.trim()).length} mặt hàng)</span>
                   <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>
-                    Thuế suất VAT: <strong style={{ color: '#7c3aed' }}>{vatRate}%</strong>
+                    Thuế suất VAT: <strong style={{ color: 'var(--accent-violet)' }}>{vatRate}%</strong>
                   </span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5 }}>
@@ -796,7 +796,7 @@ export function CustomerOrderModal({
                     <span style={{ fontWeight: 600 }}>{grossAmount.toLocaleString('vi-VN')} ₫</span>
                   </div>
                   {discountAmount > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16a34a' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--success)' }}>
                       <span>Chiết khấu thương mại ({effectiveDiscountRate}%):</span>
                       <span style={{ fontWeight: 600 }}>-{discountAmount.toLocaleString('vi-VN')} ₫</span>
                     </div>
@@ -816,10 +816,10 @@ export function CustomerOrderModal({
                       alignItems: 'center',
                       paddingTop: 8,
                       marginTop: 4,
-                      borderTop: '2px solid var(--border-base, #cbd5e1)',
+                      borderTop: '2px solid var(--border-base)',
                       fontSize: 13.5,
                       fontWeight: 800,
-                      color: '#7c3aed',
+                      color: 'var(--accent-violet)',
                     }}
                   >
                     <span>TỔNG CỘNG THANH TOÁN (ĐÃ GỒM VAT):</span>
@@ -851,7 +851,7 @@ export function CustomerOrderModal({
               gap: 10,
               marginTop: 6,
               paddingTop: 10,
-              borderTop: '1px solid var(--border-base, #e2e8f0)',
+              borderTop: '1px solid var(--border-base)',
             }}
           >
             <Button type="button" variant="secondary" onClick={requestClose} disabled={loading || quickSale?.awaitingResult}>
@@ -873,8 +873,8 @@ export function CustomerOrderModal({
                 alignItems: 'center',
                 gap: 6,
                 border: '1px solid #ddd6fe',
-                color: '#6d28d9',
-                background: '#faf5ff',
+                color: 'var(--accent-violet)',
+                background: 'var(--accent-violet-soft)',
                 height: 36,
                 padding: '0 14px',
                 fontWeight: 600,
@@ -1073,7 +1073,7 @@ export function CustomerLocationModal({
           />
         </Field>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Quản lý / Người phụ trách">
             <Input
               placeholder="Họ tên quản lý"

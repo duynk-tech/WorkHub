@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -53,9 +54,9 @@ function dayLabel(days: number) {
   if (days < 0) {
     return {
       text: `Trễ ${Math.abs(days)} ngày`,
-      bg: '#fee2e2',
-      color: '#b91c1c',
-      border: '#fecaca',
+      bg: 'var(--danger-soft)',
+      color: 'var(--danger)',
+      border: 'var(--danger-border)',
       icon: AlertTriangle,
       isOverdue: true,
     };
@@ -63,9 +64,9 @@ function dayLabel(days: number) {
   if (days === 0) {
     return {
       text: 'Hôm nay',
-      bg: '#fef3c7',
-      color: '#b45309',
-      border: '#fde68a',
+      bg: 'var(--warning-soft)',
+      color: 'var(--warning)',
+      border: 'var(--warning-border)',
       icon: Clock,
       isOverdue: false,
     };
@@ -73,17 +74,17 @@ function dayLabel(days: number) {
   if (days <= 7) {
     return {
       text: `Còn ${days} ngày`,
-      bg: '#fef3c7',
-      color: '#b45309',
-      border: '#fde68a',
+      bg: 'var(--warning-soft)',
+      color: 'var(--warning)',
+      border: 'var(--warning-border)',
       icon: Clock,
       isOverdue: false,
     };
   }
   return {
     text: `Còn ${days} ngày`,
-    bg: '#eff6ff',
-    color: '#1d4ed8',
+    bg: 'var(--info-soft)',
+    color: 'var(--info)',
     border: '#bfdbfe',
     icon: Calendar,
     isOverdue: false,
@@ -189,10 +190,10 @@ export function CustomerCarePanel({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         {/* Overdue card */}
         <div
-          onClick={() => setActiveReasonFilter((prev) => (prev === 'PM_OVERDUE' ? 'ALL' : 'PM_OVERDUE'))}
+          {...pressable(() => setActiveReasonFilter((prev) => (prev === 'PM_OVERDUE' ? 'ALL' : 'PM_OVERDUE')))}
           style={{
             cursor: 'pointer',
-            background: activeReasonFilter === 'PM_OVERDUE' ? '#fef2f2' : '#ffffff',
+            background: activeReasonFilter === 'PM_OVERDUE' ? 'var(--danger-soft)' : 'var(--surface-card)',
             border: activeReasonFilter === 'PM_OVERDUE' ? '2px solid #ef4444' : '1px solid #fee2e2',
             borderRadius: 'var(--radius-lg, 12px)',
             padding: 14,
@@ -203,15 +204,15 @@ export function CustomerCarePanel({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#b91c1c' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--danger)' }}>
               Quá hạn bảo dưỡng
             </span>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }} />
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#dc2626', marginTop: 4 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--danger)', marginTop: 4 }}>
             {totals.pmOverdue}
           </div>
-          <div style={{ fontSize: 12, color: '#991b1b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--danger)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
             <AlertTriangle style={{ width: 14, height: 14 }} />
             <span>Cần can thiệp gấp</span>
           </div>
@@ -219,10 +220,10 @@ export function CustomerCarePanel({
 
         {/* PM Due Card */}
         <div
-          onClick={() => setActiveReasonFilter((prev) => (prev === 'PM_DUE' ? 'ALL' : 'PM_DUE'))}
+          {...pressable(() => setActiveReasonFilter((prev) => (prev === 'PM_DUE' ? 'ALL' : 'PM_DUE')))}
           style={{
             cursor: 'pointer',
-            background: activeReasonFilter === 'PM_DUE' ? '#eff6ff' : '#ffffff',
+            background: activeReasonFilter === 'PM_DUE' ? 'var(--info-soft)' : 'var(--surface-card)',
             border: activeReasonFilter === 'PM_DUE' ? '2px solid #3b82f6' : '1px solid #dbeafe',
             borderRadius: 'var(--radius-lg, 12px)',
             padding: 14,
@@ -231,15 +232,15 @@ export function CustomerCarePanel({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#1d4ed8' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--info)' }}>
               Đến hạn bảo dưỡng
             </span>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#3b82f6' }} />
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#2563eb', marginTop: 4 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--info)', marginTop: 4 }}>
             {totals.pmDue}
           </div>
-          <div style={{ fontSize: 12, color: '#1e40af', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--info)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
             <Calendar style={{ width: 14, height: 14 }} />
             <span>Trong vòng {within} ngày</span>
           </div>
@@ -247,10 +248,10 @@ export function CustomerCarePanel({
 
         {/* Warranty Just Expired Card */}
         <div
-          onClick={() => setActiveReasonFilter((prev) => (prev === 'WARRANTY_JUST_EXPIRED' ? 'ALL' : 'WARRANTY_JUST_EXPIRED'))}
+          {...pressable(() => setActiveReasonFilter((prev) => (prev === 'WARRANTY_JUST_EXPIRED' ? 'ALL' : 'WARRANTY_JUST_EXPIRED')))}
           style={{
             cursor: 'pointer',
-            background: activeReasonFilter === 'WARRANTY_JUST_EXPIRED' ? '#fff7ed' : '#ffffff',
+            background: activeReasonFilter === 'WARRANTY_JUST_EXPIRED' ? 'var(--warning-soft)' : 'var(--surface-card)',
             border: activeReasonFilter === 'WARRANTY_JUST_EXPIRED' ? '2px solid #f97316' : '1px solid #ffedd5',
             borderRadius: 'var(--radius-lg, 12px)',
             padding: 14,
@@ -275,10 +276,10 @@ export function CustomerCarePanel({
 
         {/* Warranty Soon Card */}
         <div
-          onClick={() => setActiveReasonFilter((prev) => (prev === 'WARRANTY_SOON' ? 'ALL' : 'WARRANTY_SOON'))}
+          {...pressable(() => setActiveReasonFilter((prev) => (prev === 'WARRANTY_SOON' ? 'ALL' : 'WARRANTY_SOON')))}
           style={{
             cursor: 'pointer',
-            background: activeReasonFilter === 'WARRANTY_SOON' ? '#fefce8' : '#ffffff',
+            background: activeReasonFilter === 'WARRANTY_SOON' ? 'var(--warning-soft)' : 'var(--surface-card)',
             border: activeReasonFilter === 'WARRANTY_SOON' ? '2px solid #eab308' : '1px solid #fef08a',
             borderRadius: 'var(--radius-lg, 12px)',
             padding: 14,
@@ -333,8 +334,8 @@ export function CustomerCarePanel({
                   paddingBottom: 7,
                   fontSize: 13,
                   borderRadius: 8,
-                  border: '1px solid var(--border-base, #e2e8f0)',
-                  background: 'var(--surface-sunken, #f8fafc)',
+                  border: '1px solid var(--border-base)',
+                  background: 'var(--surface-sunken)',
                   outline: 'none',
                 }}
               />
@@ -372,8 +373,8 @@ export function CustomerCarePanel({
                     fontSize: 12.5,
                     fontWeight: 600,
                     borderRadius: 6,
-                    border: '1px solid var(--border-base, #cbd5e1)',
-                    background: '#ffffff',
+                    border: '1px solid var(--border-base)',
+                    background: 'var(--surface-card)',
                     cursor: 'pointer',
                   }}
                 >
@@ -388,10 +389,10 @@ export function CustomerCarePanel({
               <div
                 style={{
                   display: 'inline-flex',
-                  background: '#f1f5f9',
+                  background: 'var(--neutral-soft)',
                   padding: 2,
                   borderRadius: 6,
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--border-base)',
                 }}
               >
                 <button
@@ -403,8 +404,8 @@ export function CustomerCarePanel({
                     fontWeight: viewMode === 'grouped' ? 700 : 500,
                     borderRadius: 5,
                     border: 'none',
-                    background: viewMode === 'grouped' ? '#ffffff' : 'transparent',
-                    color: viewMode === 'grouped' ? '#0f172a' : '#64748b',
+                    background: viewMode === 'grouped' ? 'var(--surface-card)' : 'transparent',
+                    color: viewMode === 'grouped' ? 'var(--text-strong)' : 'var(--text-muted)',
                     boxShadow: viewMode === 'grouped' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none',
                     cursor: 'pointer',
                     display: 'flex',
@@ -423,8 +424,8 @@ export function CustomerCarePanel({
                     fontWeight: viewMode === 'flat' ? 700 : 500,
                     borderRadius: 5,
                     border: 'none',
-                    background: viewMode === 'flat' ? '#ffffff' : 'transparent',
-                    color: viewMode === 'flat' ? '#0f172a' : '#64748b',
+                    background: viewMode === 'flat' ? 'var(--surface-card)' : 'transparent',
+                    color: viewMode === 'flat' ? 'var(--text-strong)' : 'var(--text-muted)',
                     boxShadow: viewMode === 'flat' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none',
                     cursor: 'pointer',
                     display: 'flex',
@@ -459,9 +460,9 @@ export function CustomerCarePanel({
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
-                border: activeReasonFilter === 'ALL' ? '1px solid #2563eb' : '1px solid #e2e8f0',
-                background: activeReasonFilter === 'ALL' ? '#2563eb' : '#f8fafc',
-                color: activeReasonFilter === 'ALL' ? '#ffffff' : '#334155',
+                border: activeReasonFilter === 'ALL' ? '1px solid #2563eb' : '1px solid var(--border-base)',
+                background: activeReasonFilter === 'ALL' ? '#2563eb' : 'var(--surface-sunken)',
+                color: activeReasonFilter === 'ALL' ? '#ffffff' : 'var(--text-base)',
                 transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
               }}
             >
@@ -487,7 +488,7 @@ export function CustomerCarePanel({
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    border: isSelected ? `2px solid ${cfg.color}` : `1px solid ${cfg.color}33`,
+                    border: isSelected ? `2px solid ${cfg.color}` : `1px solid color-mix(in srgb, ${cfg.color} 20%, transparent)`,
                     background: isSelected ? cfg.color : cfg.bg,
                     color: isSelected ? '#ffffff' : cfg.color,
                     opacity: count > 0 ? 1 : 0.5,
@@ -515,8 +516,8 @@ export function CustomerCarePanel({
               width: 48,
               height: 48,
               borderRadius: '50%',
-              background: '#f1f5f9',
-              color: '#94a3b8',
+              background: 'var(--neutral-soft)',
+              color: 'var(--text-faint)',
               display: 'grid',
               placeItems: 'center',
               margin: '0 auto 12px',
@@ -564,7 +565,7 @@ export function CustomerCarePanel({
               style={{
                 padding: 0,
                 overflow: 'hidden',
-                border: urgentStatus.isOverdue ? '1px solid #fecaca' : '1px solid var(--border-base)',
+                border: urgentStatus.isOverdue ? '1px solid var(--danger-border)' : '1px solid var(--border-base)',
               }}
             >
               {/* Customer Header */}
@@ -576,7 +577,7 @@ export function CustomerCarePanel({
                   flexWrap: 'wrap',
                   gap: 12,
                   padding: '12px 18px',
-                  background: urgentStatus.isOverdue ? '#fef2f2' : 'var(--surface-sunken, #f8fafc)',
+                  background: urgentStatus.isOverdue ? 'var(--danger-soft)' : 'var(--surface-sunken)',
                   borderBottom: '1px solid var(--border-base)',
                 }}
               >
@@ -586,8 +587,8 @@ export function CustomerCarePanel({
                       width: 36,
                       height: 36,
                       borderRadius: 8,
-                      background: urgentStatus.isOverdue ? '#fee2e2' : '#e0e7ff',
-                      color: urgentStatus.isOverdue ? '#b91c1c' : '#3730a3',
+                      background: urgentStatus.isOverdue ? 'var(--danger-soft)' : 'var(--info-soft)',
+                      color: urgentStatus.isOverdue ? 'var(--danger)' : '#3730a3',
                       display: 'grid',
                       placeItems: 'center',
                       fontWeight: 700,
@@ -613,9 +614,9 @@ export function CustomerCarePanel({
                             fontSize: 11,
                             padding: '1px 6px',
                             borderRadius: 4,
-                            background: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            color: '#475569',
+                            background: 'var(--surface-card)',
+                            border: '1px solid var(--border-strong)',
+                            color: 'var(--text-muted)',
                           }}
                         >
                           {c.code}
@@ -686,7 +687,7 @@ export function CustomerCarePanel({
                         <tr
                           key={m.id}
                           style={{
-                            borderBottom: '1px solid var(--border-subtle, #f1f5f9)',
+                            borderBottom: '1px solid var(--border-subtle)',
                             transition: 'background-color 0.15s ease',
                           }}
                           className="hover:bg-slate-50"
@@ -699,11 +700,11 @@ export function CustomerCarePanel({
                                   width: 32,
                                   height: 32,
                                   borderRadius: 6,
-                                  background: '#f8fafc',
-                                  border: '1px solid #e2e8f0',
+                                  background: 'var(--surface-sunken)',
+                                  border: '1px solid var(--border-base)',
                                   display: 'grid',
                                   placeItems: 'center',
-                                  color: '#64748b',
+                                  color: 'var(--text-muted)',
                                   flexShrink: 0,
                                   marginTop: 2,
                                 }}
@@ -720,7 +721,7 @@ export function CustomerCarePanel({
                                       textDecoration: 'none',
                                       fontFamily: 'monospace',
                                       fontSize: 12,
-                                      background: '#eff6ff',
+                                      background: 'var(--info-soft)',
                                       padding: '1px 6px',
                                       borderRadius: 4,
                                       border: '1px solid #bfdbfe',
@@ -764,7 +765,7 @@ export function CustomerCarePanel({
                                       fontWeight: 600,
                                       background: cfg.bg,
                                       color: cfg.color,
-                                      border: `1px solid ${cfg.color}22`,
+                                      border: `1px solid color-mix(in srgb, ${cfg.color} 13%, transparent)`,
                                     }}
                                   >
                                     {cfg.label}
@@ -779,18 +780,18 @@ export function CustomerCarePanel({
                             <div
                               style={{
                                 display: 'inline-block',
-                                background: '#f8fafc',
+                                background: 'var(--surface-sunken)',
                                 padding: '6px 10px',
                                 borderRadius: 6,
-                                border: '1px solid #e2e8f0',
+                                border: '1px solid var(--border-base)',
                                 lineHeight: 1.5,
                               }}
                             >
-                              <div style={{ color: '#64748b' }}>
-                                Bảo hành: <span style={{ fontWeight: 600, color: '#334155' }}>{fmtVN(m.warrantyExpiresAt)}</span>
+                              <div style={{ color: 'var(--text-muted)' }}>
+                                Bảo hành: <span style={{ fontWeight: 600, color: 'var(--text-base)' }}>{fmtVN(m.warrantyExpiresAt)}</span>
                               </div>
-                              <div style={{ color: '#64748b' }}>
-                                Bảo dưỡng: <span style={{ fontWeight: 700, color: mUrgency.isOverdue ? '#dc2626' : '#2563eb' }}>{fmtVN(m.nextPmDate)}</span>
+                              <div style={{ color: 'var(--text-muted)' }}>
+                                Bảo dưỡng: <span style={{ fontWeight: 700, color: mUrgency.isOverdue ? 'var(--danger)' : 'var(--info)' }}>{fmtVN(m.nextPmDate)}</span>
                               </div>
                             </div>
                           </td>
@@ -844,9 +845,9 @@ export function CustomerCarePanel({
                                 style={{
                                   padding: '5px 9px',
                                   borderRadius: 6,
-                                  border: '1px solid #bbf7d0',
-                                  background: '#f0fdf4',
-                                  color: '#166534',
+                                  border: '1px solid var(--success-border)',
+                                  background: 'var(--success-soft)',
+                                  color: 'var(--success)',
                                   fontSize: 12,
                                   fontWeight: 600,
                                   cursor: 'pointer',
@@ -864,9 +865,9 @@ export function CustomerCarePanel({
                                 style={{
                                   padding: '5px 7px',
                                   borderRadius: 6,
-                                  border: '1px solid #e2e8f0',
-                                  background: '#ffffff',
-                                  color: '#64748b',
+                                  border: '1px solid var(--border-base)',
+                                  background: 'var(--surface-card)',
+                                  color: 'var(--text-muted)',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                 }}
@@ -891,7 +892,7 @@ export function CustomerCarePanel({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
               <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left', fontSize: 12 }}>
+                <tr style={{ background: 'var(--surface-sunken)', borderBottom: '1px solid var(--border-base)', color: 'var(--text-muted)', textAlign: 'left', fontSize: 12 }}>
                   <th style={{ padding: '10px 16px', fontWeight: 600 }}>Thiết bị</th>
                   <th style={{ padding: '10px 12px', fontWeight: 600 }}>Khách hàng & Chi nhánh</th>
                   <th style={{ padding: '10px 12px', fontWeight: 600 }}>Lưu ý</th>
@@ -906,7 +907,7 @@ export function CustomerCarePanel({
                   return (
                     <tr
                       key={m.id}
-                      style={{ borderBottom: '1px solid #f1f5f9' }}
+                      style={{ borderBottom: '1px solid var(--border-base)' }}
                       className="hover:bg-slate-50"
                     >
                       <td style={{ padding: '12px 16px', minWidth: 220 }}>
@@ -930,13 +931,13 @@ export function CustomerCarePanel({
                       <td style={{ padding: '12px 12px', minWidth: 180 }}>
                         <Link
                           href={`/customers/${m.customerId}`}
-                          style={{ fontWeight: 600, color: '#0f172a', textDecoration: 'none' }}
+                          style={{ fontWeight: 600, color: 'var(--text-strong)', textDecoration: 'none' }}
                           className="hover:underline"
                         >
                           {m.customerName}
                         </Link>
                         {m.locationName && (
-                          <div style={{ fontSize: 11, color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 3 }}>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 3 }}>
                             <MapPin style={{ width: 11, height: 11 }} /> {m.locationName}
                           </div>
                         )}
@@ -967,7 +968,7 @@ export function CustomerCarePanel({
 
                       <td style={{ padding: '12px 12px', whiteSpace: 'nowrap', fontSize: 11.5 }}>
                         <div>Hạn BH: {fmtVN(m.warrantyExpiresAt)}</div>
-                        <div style={{ fontWeight: 700, color: mUrgency.isOverdue ? '#dc2626' : '#2563eb' }}>
+                        <div style={{ fontWeight: 700, color: mUrgency.isOverdue ? 'var(--danger)' : 'var(--info)' }}>
                           Kỳ BD: {fmtVN(m.nextPmDate)}
                         </div>
                       </td>
@@ -1011,9 +1012,9 @@ export function CustomerCarePanel({
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #bbf7d0',
-                              background: '#f0fdf4',
-                              color: '#166534',
+                              border: '1px solid var(--success-border)',
+                              background: 'var(--success-soft)',
+                              color: 'var(--success)',
                               fontSize: 11.5,
                               fontWeight: 600,
                               cursor: 'pointer',

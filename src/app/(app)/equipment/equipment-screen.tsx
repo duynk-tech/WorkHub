@@ -225,31 +225,31 @@ export function EquipmentScreen({
         return {
           shortLabel: 'Máy làm kem',
           icon: <IceCreamCone style={{ width: 18, height: 18, color: '#e11d48' }} />,
-          bg: '#fff1f2',
-          border: '#ffe4e6',
+          bg: 'var(--danger-soft)',
+          border: 'var(--danger-border)',
           accent: '#e11d48',
         };
       case 'CHOCOLATE_MACHINE':
         return {
           shortLabel: 'Máy làm socola',
-          icon: <Cookie style={{ width: 18, height: 18, color: '#b45309' }} />,
-          bg: '#fef3c7',
-          border: '#fde68a',
+          icon: <Cookie style={{ width: 18, height: 18, color: 'var(--warning)' }} />,
+          bg: 'var(--warning-soft)',
+          border: 'var(--warning-border)',
           accent: '#b45309',
         };
       case 'KITCHEN_HOT':
         return {
           shortLabel: 'Bếp & Lò nướng',
           icon: <Flame style={{ width: 18, height: 18, color: '#ea580c' }} />,
-          bg: '#fff7ed',
+          bg: 'var(--warning-soft)',
           border: '#ffedd5',
           accent: '#ea580c',
         };
       case 'KITCHEN_COLD':
         return {
           shortLabel: 'Thiết bị lạnh',
-          icon: <Snowflake style={{ width: 18, height: 18, color: '#0284c7' }} />,
-          bg: '#f0f9ff',
+          icon: <Snowflake style={{ width: 18, height: 18, color: 'var(--info)' }} />,
+          bg: 'var(--info-soft)',
           border: '#e0f2fe',
           accent: '#0284c7',
         };
@@ -257,7 +257,7 @@ export function EquipmentScreen({
         return {
           shortLabel: 'Thiết bị pha chế',
           icon: <Coffee style={{ width: 18, height: 18, color: '#9333ea' }} />,
-          bg: '#faf5ff',
+          bg: 'var(--accent-violet-soft)',
           border: '#f3e8ff',
           accent: '#9333ea',
         };
@@ -265,7 +265,7 @@ export function EquipmentScreen({
         return {
           shortLabel: 'Thiết bị khác',
           icon: <Utensils style={{ width: 18, height: 18, color: 'var(--primary)' }} />,
-          bg: 'var(--surface-subtle, #f8fafc)',
+          bg: 'var(--surface-subtle)',
           border: 'var(--border)',
           accent: 'var(--primary)',
         };
@@ -331,7 +331,7 @@ export function EquipmentScreen({
 
       {/* 3. Filter Bar — tích hợp Trạng thái, Phân loại, Hình thức và Khách hàng vào một hàng gọn gàng */}
       <div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1.4fr) minmax(145px, 1fr) minmax(140px, 1fr) minmax(130px, 1fr) minmax(150px, 1.1fr)', gap: 10, alignItems: 'center' }}>
+        <div className="grid-collapse grid-collapse-md" style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1.4fr) minmax(145px, 1fr) minmax(140px, 1fr) minmax(130px, 1fr) minmax(150px, 1.1fr)', gap: 10, alignItems: 'center' }}>
           <div style={{ position: 'relative' }}>
             <Input
               placeholder="Tìm theo tên máy, mã, S/N, hãng..."
@@ -421,7 +421,7 @@ export function EquipmentScreen({
           Hiển thị <strong style={{ color: 'var(--text)' }}>{filteredList.length}</strong> thiết bị
         </div>
 
-        <div style={{ display: 'inline-flex', padding: 3, background: 'var(--surface-subtle, #f1f5f9)', borderRadius: 8, border: '1px solid var(--border)' }}>
+        <div style={{ display: 'inline-flex', padding: 3, background: 'var(--surface-subtle)', borderRadius: 8, border: '1px solid var(--border)' }}>
           <button
             type="button"
             onClick={() => setViewMode('card')}
@@ -485,7 +485,7 @@ export function EquipmentScreen({
           />
         </Card>
       ) : viewMode === 'card' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 16 }}>
           {paged.pageRows.map((item: any) => {
             const ownInfo = OWNERSHIP_TYPES[item.ownershipType] || { label: item.ownershipType, badgeTone: 'neutral' };
             const statusInfo = EQUIPMENT_STATUSES[item.status] || { label: item.status, badgeTone: 'neutral' };
@@ -500,7 +500,7 @@ export function EquipmentScreen({
                       width: 44,
                       height: 44,
                       borderRadius: 10,
-                      background: 'var(--surface-subtle, #f8fafc)',
+                      background: 'var(--surface-subtle)',
                       border: '1px solid var(--border)',
                       display: 'grid',
                       placeItems: 'center',
@@ -543,9 +543,9 @@ export function EquipmentScreen({
                 </div>
 
                 {/* Key Specs Preview Pill */}
-                <div
+                <div className="grid-collapse"
                   style={{
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     borderRadius: 8,
                     padding: '8px 12px',
                     fontSize: 12,
@@ -559,21 +559,21 @@ export function EquipmentScreen({
                     <>
                       {specs.iceCream?.flavorCount && (
                         <div style={{ color: 'var(--text-strong)' }}>
-                          🍦 <strong>{specs.iceCream.flavorCount}</strong>
+                          Số vị: <strong>{specs.iceCream.flavorCount}</strong>
                         </div>
                       )}
                       {specs.iceCream?.capacityPerHour && (
                         <div style={{ color: 'var(--text-strong)' }}>
-                          ⚡ <strong>{specs.iceCream.capacityPerHour}</strong>
+                          Năng suất: <strong>{specs.iceCream.capacityPerHour}</strong>
                         </div>
                       )}
                       {specs.iceCream?.preCooling && (
-                        <div style={{ color: '#059669', fontSize: 11.5 }}>
+                        <div style={{ color: 'var(--success)', fontSize: 11.5 }}>
                           ✓ Làm lạnh qua đêm
                         </div>
                       )}
                       {specs.iceCream?.airPump && (
-                        <div style={{ color: '#059669', fontSize: 11.5 }}>
+                        <div style={{ color: 'var(--success)', fontSize: 11.5 }}>
                           ✓ Bơm tăng xốp
                         </div>
                       )}
@@ -584,16 +584,16 @@ export function EquipmentScreen({
                     <>
                       {specs.chocolate?.tankCapacityKg && (
                         <div style={{ color: 'var(--text-strong)' }}>
-                          🍫 Bồn: <strong>{specs.chocolate.tankCapacityKg}</strong>
+                          Bồn: <strong>{specs.chocolate.tankCapacityKg}</strong>
                         </div>
                       )}
                       {specs.chocolate?.outputPerHourKg && (
                         <div style={{ color: 'var(--text-strong)' }}>
-                          ⚡ <strong>{specs.chocolate.outputPerHourKg}</strong>
+                          Năng suất: <strong>{specs.chocolate.outputPerHourKg}</strong>
                         </div>
                       )}
                       {specs.chocolate?.hasFootPedal && (
-                        <div style={{ color: '#059669', fontSize: 11.5, gridColumn: '1 / -1' }}>
+                        <div style={{ color: 'var(--success)', fontSize: 11.5, gridColumn: '1 / -1' }}>
                           ✓ Bàn đạp ngắt rót
                         </div>
                       )}
@@ -619,7 +619,7 @@ export function EquipmentScreen({
                       )}
                       {specs.kitchen?.powerKw && (
                         <div style={{ color: 'var(--text-strong)' }}>
-                          ⚡ <strong>{specs.kitchen.powerKw}</strong>
+                          Công suất: <strong>{specs.kitchen.powerKw}</strong>
                         </div>
                       )}
                       {specs.dimensions && (
@@ -632,7 +632,7 @@ export function EquipmentScreen({
                           }}
                           title={specs.dimensions}
                         >
-                          📐 {specs.dimensions}
+                          Kích thước: {specs.dimensions}
                         </div>
                       )}
                     </>
@@ -648,7 +648,7 @@ export function EquipmentScreen({
 
                   {item.location && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)' }}>
-                      <MapPin style={{ width: 14, height: 14, color: '#10b981' }} />
+                      <MapPin style={{ width: 14, height: 14, color: 'var(--success)' }} />
                       <span>{item.location.name}</span>
                     </div>
                   )}
@@ -699,13 +699,13 @@ export function EquipmentScreen({
                               {
                                 key: 'edit',
                                 label: 'Chỉnh sửa thiết bị',
-                                icon: <Edit size={15} style={{ color: '#059669' }} />,
+                                icon: <Edit size={15} style={{ color: 'var(--success)' }} />,
                                 onClick: () => setEditingEquipment(item),
                               },
                               {
                                 key: 'pricing',
                                 label: 'Tính giá bán & cước phí',
-                                icon: <Calculator size={15} style={{ color: '#7c3aed' }} />,
+                                icon: <Calculator size={15} style={{ color: 'var(--accent-violet)' }} />,
                                 onClick: () => {
                                   setCalcTargetMachine(item);
                                   setCalcModalOpen(true);
@@ -716,7 +716,7 @@ export function EquipmentScreen({
                         {
                           key: 'handover',
                           label: 'In phiếu bàn giao',
-                          icon: <FileText size={15} style={{ color: '#2563eb' }} />,
+                          icon: <FileText size={15} style={{ color: 'var(--info)' }} />,
                           onClick: () => setHandoverEquipment(item),
                         },
                         {
@@ -765,7 +765,7 @@ export function EquipmentScreen({
             <thead>
               <tr
                 style={{
-                  background: 'var(--surface-subtle, #f8fafc)',
+                  background: 'var(--surface-subtle)',
                   borderBottom: '1px solid var(--border)',
                   color: 'var(--text-muted)',
                   fontSize: 11.5,
@@ -796,7 +796,7 @@ export function EquipmentScreen({
                     whiteSpace: 'nowrap',
                     position: 'sticky',
                     right: 0,
-                    background: 'var(--surface-subtle, #f8fafc)',
+                    background: 'var(--surface-subtle)',
                     boxShadow: '-3px 0 6px -1px rgba(0, 0, 0, 0.06)',
                     zIndex: 2,
                   }}
@@ -926,7 +926,7 @@ export function EquipmentScreen({
                                 marginTop: 4,
                               }}
                             >
-                              <MapPin style={{ width: 12, height: 12, color: '#10b981', flexShrink: 0 }} />
+                              <MapPin style={{ width: 12, height: 12, color: 'var(--success)', flexShrink: 0 }} />
                               <span
                                 style={{
                                   whiteSpace: 'nowrap',
@@ -949,7 +949,7 @@ export function EquipmentScreen({
                             gap: 5,
                             padding: '2px 8px',
                             borderRadius: 6,
-                            background: 'var(--surface-subtle, #f1f5f9)',
+                            background: 'var(--surface-subtle)',
                             color: 'var(--text-muted)',
                             fontSize: 11.5,
                             fontWeight: 500,
@@ -983,13 +983,13 @@ export function EquipmentScreen({
                             alignItems: 'center',
                             gap: 4,
                             fontSize: 11.5,
-                            color: isWarrantyExpired ? '#ef4444' : 'var(--text)',
+                            color: isWarrantyExpired ? 'var(--danger)' : 'var(--text)',
                             fontWeight: isWarrantyExpired ? 600 : 400,
                             lineHeight: 1.45,
                           }}
                         >
                           {isWarrantyExpired && (
-                            <AlertTriangle style={{ width: 12, height: 12, color: '#ef4444' }} />
+                            <AlertTriangle style={{ width: 12, height: 12, color: 'var(--danger)' }} />
                           )}
                           <span>BH: <strong>{fmtDate(item.warrantyExpiresAt)}</strong></span>
                         </div>
@@ -1100,13 +1100,13 @@ export function EquipmentScreen({
                                   {
                                     key: 'edit',
                                     label: 'Chỉnh sửa thiết bị',
-                                    icon: <Edit size={15} style={{ color: '#059669' }} />,
+                                    icon: <Edit size={15} style={{ color: 'var(--success)' }} />,
                                     onClick: () => setEditingEquipment(item),
                                   },
                                   {
                                     key: 'pricing',
                                     label: 'Tính giá bán & cước phí',
-                                    icon: <Calculator size={15} style={{ color: '#7c3aed' }} />,
+                                    icon: <Calculator size={15} style={{ color: 'var(--accent-violet)' }} />,
                                     onClick: () => {
                                       setCalcTargetMachine(item);
                                       setCalcModalOpen(true);
@@ -1117,7 +1117,7 @@ export function EquipmentScreen({
                             {
                               key: 'handover',
                               label: 'In phiếu bàn giao',
-                              icon: <FileText size={15} style={{ color: '#2563eb' }} />,
+                              icon: <FileText size={15} style={{ color: 'var(--info)' }} />,
                               onClick: () => setHandoverEquipment(item),
                             },
                             {
@@ -1168,7 +1168,7 @@ export function EquipmentScreen({
                     <div
                       style={{
                         fontSize: 13,
-                        color: machineTotals.price - machineTotals.cost >= 0 ? '#16a34a' : '#dc2626',
+                        color: machineTotals.price - machineTotals.cost >= 0 ? 'var(--success)' : 'var(--danger)',
                       }}
                     >
                       Lãi {money(machineTotals.price - machineTotals.cost)} ₫

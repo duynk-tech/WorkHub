@@ -19,32 +19,32 @@ export function isEquipmentCategory(category?: string | null): boolean {
   return category === EQUIPMENT_CATEGORY;
 }
 
-export const SUPPLY_TYPES: Record<string, { label: string; color: string; bg: string }> = {
-  READY_STOCK: { label: 'Hàng có sẵn', color: '#16a34a', bg: '#f0fdf4' },
-  ON_ORDER: { label: 'Hàng order', color: '#7c3aed', bg: '#f5f3ff' },
+export const SUPPLY_TYPES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  READY_STOCK: { label: 'Hàng có sẵn', badgeTone: 'success', color: '#16a34a', bg: '#f0fdf4' },
+  ON_ORDER: { label: 'Hàng order', badgeTone: 'info', color: '#7c3aed', bg: '#f5f3ff' },
 };
 
-export const WAREHOUSE_TYPES: Record<string, { label: string; color: string; bg: string }> = {
-  CENTRAL: { label: 'Kho trung tâm', color: '#0369a1', bg: '#e0f2fe' },
-  BRANCH: { label: 'Kho chi nhánh', color: '#15803d', bg: '#dcfce7' },
+export const WAREHOUSE_TYPES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' }> = {
+  CENTRAL: { label: 'Kho trung tâm', badgeTone: 'info', color: '#0369a1', bg: '#e0f2fe' },
+  BRANCH: { label: 'Kho chi nhánh', badgeTone: 'success', color: '#15803d', bg: '#dcfce7' },
 };
 
-export const TRANSACTION_TYPES: Record<string, { label: string; color: string; bg: string; prefix: string }> = {
-  IN: { label: 'Nhập kho', color: '#16a34a', bg: '#f0fdf4', prefix: 'NK' },
-  OUT: { label: 'Xuất kho', color: '#dc2626', bg: '#fef2f2', prefix: 'XK' },
-  TRANSFER: { label: 'Điều chuyển', color: '#8b5cf6', bg: '#f5f3ff', prefix: 'DC' },
+export const TRANSACTION_TYPES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info'; prefix: string }> = {
+  IN: { label: 'Nhập kho', badgeTone: 'success', color: '#16a34a', bg: '#f0fdf4', prefix: 'NK' },
+  OUT: { label: 'Xuất kho', badgeTone: 'danger', color: '#dc2626', bg: '#fef2f2', prefix: 'XK' },
+  TRANSFER: { label: 'Điều chuyển', badgeTone: 'info', color: '#8b5cf6', bg: '#f5f3ff', prefix: 'DC' },
 };
 
-export const ORDER_STATUSES: Record<string, { label: string; color: string; bg: string; step: number }> = {
-  REQUESTED: { label: '1. Yêu cầu đặt hàng', color: '#d97706', bg: '#fef3c7', step: 1 },
-  ORDERED_SUPPLIER: { label: '2. Đã đặt hãng', color: '#2563eb', bg: '#eff6ff', step: 2 },
-  SHIPPING_INTL: { label: '3. Đang vận chuyển quốc tế', color: '#7c3aed', bg: '#f5f3ff', step: 3 },
-  CUSTOMS_CLEARING: { label: '4. Đang thông quan', color: '#0891b2', bg: '#ecfeff', step: 4 },
-  ARRIVED_WAREHOUSE: { label: '5. Hàng đã về', color: '#16a34a', bg: '#f0fdf4', step: 5 },
-  INSPECTING: { label: '6. Đang kiểm hàng', color: '#ca8a04', bg: '#fefce8', step: 6 },
-  STOCKED: { label: '7. Đã nhập kho', color: '#0f766e', bg: '#f0fdfa', step: 7 },
-  COMPLETED: { label: '8. Hoàn tất', color: '#059669', bg: '#ecfdf5', step: 8 },
-  CANCELLED: { label: 'Đã hủy', color: '#dc2626', bg: '#fef2f2', step: 0 },
+export const ORDER_STATUSES: Record<string, { label: string; color: string; bg: string; badgeTone: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info'; step: number }> = {
+  REQUESTED: { label: '1. Yêu cầu đặt hàng', badgeTone: 'warning', color: '#d97706', bg: '#fef3c7', step: 1 },
+  ORDERED_SUPPLIER: { label: '2. Đã đặt hãng', badgeTone: 'info', color: '#2563eb', bg: '#eff6ff', step: 2 },
+  SHIPPING_INTL: { label: '3. Đang vận chuyển quốc tế', badgeTone: 'info', color: '#7c3aed', bg: '#f5f3ff', step: 3 },
+  CUSTOMS_CLEARING: { label: '4. Đang thông quan', badgeTone: 'info', color: '#0891b2', bg: '#ecfeff', step: 4 },
+  ARRIVED_WAREHOUSE: { label: '5. Hàng đã về', badgeTone: 'success', color: '#16a34a', bg: '#f0fdf4', step: 5 },
+  INSPECTING: { label: '6. Đang kiểm hàng', badgeTone: 'warning', color: '#ca8a04', bg: '#fefce8', step: 6 },
+  STOCKED: { label: '7. Đã nhập kho', badgeTone: 'success', color: '#0f766e', bg: '#f0fdfa', step: 7 },
+  COMPLETED: { label: '8. Hoàn tất', badgeTone: 'success', color: '#059669', bg: '#ecfdf5', step: 8 },
+  CANCELLED: { label: 'Đã hủy', badgeTone: 'danger', color: '#dc2626', bg: '#fef2f2', step: 0 },
 };
 
 /**

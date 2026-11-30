@@ -19,13 +19,6 @@ import type { CompanyInfo } from '@/server/modules/settings/branding';
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0));
 const fmtDate = (iso?: string | Date | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
 
-const METHOD_LABELS: Record<string, string> = {
-  TRANSFER: 'Chuyển khoản',
-  CASH: 'Tiền mặt',
-  CARD: 'Quẹt thẻ',
-  OFFSET: 'Cấn trừ công nợ',
-};
-
 type PaymentCategory = 'SUPPLIER_GOODS' | 'SHIPPING_FEE' | 'CUSTOMS_FEE' | 'OTHER';
 
 export function SupplierPaymentModal({
@@ -209,9 +202,9 @@ export function SupplierPaymentModal({
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            Đã thanh toán: <strong style={{ color: '#15803d' }}>{fmt(totalPaid)} ₫</strong> / {fmt(totalCost)} ₫
+            Đã thanh toán: <strong style={{ color: 'var(--success)' }}>{fmt(totalPaid)} ₫</strong> / {fmt(totalCost)} ₫
             {totalRemaining > 0 && (
-              <span style={{ marginLeft: 8, color: '#b91c1c', fontWeight: 600 }}>
+              <span style={{ marginLeft: 8, color: 'var(--danger)', fontWeight: 600 }}>
                 • Còn nợ: {fmt(totalRemaining)} ₫
               </span>
             )}
@@ -236,8 +229,8 @@ export function SupplierPaymentModal({
             gap: 10,
             padding: '10px 14px',
             borderRadius: 8,
-            background: 'var(--surface-sunken, #f8fafc)',
-            border: '1px solid var(--border-base, #e2e8f0)',
+            background: 'var(--surface-sunken)',
+            border: '1px solid var(--border-base)',
             fontSize: 12.5,
           }}
         >
@@ -247,19 +240,19 @@ export function SupplierPaymentModal({
           </div>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11.5 }}>Cước vận chuyển quốc tế</div>
-            <div style={{ fontWeight: 600, color: '#0284c7', marginTop: 2 }}>{fmt(shippingFee)} ₫</div>
+            <div style={{ fontWeight: 600, color: 'var(--info)', marginTop: 2 }}>{fmt(shippingFee)} ₫</div>
           </div>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11.5 }}>Phí hải quan / Khác</div>
-            <div style={{ fontWeight: 600, color: '#d97706', marginTop: 2 }}>{fmt(customsFee)} ₫</div>
+            <div style={{ fontWeight: 600, color: 'var(--warning)', marginTop: 2 }}>{fmt(customsFee)} ₫</div>
           </div>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11.5 }}>Tổng chi phí về kho</div>
-            <div style={{ fontWeight: 800, color: '#7c3aed', marginTop: 2 }}>{fmt(totalCost)} ₫</div>
+            <div style={{ fontWeight: 800, color: 'var(--accent-violet)', marginTop: 2 }}>{fmt(totalCost)} ₫</div>
           </div>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11.5 }}>Trạng thái thanh toán</div>
-            <div style={{ fontWeight: 700, color: totalRemaining > 0 ? '#b45309' : '#15803d', marginTop: 2 }}>
+            <div style={{ fontWeight: 700, color: totalRemaining > 0 ? 'var(--warning)' : 'var(--success)', marginTop: 2 }}>
               {totalRemaining > 0 ? `Còn nợ ${fmt(totalRemaining)} ₫` : 'Đã thanh toán đủ'}
             </div>
           </div>
@@ -268,10 +261,10 @@ export function SupplierPaymentModal({
         {/* 2. Form ghi nhận thanh toán */}
         <div
           style={{
-            border: '1px solid var(--border-base, #e2e8f0)',
+            border: '1px solid var(--border-base)',
             borderRadius: 8,
             padding: '12px 14px',
-            background: 'var(--surface-card, #fff)',
+            background: 'var(--surface-card)',
           }}
         >
           <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8, color: 'var(--text-strong)', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -292,9 +285,9 @@ export function SupplierPaymentModal({
                   borderRadius: 6,
                   fontSize: 12,
                   fontWeight: category === 'SUPPLIER_GOODS' ? 700 : 500,
-                  border: category === 'SUPPLIER_GOODS' ? '1px solid #7c3aed' : '1px solid var(--border-base, #cbd5e1)',
-                  background: category === 'SUPPLIER_GOODS' ? '#f5f3ff' : '#fff',
-                  color: category === 'SUPPLIER_GOODS' ? '#7c3aed' : 'var(--text-strong)',
+                  border: category === 'SUPPLIER_GOODS' ? '1px solid #7c3aed' : '1px solid var(--border-base)',
+                  background: category === 'SUPPLIER_GOODS' ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
+                  color: category === 'SUPPLIER_GOODS' ? 'var(--accent-violet)' : 'var(--text-strong)',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -312,9 +305,9 @@ export function SupplierPaymentModal({
                   borderRadius: 6,
                   fontSize: 12,
                   fontWeight: category === 'SHIPPING_FEE' ? 700 : 500,
-                  border: category === 'SHIPPING_FEE' ? '1px solid #0284c7' : '1px solid var(--border-base, #cbd5e1)',
-                  background: category === 'SHIPPING_FEE' ? '#f0f9ff' : '#fff',
-                  color: category === 'SHIPPING_FEE' ? '#0284c7' : 'var(--text-strong)',
+                  border: category === 'SHIPPING_FEE' ? '1px solid #0284c7' : '1px solid var(--border-base)',
+                  background: category === 'SHIPPING_FEE' ? 'var(--info-soft)' : 'var(--surface-card)',
+                  color: category === 'SHIPPING_FEE' ? 'var(--info)' : 'var(--text-strong)',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -332,9 +325,9 @@ export function SupplierPaymentModal({
                   borderRadius: 6,
                   fontSize: 12,
                   fontWeight: category === 'CUSTOMS_FEE' ? 700 : 500,
-                  border: category === 'CUSTOMS_FEE' ? '1px solid #d97706' : '1px solid var(--border-base, #cbd5e1)',
-                  background: category === 'CUSTOMS_FEE' ? '#fffbeb' : '#fff',
-                  color: category === 'CUSTOMS_FEE' ? '#d97706' : 'var(--text-strong)',
+                  border: category === 'CUSTOMS_FEE' ? '1px solid #d97706' : '1px solid var(--border-base)',
+                  background: category === 'CUSTOMS_FEE' ? 'var(--warning-soft)' : 'var(--surface-card)',
+                  color: category === 'CUSTOMS_FEE' ? 'var(--warning)' : 'var(--text-strong)',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -352,9 +345,9 @@ export function SupplierPaymentModal({
                   borderRadius: 6,
                   fontSize: 12,
                   fontWeight: category === 'OTHER' ? 700 : 500,
-                  border: category === 'OTHER' ? '1px solid #475569' : '1px solid var(--border-base, #cbd5e1)',
-                  background: category === 'OTHER' ? '#f1f5f9' : '#fff',
-                  color: category === 'OTHER' ? '#1e293b' : 'var(--text-strong)',
+                  border: category === 'OTHER' ? '1px solid #475569' : '1px solid var(--border-base)',
+                  background: category === 'OTHER' ? 'var(--neutral-soft)' : 'var(--surface-card)',
+                  color: category === 'OTHER' ? 'var(--text-strong)' : 'var(--text-strong)',
                   cursor: 'pointer',
                 }}
               >
@@ -363,7 +356,7 @@ export function SupplierPaymentModal({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 12, marginBottom: 10 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 12, marginBottom: 10 }}>
             <Field label="Đối tượng thụ hưởng / Người nhận tiền" required>
               <Input
                 value={recipient}
@@ -383,7 +376,7 @@ export function SupplierPaymentModal({
             </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 10 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 10 }}>
             <Field label="Hình thức">
               <Select value={method} onChange={(e) => setMethod(e.target.value)}>
                 {Object.entries(PAYMENT_METHODS).map(([k, v]) => (
@@ -431,8 +424,8 @@ export function SupplierPaymentModal({
                 padding: '24px 16px',
                 textAlign: 'center',
                 borderRadius: 8,
-                background: 'var(--surface-sunken, #f8fafc)',
-                border: '1px dashed var(--border-base, #cbd5e1)',
+                background: 'var(--surface-sunken)',
+                border: '1px dashed var(--border-base)',
                 color: 'var(--text-muted)',
                 fontSize: 12.5,
               }}
@@ -442,15 +435,15 @@ export function SupplierPaymentModal({
           ) : (
             <div
               style={{
-                border: '1px solid var(--border-base, #e2e8f0)',
+                border: '1px solid var(--border-base)',
                 borderRadius: 8,
                 overflow: 'hidden',
-                background: '#fff',
+                background: 'var(--surface-card)',
               }}
             >
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, textAlign: 'left' }}>
+              <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ background: 'var(--surface-sunken, #f8fafc)', borderBottom: '1px solid var(--border-base, #e2e8f0)', color: 'var(--text-muted)' }}>
+                  <tr style={{ background: 'var(--surface-sunken)', borderBottom: '1px solid var(--border-base)', color: 'var(--text-muted)' }}>
                     <th style={{ padding: '8px 10px', width: 115 }}>Mã phiếu chi</th>
                     <th style={{ padding: '8px 10px', width: 95 }}>Ngày chi</th>
                     <th style={{ padding: '8px 10px' }}>Khoản chi / Đối tác</th>
@@ -464,8 +457,8 @@ export function SupplierPaymentModal({
                   {payments.map((p) => {
                     const amt = Number(p.amount || 0);
                     return (
-                      <tr key={p.id} style={{ borderBottom: '1px solid var(--border-base, #f1f5f9)' }}>
-                        <td style={{ padding: '8px 10px', fontFamily: 'monospace', fontWeight: 700, color: '#7c3aed' }}>
+                      <tr key={p.id} style={{ borderBottom: '1px solid var(--border-base)' }}>
+                        <td style={{ padding: '8px 10px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-violet)' }}>
                           {p.paymentCode}
                         </td>
                         <td style={{ padding: '8px 10px', color: 'var(--text-strong)' }}>
@@ -476,9 +469,9 @@ export function SupplierPaymentModal({
                           {p.note && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{p.note}</div>}
                         </td>
                         <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>
-                          {METHOD_LABELS[p.method] || p.method}
+                          {PAYMENT_METHODS[p.method]?.label || p.method}
                         </td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: '#15803d' }}>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--success)' }}>
                           {fmt(amt)} ₫
                         </td>
                         <td style={{ padding: '8px 10px', color: 'var(--text-muted)', fontSize: 11.5 }}>
@@ -489,11 +482,11 @@ export function SupplierPaymentModal({
                             <button
                               type="button"
                               onClick={() => setVoucher(p)}
-                              title="In phiếu chi (A4 / PDF)"
+                              title="In phiếu chi (A4 / PDF)" aria-label="In phiếu chi (A4 / PDF)"
                               style={{
                                 border: 'none',
-                                background: '#f5f3ff',
-                                color: '#7c3aed',
+                                background: 'var(--accent-violet-soft)',
+                                color: 'var(--accent-violet)',
                                 padding: '4px 6px',
                                 borderRadius: 4,
                                 cursor: 'pointer',
@@ -523,7 +516,7 @@ export function SupplierPaymentModal({
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           )}
         </div>

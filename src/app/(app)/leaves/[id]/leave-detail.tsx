@@ -117,7 +117,7 @@ export function LeaveDetail({
         </Alert>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: 16, alignItems: 'start' }} className="detail-layout">
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: 16, alignItems: 'start' }} className="detail-layout grid-collapse">
         <div className="stack">
           <Card>
             <CardHeader><CardTitle>Nội dung đơn</CardTitle></CardHeader>

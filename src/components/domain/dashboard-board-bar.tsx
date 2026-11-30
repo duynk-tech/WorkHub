@@ -270,7 +270,7 @@ export function DashboardBoardBar({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
           <Field label="Tên bảng Dashboard" required>
             <Input
               value={name}
@@ -324,7 +324,7 @@ export function DashboardBoardBar({
                       onClick={() => moveWidget(idx, -1)}
                       disabled={idx === 0}
                       style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0, color: 'inherit', opacity: idx === 0 ? 0.35 : 1 }}
-                      title="Di chuyển lên"
+                      title="Di chuyển lên" aria-label="Di chuyển lên"
                     >
                       <ArrowUp size={12} />
                     </button>
@@ -333,7 +333,7 @@ export function DashboardBoardBar({
                       onClick={() => moveWidget(idx, 1)}
                       disabled={idx === selectedWidgets.length - 1}
                       style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0, color: 'inherit', opacity: idx === selectedWidgets.length - 1 ? 0.35 : 1 }}
-                      title="Di chuyển xuống"
+                      title="Di chuyển xuống" aria-label="Di chuyển xuống"
                     >
                       <ArrowDown size={12} />
                     </button>

@@ -164,8 +164,8 @@ export function SparePartPricingModal({
               padding: '6px 14px',
               borderRadius: 'var(--radius-sm)',
               border: 'none',
-              background: activeTab === 'margin' ? '#ede9fe' : 'transparent',
-              color: activeTab === 'margin' ? '#7c3aed' : 'var(--text-muted)',
+              background: activeTab === 'margin' ? 'var(--accent-violet-soft)' : 'transparent',
+              color: activeTab === 'margin' ? 'var(--accent-violet)' : 'var(--text-muted)',
               fontWeight: activeTab === 'margin' ? 700 : 500,
               fontSize: 13,
               cursor: 'pointer',
@@ -184,8 +184,8 @@ export function SparePartPricingModal({
               padding: '6px 14px',
               borderRadius: 'var(--radius-sm)',
               border: 'none',
-              background: activeTab === 'logistics' ? '#e0f2fe' : 'transparent',
-              color: activeTab === 'logistics' ? '#0369a1' : 'var(--text-muted)',
+              background: activeTab === 'logistics' ? 'var(--info-soft)' : 'transparent',
+              color: activeTab === 'logistics' ? 'var(--info)' : 'var(--text-muted)',
               fontWeight: activeTab === 'logistics' ? 700 : 500,
               fontSize: 13,
               cursor: 'pointer',
@@ -204,8 +204,8 @@ export function SparePartPricingModal({
               padding: '6px 14px',
               borderRadius: 'var(--radius-sm)',
               border: 'none',
-              background: activeTab === 'tiers' ? '#fef3c7' : 'transparent',
-              color: activeTab === 'tiers' ? '#b45309' : 'var(--text-muted)',
+              background: activeTab === 'tiers' ? 'var(--warning-soft)' : 'transparent',
+              color: activeTab === 'tiers' ? 'var(--warning)' : 'var(--text-muted)',
               fontWeight: activeTab === 'tiers' ? 700 : 500,
               fontSize: 13,
               cursor: 'pointer',
@@ -224,8 +224,8 @@ export function SparePartPricingModal({
               padding: '6px 14px',
               borderRadius: 'var(--radius-sm)',
               border: 'none',
-              background: activeTab === 'terms' ? '#dcfce7' : 'transparent',
-              color: activeTab === 'terms' ? '#15803d' : 'var(--text-muted)',
+              background: activeTab === 'terms' ? 'var(--success-soft)' : 'transparent',
+              color: activeTab === 'terms' ? 'var(--success)' : 'var(--text-muted)',
               fontWeight: activeTab === 'terms' ? 700 : 500,
               fontSize: 13,
               cursor: 'pointer',
@@ -298,21 +298,21 @@ export function SparePartPricingModal({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '10px 14px',
-                background: '#f0f9ff',
+                background: 'var(--info-soft)',
                 borderRadius: 8,
                 border: '1px solid #bae6fd',
                 fontSize: 12.5,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 600, color: '#0369a1', display: 'flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ fontWeight: 600, color: 'var(--info)', display: 'flex', alignItems: 'center', gap: 5 }}>
                   <Truck size={15} /> Cước & chi phí nhập khẩu mặc định:
                 </span>
                 <span>
-                  Cước VC: <strong style={{ color: '#0284c7' }}>{Number(form.defaultShippingFee || 0).toLocaleString('vi-VN')} ₫/món</strong>
+                  Cước VC: <strong style={{ color: 'var(--info)' }}>{Number(form.defaultShippingFee || 0).toLocaleString('vi-VN')} ₫/món</strong>
                 </span>
                 <span>
-                  Phí khác: <strong style={{ color: '#7c3aed' }}>{Number(form.defaultCustomsFee || 0).toLocaleString('vi-VN')} ₫/món</strong>
+                  Phí khác: <strong style={{ color: 'var(--accent-violet)' }}>{Number(form.defaultCustomsFee || 0).toLocaleString('vi-VN')} ₫/món</strong>
                 </span>
               </div>
               <button
@@ -321,7 +321,7 @@ export function SparePartPricingModal({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#0284c7',
+                  color: 'var(--info)',
                   fontWeight: 600,
                   fontSize: 12,
                   cursor: 'pointer',
@@ -340,8 +340,8 @@ export function SparePartPricingModal({
               style={{
                 padding: 14,
                 borderRadius: 10,
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface-sunken)',
+                border: '1px solid var(--border-base)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -364,10 +364,10 @@ export function SparePartPricingModal({
 
                 <div
                   style={{
-                    background: '#fff',
+                    background: 'var(--surface-card)',
                     padding: '10px 14px',
                     borderRadius: 8,
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--border-strong)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -387,7 +387,7 @@ export function SparePartPricingModal({
                       Giá bán trọn gói (Margin + Cước + Phí):
                     </div>
                     <div
-                      style={{ fontSize: 16, fontWeight: 800, color: '#7c3aed' }}
+                      style={{ fontSize: 16, fontWeight: 800, color: 'var(--accent-violet)' }}
                       title={`Giá margin (${new Intl.NumberFormat('vi-VN').format(simMargined)} ₫) + Cước VC (${new Intl.NumberFormat('vi-VN').format(simFreight)} ₫) + Phí khác (${new Intl.NumberFormat('vi-VN').format(simCustoms)} ₫) = ${new Intl.NumberFormat('vi-VN').format(simSelling)} ₫`}
                     >
                       {new Intl.NumberFormat('vi-VN').format(simSelling)} ₫
@@ -396,14 +396,14 @@ export function SparePartPricingModal({
 
                   <div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Lợi nhuận gộp:</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#16a34a' }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--success)' }}>
                       +{new Intl.NumberFormat('vi-VN').format(simProfit)} ₫
                     </div>
                   </div>
 
                   <div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Tỷ suất thực tế:</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-strong)' }}>
                       {simMarginActual}%
                     </div>
                   </div>
@@ -416,7 +416,7 @@ export function SparePartPricingModal({
         {/* TAB 2: LOGISTICS & EXCHANGE RATES */}
         {activeTab === 'logistics' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <Field label="Tỷ giá EUR mặc định (₫/EUR)" required>
                 <PriceInput
                   currency="VND"
@@ -444,7 +444,7 @@ export function SparePartPricingModal({
               </Field>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <Field
                 label="Cước vận chuyển mặc định (₫)"
                 required
@@ -484,14 +484,14 @@ export function SparePartPricingModal({
               style={{
                 padding: '10px 14px',
                 borderRadius: 8,
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface-sunken)',
+                border: '1px solid var(--border-base)',
                 fontSize: 12,
                 color: 'var(--text-muted)',
                 lineHeight: 1.5,
               }}
             >
-              💡 <strong>Ghi chú:</strong> Khi tạo đơn hàng Order linh kiện nhập khẩu, <strong>Cước vận chuyển</strong> và <strong>Phí khác</strong> sẽ tự động được điền mặc định theo cấu hình trên cho từng dòng linh kiện. Nhân viên bán hàng vẫn có thể điều chỉnh linh hoạt trực tiếp trên từng đơn hàng.
+              <strong>Ghi chú:</strong> Khi tạo đơn hàng Order linh kiện nhập khẩu, <strong>Cước vận chuyển</strong> và <strong>Phí khác</strong> sẽ tự động được điền mặc định theo cấu hình trên cho từng dòng linh kiện. Nhân viên bán hàng vẫn có thể điều chỉnh linh hoạt trực tiếp trên từng đơn hàng.
             </div>
           </div>
         )}
@@ -515,7 +515,7 @@ export function SparePartPricingModal({
                 overflow: 'hidden',
               }}
             >
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ background: 'var(--surface-sunken)', borderBottom: '1px solid var(--border-base)', color: 'var(--text-muted)', fontSize: 12 }}>
                     <th style={{ padding: '8px 12px', textAlign: 'left' }}>Bậc</th>
@@ -581,7 +581,7 @@ export function SparePartPricingModal({
                             cursor: 'pointer',
                             padding: 4,
                           }}
-                          title="Xóa bậc này"
+                          title="Xóa bậc này" aria-label="Xóa bậc này"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -589,7 +589,7 @@ export function SparePartPricingModal({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           </div>
         )}
@@ -601,14 +601,14 @@ export function SparePartPricingModal({
               style={{
                 padding: '10px 14px',
                 borderRadius: 8,
-                background: '#f0fdf4',
-                border: '1px solid #bbf7d0',
+                background: 'var(--success-soft)',
+                border: '1px solid var(--success-border)',
                 fontSize: 12.5,
-                color: '#166534',
+                color: 'var(--success)',
                 lineHeight: 1.5,
               }}
             >
-              📄 <strong>Cấu hình Điều khoản Báo giá & Bàn giao mặc định</strong>: Các nội dung này sẽ tự động được điền sẵn khi nhân viên tạo Báo giá gửi khách hàng. Nhân viên vẫn có thể tùy chỉnh lại cho từng khách hàng cụ thể nếu có thỏa thuận riêng.
+              <strong>Cấu hình Điều khoản Báo giá & Bàn giao mặc định</strong>: Các nội dung này sẽ tự động được điền sẵn khi nhân viên tạo Báo giá gửi khách hàng. Nhân viên vẫn có thể tùy chỉnh lại cho từng khách hàng cụ thể nếu có thỏa thuận riêng.
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 14 }}>

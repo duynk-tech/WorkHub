@@ -1,10 +1,11 @@
 'use client';
 
+import { pressableRow } from '@/lib/pressable';
 import { SavedViewsBar } from '@/components/ui/saved-views';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Card, Button, Input, Select, Field, ConfirmDialog } from '@/components/ui';
+import { Card, Button, Input, Select, Field, ConfirmDialog, StatusBadge } from '@/components/ui';
 import { UrlPagination, useDebouncedSearch, useUrlParams } from '@/components/ui/url-state';
 import type { PageMeta } from '@/lib/list-query';
 import { useToast } from '@/components/ui/toast';
@@ -116,9 +117,9 @@ export function TicketScreen({
   };
 
   const cards = [
-    { label: 'Chờ tiếp nhận / đã phân công', value: metrics.open, color: '#d97706', bg: '#fef3c7', icon: AlertTriangle },
-    { label: 'Đang xử lý', value: metrics.inProgress, color: '#2563eb', bg: '#eff6ff', icon: Wrench },
-    { label: 'Hoàn tất trong tháng', value: metrics.resolvedThisMonth, color: '#16a34a', bg: '#f0fdf4', icon: CheckCircle2 },
+    { label: 'Chờ tiếp nhận / đã phân công', value: metrics.open, color: 'var(--warning)', bg: 'var(--warning-soft)', icon: AlertTriangle },
+    { label: 'Đang xử lý', value: metrics.inProgress, color: 'var(--info)', bg: 'var(--info-soft)', icon: Wrench },
+    { label: 'Hoàn tất trong tháng', value: metrics.resolvedThisMonth, color: 'var(--success)', bg: 'var(--success-soft)', icon: CheckCircle2 },
   ];
 
   return (
@@ -220,8 +221,6 @@ export function TicketScreen({
               </thead>
               <tbody>
                 {tickets.map((t: any) => {
-                  const pr = TICKET_PRIORITIES[t.priority] || { label: t.priority, color: '#64748b', bg: '#f1f5f9' };
-                  const st = TICKET_STATUSES[t.status] || { label: t.status, color: '#64748b', bg: '#f1f5f9' };
                   const closed = ['RESOLVED', 'CLOSED'].includes(t.status);
                   const expanded = expandedId === t.id;
                   const parts = t.partsUsed || [];
@@ -233,11 +232,11 @@ export function TicketScreen({
                   return (
                     <React.Fragment key={t.id}>
                       <tr
-                        onClick={() => setExpandedId(expanded ? null : t.id)}
+                        {...pressableRow(() => setExpandedId(expanded ? null : t.id))}
                         style={{ borderBottom: '1px solid var(--border-base)', cursor: 'pointer' }}
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
                       >
-                        <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#dc2626', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--danger)', whiteSpace: 'nowrap' }}>
                           {t.ticketCode}
                         </td>
                         <td style={{ padding: '10px 12px' }}>
@@ -248,14 +247,10 @@ export function TicketScreen({
                           </div>
                         </td>
                         <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
-                          <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: 11, fontWeight: 700, background: pr.bg, color: pr.color }}>
-                            {pr.label}
-                          </span>
+                          <StatusBadge map={TICKET_PRIORITIES} value={t.priority} />
                         </td>
                         <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
-                          <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: 11, fontWeight: 600, background: st.bg, color: st.color }}>
-                            {st.label}
-                          </span>
+                          <StatusBadge map={TICKET_STATUSES} value={t.status} />
                         </td>
                         <td style={{ padding: '10px 12px', whiteSpace: 'nowrap', color: t.assignedTo ? 'var(--text-strong)' : 'var(--text-muted)' }}>
                           {t.assignedTo?.fullName || 'Chưa phân công'}
@@ -268,26 +263,26 @@ export function TicketScreen({
                                   type="button"
                                   onClick={() => handleStatus(t, 'IN_PROGRESS')}
                                   style={iconBtn('#fef3c7', '#b45309')}
-                                  title="Bắt đầu xử lý"
+                                  title="Bắt đầu xử lý" aria-label="Bắt đầu xử lý"
                                 >
                                   <PlayCircle size={14} />
                                 </button>
                               )}
                               {!closed && (
-                                <button type="button" onClick={() => void withCatalog(() => setPartTicket(t))} style={iconBtn('#eff6ff', '#2563eb')} title="Thay linh kiện">
+                                <button type="button" onClick={() => void withCatalog(() => setPartTicket(t))} style={iconBtn('#eff6ff', '#2563eb')} title="Thay linh kiện" aria-label="Thay linh kiện">
                                   <Package size={14} />
                                 </button>
                               )}
                               {t.status !== 'CLOSED' && (
-                                <button type="button" onClick={() => setCloseTicket(t)} style={iconBtn('#dcfce7', '#15803d')} title="Nghiệm thu & đóng phiếu">
+                                <button type="button" onClick={() => setCloseTicket(t)} style={iconBtn('#dcfce7', '#15803d')} title="Nghiệm thu & đóng phiếu" aria-label="Nghiệm thu & đóng phiếu">
                                   <CheckCircle2 size={14} />
                                 </button>
                               )}
-                              <button type="button" onClick={() => void withCatalog(() => setEditTicket(t))} style={iconBtn('var(--surface-sunken)', 'var(--text-strong)')} title="Sửa / phân công">
+                              <button type="button" onClick={() => void withCatalog(() => setEditTicket(t))} style={iconBtn('var(--surface-sunken)', 'var(--text-strong)')} title="Sửa / phân công" aria-label="Sửa / phân công">
                                 <UserCheck size={14} />
                               </button>
                               {parts.length === 0 && (
-                                <button type="button" onClick={() => setDeleteTicket(t)} style={iconBtn('var(--surface-sunken)', 'var(--danger)')} title="Xóa phiếu">
+                                <button type="button" onClick={() => setDeleteTicket(t)} style={iconBtn('var(--surface-sunken)', 'var(--danger)')} title="Xóa phiếu" aria-label="Xóa phiếu">
                                   <Trash2 size={14} />
                                 </button>
                               )}
@@ -325,7 +320,7 @@ export function TicketScreen({
                                 </div>
                               )}
                               {t.resolutionNote && (
-                                <div style={{ color: '#15803d' }}>Kết quả: {t.resolutionNote}</div>
+                                <div style={{ color: 'var(--success)' }}>Kết quả: {t.resolutionNote}</div>
                               )}
                               {t.equipment && (
                                 <Link href={`/equipment/${t.equipment.id}`} style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>

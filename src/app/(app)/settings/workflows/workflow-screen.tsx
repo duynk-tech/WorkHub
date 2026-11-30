@@ -258,7 +258,7 @@ export function WorkflowScreen({
                   <Button size="sm" variant="soft" onClick={() => { setSimResult(null); setSimOpen(true); }}><PlayCircle /> Mô phỏng</Button>
                   <Button size="sm" variant="secondary" onClick={() => duplicate(selected)}><Copy /> Nhân bản</Button>
                   <Button size="sm" variant="secondary" onClick={() => openEdit(selected)}><Pencil /> Sửa</Button>
-                  <Button size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}><Trash2 /></Button>
+                  <Button aria-label="Xóa quy trình" size="sm" variant="danger-soft" iconOnly onClick={() => setConfirmDelete(selected)}><Trash2 /></Button>
                 </div>
               )}
             </CardHeader>
@@ -390,7 +390,7 @@ export function WorkflowScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
           <Field label="Tên quy trình" required>
             <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="vd: Duyệt nghỉ phép khối kỹ thuật" />
           </Field>
@@ -521,7 +521,7 @@ export function WorkflowScreen({
                 </Field>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', gap: 11, marginTop: 11 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', gap: 11, marginTop: 11 }}>
                 <Field label="Điều kiện chạy bước">
                   <Select sizeSm value={step.conditionField} onChange={(e) => updateStep(i, { conditionField: e.target.value })}>
                     {CONDITION_FIELDS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
@@ -579,7 +579,7 @@ export function WorkflowScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 12, marginBottom: 16 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 12, marginBottom: 16 }}>
           <Field label="Người nộp đơn giả định">
             <SearchableSelect
               value={String(simInput.requesterId ?? '')}

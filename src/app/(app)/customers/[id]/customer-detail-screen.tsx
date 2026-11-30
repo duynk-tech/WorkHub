@@ -62,8 +62,8 @@ export function CustomerDetailScreen(props: CustomerDetailProps) {
                 width: 56,
                 height: 56,
                 borderRadius: 'var(--radius-lg)',
-                background: '#eff6ff',
-                color: '#2563eb',
+                background: 'var(--info-soft)',
+                color: 'var(--info)',
                 display: 'grid',
                 placeItems: 'center',
                 flexShrink: 0,
@@ -84,8 +84,8 @@ export function CustomerDetailScreen(props: CustomerDetailProps) {
                     fontSize: 12,
                     padding: '2px 8px',
                     borderRadius: 'var(--radius-xs)',
-                    background: '#eff6ff',
-                    color: '#2563eb',
+                    background: 'var(--info-soft)',
+                    color: 'var(--info)',
                     border: '1px solid #bfdbfe',
                   }}
                 >

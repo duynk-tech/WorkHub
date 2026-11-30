@@ -609,7 +609,7 @@ export function EquipmentModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveAttribute(attr.id)}
-                        title="Xóa dòng thông số này"
+                        title="Xóa dòng thông số này" aria-label="Xóa dòng thông số này"
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1169,12 +1169,12 @@ export function EquipmentPrintStickerModal({
               fontWeight: 500,
             }}
           >
-            📱 Mở Zalo/Camera quét mã QR để tra cứu thông số hoặc bấm <strong>"Báo hỏng khẩn cấp"</strong>
+            Mở Zalo/Camera quét mã QR để tra cứu thông số hoặc bấm <strong>"Báo hỏng khẩn cấp"</strong>
           </div>
         </div>
 
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 14, textAlign: 'center' }}>
-          💡 Khuyên dùng: In trên giấy thiếc / nhôm bạc chống rách, chịu nhiệt và chống nước.
+          Khuyên dùng: In trên giấy thiếc / nhôm bạc chống rách, chịu nhiệt và chống nước.
         </div>
       </div>
     </Modal>

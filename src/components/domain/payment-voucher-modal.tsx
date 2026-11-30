@@ -7,6 +7,7 @@ import { Printer } from 'lucide-react';
 import { readVndInWords } from '@/lib/number-to-words';
 import type { CompanyInfo } from '@/server/modules/settings/branding';
 import { PrintWatermark } from './print-watermark';
+import { PAYMENT_METHODS } from '@/server/modules/customer/types';
 
 /**
  * Phiếu thu / phiếu chi bản in A4.
@@ -20,13 +21,6 @@ export type VoucherDirection = 'IN' | 'OUT';
 
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0));
 const fmtDate = (iso?: string | Date | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
-
-const METHOD_LABELS: Record<string, string> = {
-  TRANSFER: 'Chuyển khoản',
-  CASH: 'Tiền mặt',
-  CARD: 'Quẹt thẻ',
-  OFFSET: 'Cấn trừ công nợ',
-};
 
 export function PaymentVoucherModal({
   open,
@@ -225,7 +219,7 @@ export function PaymentVoucherModal({
           </div>
           <div style={line}>
             <span style={label}>Hình thức:</span>
-            <span style={dotted}>{METHOD_LABELS[payment.method] || payment.method || '—'}</span>
+            <span style={dotted}>{PAYMENT_METHODS[payment.method]?.label || payment.method || '—'}</span>
           </div>
           <div style={line}>
             <span style={label}>Kèm theo chứng từ gốc:</span>

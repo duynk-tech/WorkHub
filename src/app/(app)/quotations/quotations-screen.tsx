@@ -13,14 +13,7 @@ import {
   Edit2,
   Trash2,
 } from 'lucide-react';
-import {
-  Card,
-  Button,
-  Badge,
-  ActionMenu,
-  ConfirmDialog,
-  PageHeader,
-} from '@/components/ui';
+import { Card, Button, Badge, ActionMenu, ConfirmDialog, PageHeader, StatusBadge } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { UrlPagination, useDebouncedSearch, useUrlParams } from '@/components/ui/url-state';
 import { SortHeader } from '@/components/ui/sort-header';
@@ -166,13 +159,13 @@ export function QuotationsScreen({
         </Card>
         <Card style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Đang chờ duyệt</div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--info)', marginTop: 4 }}>
             {summary.pending}
           </div>
         </Card>
         <Card style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Khách đã chốt duyệt</div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#16a34a', marginTop: 4 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--success)', marginTop: 4 }}>
             {summary.accepted}
           </div>
           {summary.winRate !== null && (
@@ -279,8 +272,8 @@ export function QuotationsScreen({
               width: 56,
               height: 56,
               borderRadius: '50%',
-              background: '#eff6ff',
-              color: '#2563eb',
+              background: 'var(--info-soft)',
+              color: 'var(--info)',
               display: 'grid',
               placeItems: 'center',
               margin: '0 auto 16px',
@@ -325,7 +318,7 @@ export function QuotationsScreen({
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Bỏ chọn</Button>
             </div>
           )}
-          <table className="table">
+          <div style={{ overflowX: 'auto' }}><table className="table">
             <thead>
               <tr>
                 {canManage && (
@@ -351,11 +344,6 @@ export function QuotationsScreen({
             </thead>
             <tbody>
               {quotations.map((q: any) => {
-                const statusCfg = QUOTATION_STATUSES[q.status] || {
-                  label: q.status,
-                  color: '#64748b',
-                  bg: '#f1f5f9',
-                };
                 const hasOrder = (q.orders?.length || 0) > 0;
 
                 return (
@@ -372,11 +360,11 @@ export function QuotationsScreen({
                       </td>
                     )}
                     <td style={{ whiteSpace: 'nowrap' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#2563eb' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--info)' }}>
                         {q.quoteCode}
                       </span>
                       {hasOrder && (
-                        <div className="hint" style={{ color: '#16a34a', fontWeight: 600 }}>
+                        <div className="hint" style={{ color: 'var(--success)', fontWeight: 600 }}>
                           ✓ Đã chốt {q.orders[0]?.orderCode}
                         </div>
                       )}
@@ -398,9 +386,7 @@ export function QuotationsScreen({
                       {q.items?.length || 0} dòng
                     </td>
                     <td>
-                      <Badge style={{ background: statusCfg.bg, color: statusCfg.color }}>
-                        {statusCfg.label}
-                      </Badge>
+                      <StatusBadge map={QUOTATION_STATUSES} value={q.status} />
                     </td>
                     <td className="num">
                       <div style={{ fontWeight: 700, color: 'var(--text-strong)' }}>
@@ -419,7 +405,7 @@ export function QuotationsScreen({
                             setQuotationForPrint(q);
                             setPrintModalOpen(true);
                           }}
-                          title="In báo giá khổ A4"
+                          title="In báo giá khổ A4" aria-label="In báo giá khổ A4"
                           style={{ padding: '4px 8px', height: 'auto' }}
                         >
                           <Printer size={15} />
@@ -509,7 +495,7 @@ export function QuotationsScreen({
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
           <UrlPagination total={list.total} page={list.page} pageSize={list.pageSize} unit="bản báo giá" />
         </div>
       )}

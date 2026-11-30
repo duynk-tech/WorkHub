@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState, useEffect } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Button, PriceInput } from '@/components/ui';
@@ -62,8 +63,8 @@ export function ItemPriceCalculatorModal({
   const isMachine = category === 'EQUIPMENT' || category === 'MACHINE';
   const catInfo = PART_CATEGORIES[category] || {
     label: isMachine ? 'Thiết bị' : 'Phụ tùng',
-    color: '#2563eb',
-    bg: '#eff6ff',
+    color: 'var(--info)',
+    bg: 'var(--info-soft)',
   };
 
   // State
@@ -148,8 +149,8 @@ export function ItemPriceCalculatorModal({
               width: 28,
               height: 28,
               borderRadius: 6,
-              background: '#f5f3ff',
-              color: '#7c3aed',
+              background: 'var(--accent-violet-soft)',
+              color: 'var(--accent-violet)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -227,9 +228,9 @@ export function ItemPriceCalculatorModal({
         <div
           style={{
             padding: '9px 11px',
-            background: 'var(--surface-raised, #ffffff)',
+            background: 'var(--surface-raised)',
             borderRadius: 8,
-            border: '1px solid var(--border-base, #e2e8f0)',
+            border: '1px solid var(--border-base)',
             display: 'flex',
             flexDirection: 'column',
             gap: 6,
@@ -249,7 +250,7 @@ export function ItemPriceCalculatorModal({
                 }}
                 style={{
                   fontSize: 11,
-                  color: '#2563eb',
+                  color: 'var(--info)',
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
@@ -265,10 +266,10 @@ export function ItemPriceCalculatorModal({
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 10 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>
-                Giá vốn VND <span style={{ color: '#7c3aed', fontWeight: 700 }}>({marginPercent}%)</span>
+                Giá vốn VND <span style={{ color: 'var(--accent-violet)', fontWeight: 700 }}>({marginPercent}%)</span>
               </label>
               <PriceInput
                 sizeSm
@@ -281,7 +282,7 @@ export function ItemPriceCalculatorModal({
 
             <div>
               <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>
-                🚚 Cước VC (₫)
+                Cước VC (₫)
               </label>
               <PriceInput
                 sizeSm
@@ -320,13 +321,13 @@ export function ItemPriceCalculatorModal({
             <span>Phương án giá bán đề xuất:</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {/* Card 1: Thuần Margin */}
             <div
-              onClick={() => setSelectedPrice(suggestedRetailPrice)}
+              {...pressable(() => setSelectedPrice(suggestedRetailPrice))}
               style={{
-                border: selectedPrice === suggestedRetailPrice ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                background: selectedPrice === suggestedRetailPrice ? '#eff6ff' : '#ffffff',
+                border: selectedPrice === suggestedRetailPrice ? '2px solid #2563eb' : '1px solid var(--border-strong)',
+                background: selectedPrice === suggestedRetailPrice ? 'var(--info-soft)' : 'var(--surface-card)',
                 borderRadius: 6,
                 padding: '7px 10px',
                 cursor: 'pointer',
@@ -337,27 +338,27 @@ export function ItemPriceCalculatorModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 10.5, fontWeight: 700, color: '#2563eb' }}>
+                <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--info)' }}>
                   BÁN LẺ TIÊU CHUẨN
                 </span>
                 {selectedPrice === suggestedRetailPrice && (
                   <CheckCircle2 size={13} color="#2563eb" />
                 )}
               </div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#1e293b' }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-strong)' }}>
                 {suggestedRetailPrice > 0 ? `${suggestedRetailPrice.toLocaleString('vi-VN')} ₫` : '0 ₫'}
               </div>
-              <div style={{ fontSize: 10, color: '#64748b' }}>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                 Thuần {marginPercent}% Margin trên vốn ({effectiveCost.toLocaleString('vi-VN')}₫)
               </div>
             </div>
 
             {/* Card 2: Gồm cước & phí khác */}
             <div
-              onClick={() => setSelectedPrice(suggestedImportPrice)}
+              {...pressable(() => setSelectedPrice(suggestedImportPrice))}
               style={{
-                border: selectedPrice === suggestedImportPrice ? '2px solid #7c3aed' : '1px solid #cbd5e1',
-                background: selectedPrice === suggestedImportPrice ? '#f5f3ff' : '#ffffff',
+                border: selectedPrice === suggestedImportPrice ? '2px solid #7c3aed' : '1px solid var(--border-strong)',
+                background: selectedPrice === suggestedImportPrice ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
                 borderRadius: 6,
                 padding: '7px 10px',
                 cursor: 'pointer',
@@ -368,18 +369,18 @@ export function ItemPriceCalculatorModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 10.5, fontWeight: 700, color: '#7c3aed', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--accent-violet)', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <span>GỒM CƯỚC & PHÍ</span>
-                  <span style={{ fontSize: 9, padding: '0px 4px', borderRadius: 2, background: '#ede9fe', color: '#6d28d9' }}>Khuyên dùng</span>
+                  <span style={{ fontSize: 9, padding: '0px 4px', borderRadius: 2, background: 'var(--accent-violet-soft)', color: 'var(--accent-violet)' }}>Khuyên dùng</span>
                 </span>
                 {selectedPrice === suggestedImportPrice && (
                   <CheckCircle2 size={13} color="#7c3aed" />
                 )}
               </div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#7c3aed' }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--accent-violet)' }}>
                 {suggestedImportPrice > 0 ? `${suggestedImportPrice.toLocaleString('vi-VN')} ₫` : '0 ₫'}
               </div>
-              <div style={{ fontSize: 10, color: '#64748b' }}>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                 Margin + Cước VC ({(shippingFee || 0).toLocaleString('vi-VN')}₫) + Phí khác ({(otherFee || 0).toLocaleString('vi-VN')}₫)
               </div>
             </div>
@@ -387,14 +388,14 @@ export function ItemPriceCalculatorModal({
         </div>
 
         {/* Hàng chốt giá áp dụng & Nút hành động */}
-        <div
+        <div className="grid-collapse"
           style={{
             display: 'grid',
             gridTemplateColumns: '1.2fr 1fr',
             gap: 12,
             alignItems: 'flex-end',
             paddingTop: 4,
-            borderTop: '1px solid var(--border-subtle, #f1f5f9)',
+            borderTop: '1px solid var(--border-subtle)',
           }}
         >
           <div>

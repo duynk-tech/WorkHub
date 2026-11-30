@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CustomerWorkspacePanel } from '@/components/domain/customer-workspace-panel';
 import { Utensils, AlertTriangle, Package, Clock, CheckCircle2, Wallet, ShoppingCart, ChevronRight } from 'lucide-react';
-import { Card, Button } from '@/components/ui';
+import { Card, Button, StatusBadge } from '@/components/ui';
 import { ORDER_STATUSES } from '@/server/modules/customer/types';
 import type { CustomerDetailState } from '../use-customer-detail';
 
@@ -17,14 +17,14 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
           {/* Stats Grid - Colorful circle icon cards identical to Spare Parts report */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
             {[
-              { label: 'Giá trị đơn (gồm VAT)', value: totalSpent, color: '#2563eb', bg: '#eff6ff', Icon: ShoppingCart },
-              { label: 'Đã phân bổ thu vào đơn', value: debt.paid, color: '#0f766e', bg: '#f0fdfa', Icon: Wallet },
-              { label: 'Còn phải thu', value: debt.outstanding, color: '#d97706', bg: '#fffbeb', Icon: Clock },
+              { label: 'Giá trị đơn (gồm VAT)', value: totalSpent, color: 'var(--info)', bg: 'var(--info-soft)', Icon: ShoppingCart },
+              { label: 'Đã phân bổ thu vào đơn', value: debt.paid, color: 'var(--success)', bg: 'var(--success-soft)', Icon: Wallet },
+              { label: 'Còn phải thu', value: debt.outstanding, color: 'var(--warning)', bg: 'var(--warning-soft)', Icon: Clock },
               {
                 label: 'Nợ quá hạn',
                 value: debt.overdue,
-                color: debt.overdue > 0 ? '#dc2626' : '#16a34a',
-                bg: debt.overdue > 0 ? '#fef2f2' : '#f0fdf4',
+                color: debt.overdue > 0 ? 'var(--danger)' : 'var(--success)',
+                bg: debt.overdue > 0 ? 'var(--danger-soft)' : 'var(--success-soft)',
                 Icon: AlertTriangle,
               },
             ].map((c) => (
@@ -60,7 +60,7 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               <Button size="sm" variant={debt.overdueOrders > 0 ? 'secondary' : 'ghost'} onClick={() => setActiveTab('payments')}>
-                <AlertTriangle size={13} style={{ marginRight: 6, color: debt.overdueOrders > 0 ? '#dc2626' : undefined }} />
+                <AlertTriangle size={13} style={{ marginRight: 6, color: debt.overdueOrders > 0 ? 'var(--danger)' : undefined }} />
                 {debt.overdueOrders} đơn quá hạn
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setActiveTab('orders')}>
@@ -142,7 +142,6 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
                       const items = o.items || [];
                       const firstItem = items[0];
                       const itemsCount = items.length;
-                      const stInfo = ORDER_STATUSES[o.status] || { label: o.status, color: '#64748b', bg: '#f1f5f9' };
 
                       return (
                         <tr key={o.id}>
@@ -193,20 +192,7 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
                             )}
                           </td>
                           <td>
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                padding: '3px 10px',
-                                borderRadius: 'var(--radius-full)',
-                                fontSize: 11.5,
-                                fontWeight: 600,
-                                color: stInfo.color,
-                                background: stInfo.bg,
-                              }}
-                            >
-                              {stInfo.label}
-                            </span>
+                            <StatusBadge map={ORDER_STATUSES} value={o.status} />
                           </td>
                           <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13.5, color: 'var(--text-strong)' }}>
@@ -217,12 +203,12 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
                             {o.status === 'CANCELLED' ? (
                               <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>Đã hủy</span>
                             ) : remaining === 0 && total > 0 ? (
-                              <span style={{ color: '#16a34a', fontWeight: 600, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <span style={{ color: 'var(--success)', fontWeight: 600, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                 <CheckCircle2 size={13} /> Đã đủ
                               </span>
                             ) : remaining > 0 ? (
                               <div>
-                                <span style={{ color: '#d97706', fontWeight: 600, fontSize: 12 }}>
+                                <span style={{ color: 'var(--warning)', fontWeight: 600, fontSize: 12 }}>
                                   Còn nợ {new Intl.NumberFormat('vi-VN').format(remaining)} ₫
                                 </span>
                                 {paid > 0 && (
@@ -241,7 +227,7 @@ export function OverviewTab({ s }: { s: CustomerDetailState }) {
                               className="btn btn-ghost btn-xs"
                               style={{ padding: '4px 8px', color: 'var(--brand)' }}
                               onClick={() => setActiveTab('orders', o.id)}
-                              title="Xem chi tiết đơn hàng"
+                              title="Xem chi tiết đơn hàng" aria-label="Xem chi tiết đơn hàng"
                             >
                               <ChevronRight size={15} />
                             </button>

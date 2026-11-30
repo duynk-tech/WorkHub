@@ -109,7 +109,7 @@ export function CustomerScreen({
       <div className="page-header">
         <div>
           <h1 className="page-title">
-            {activeTab === 'care' ? 'Lịch Bảo Dưỡng & Bảo Hành Thiết Bị' : 'Khách hàng'}
+            {activeTab === 'care' ? 'Lịch bảo dưỡng và bảo hành thiết bị' : 'Khách hàng'}
           </h1>
           <p className="page-desc">
             {activeTab === 'care'
@@ -169,7 +169,7 @@ export function CustomerScreen({
           {/* CRM Metrics Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
             <Card style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: '#eff6ff', color: '#2563eb', display: 'grid', placeItems: 'center' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--info-soft)', color: 'var(--info)', display: 'grid', placeItems: 'center' }}>
                 <Building2 style={{ width: 20, height: 20 }} />
               </div>
               <div>
@@ -179,21 +179,21 @@ export function CustomerScreen({
             </Card>
 
             <Card style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: '#fef3c7', color: '#d97706', display: 'grid', placeItems: 'center' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--warning-soft)', color: 'var(--warning)', display: 'grid', placeItems: 'center' }}>
                 <Utensils style={{ width: 20, height: 20 }} />
               </div>
               <div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#d97706' }}>{metrics.totalMachines}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--warning)' }}>{metrics.totalMachines}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Thiết bị đang vận hành</div>
               </div>
             </Card>
 
             <Card style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: '#f5f3ff', color: '#7c3aed', display: 'grid', placeItems: 'center' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--accent-violet-soft)', color: 'var(--accent-violet)', display: 'grid', placeItems: 'center' }}>
                 <ShoppingBag style={{ width: 20, height: 20 }} />
               </div>
               <div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#7c3aed' }}>{metrics.totalOrders}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-violet)' }}>{metrics.totalOrders}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Đơn hàng / Hợp đồng</div>
               </div>
             </Card>
@@ -275,8 +275,8 @@ export function CustomerScreen({
                             fontSize: 12,
                             padding: '3px 8px',
                             borderRadius: 'var(--radius-xs)',
-                            background: '#eff6ff',
-                            color: '#2563eb',
+                            background: 'var(--info-soft)',
+                            color: 'var(--info)',
                             border: '1px solid #bfdbfe',
                             textDecoration: 'none',
                             whiteSpace: 'nowrap',
@@ -346,8 +346,8 @@ export function CustomerScreen({
                             gap: 4,
                             padding: '3px 8px',
                             borderRadius: 'var(--radius-sm)',
-                            background: machineCount > 0 ? '#fef3c7' : 'var(--surface-sunken)',
-                            color: machineCount > 0 ? '#d97706' : 'var(--text-muted)',
+                            background: machineCount > 0 ? 'var(--warning-soft)' : 'var(--surface-sunken)',
+                            color: machineCount > 0 ? 'var(--warning)' : 'var(--text-muted)',
                             fontSize: 12,
                             fontWeight: 600,
                           }}
@@ -391,7 +391,7 @@ export function CustomerScreen({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                 }}
-                                title="Chỉnh sửa"
+                                title="Chỉnh sửa" aria-label="Chỉnh sửa"
                               >
                                 <Edit2 size={14} />
                               </button>
@@ -409,7 +409,7 @@ export function CustomerScreen({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                 }}
-                                title="Xóa khách hàng"
+                                title="Xóa khách hàng" aria-label="Xóa khách hàng"
                               >
                                 <Trash2 size={14} />
                               </button>

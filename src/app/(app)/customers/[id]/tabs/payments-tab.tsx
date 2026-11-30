@@ -17,9 +17,9 @@ export function PaymentsTab({ s }: { s: CustomerDetailState }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}>
             {[
               { label: 'Tổng phải thu', value: debt.billed, color: 'var(--text-strong)' },
-              { label: 'Đã thu', value: debt.paid, color: '#16a34a' },
-              { label: 'Còn nợ', value: debt.outstanding, color: debt.outstanding > 0 ? '#d97706' : '#16a34a' },
-              { label: `Quá hạn (${debt.overdueOrders} đơn)`, value: debt.overdue, color: '#dc2626' },
+              { label: 'Đã thu', value: debt.paid, color: 'var(--success)' },
+              { label: 'Còn nợ', value: debt.outstanding, color: debt.outstanding > 0 ? 'var(--warning)' : 'var(--success)' },
+              { label: `Quá hạn (${debt.overdueOrders} đơn)`, value: debt.overdue, color: 'var(--danger)' },
             ].map((c) => (
               <Card key={c.label} style={{ padding: 14 }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.label}</div>
@@ -94,13 +94,13 @@ export function PaymentsTab({ s }: { s: CustomerDetailState }) {
                         <td style={{ padding: '10px 14px', color: 'var(--text-muted)' }}>
                           {[p.reference, p.note].filter(Boolean).join(' · ') || '—'}
                         </td>
-                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#16a34a', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--success)', whiteSpace: 'nowrap' }}>
                           {new Intl.NumberFormat('vi-VN').format(Number(p.amount))} ₫
                         </td>
                         {canManage && (
                           <td style={{ padding: '10px 14px', display: 'flex', gap: 5 }}>
                             <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                              <button
+                              <button aria-label="In phiếu thu"
                                 type="button"
                                 onClick={() => setPrintPayment(p)}
                                 style={{
@@ -119,7 +119,7 @@ export function PaymentsTab({ s }: { s: CustomerDetailState }) {
                               <span className="tooltip">In phiếu thu</span>
                             </div>
                             <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                              <button
+                              <button aria-label="Xóa phiếu thu"
                                 type="button"
                                 onClick={() => handleDeletePayment(p.id)}
                                 style={{

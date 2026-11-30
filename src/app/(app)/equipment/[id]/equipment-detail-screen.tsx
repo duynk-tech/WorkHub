@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -106,7 +107,7 @@ function EquipmentGalleryCard({
         {/* Ảnh chính hiển thị lớn */}
         <div
           className="relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center p-2 group cursor-pointer"
-          onClick={() => setPreviewOpen(true)}
+          {...pressable(() => setPreviewOpen(true))}
           title="Bấm để phóng to xem chi tiết"
         >
           <img
@@ -818,7 +819,7 @@ export function EquipmentDetailScreen({
                 </h3>
                 <div
                   className="flex justify-center p-2 bg-white rounded-lg border border-slate-200 dark:border-slate-700 max-w-[130px] mx-auto cursor-pointer hover:shadow-md transition"
-                  onClick={() => setPrintModalOpen(true)}
+                  {...pressable(() => setPrintModalOpen(true))}
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                   title="Click để in tem QR"
                 />

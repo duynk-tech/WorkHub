@@ -88,7 +88,7 @@ export function buildCatalogOptions({
     const priceLabel = strictSellingPrice
       ? price > 0
         ? `${new Intl.NumberFormat('vi-VN').format(price)} ₫`
-        : '⚠️ Chưa có giá bán'
+        : 'Chưa có giá bán'
       : price > 0
         ? `${new Intl.NumberFormat('vi-VN').format(price)} ₫`
         : undefined;
@@ -113,7 +113,7 @@ export function buildCatalogOptions({
     const priceLabel = strictSellingPrice
       ? price > 0
         ? `${new Intl.NumberFormat('vi-VN').format(price)} ₫`
-        : '⚠️ Chưa có giá bán'
+        : 'Chưa có giá bán'
       : undefined;
 
     opts.push({
@@ -142,7 +142,7 @@ export function buildCatalogOptions({
       } else if (autoPrice > 0) {
         priceLabel = `${new Intl.NumberFormat('vi-VN').format(autoPrice)} ₫ (tính sẵn)`;
       } else {
-        priceLabel = '⚠️ Chưa có giá bán';
+        priceLabel = 'Chưa có giá bán';
       }
     } else {
       const quoted = calculateQuotedUnitPrice(
@@ -510,7 +510,7 @@ export function LineItemsEditor({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Package size={14} color="#7c3aed" />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong, #0f172a)' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong)' }}>
             {title} ({items.length} mặt hàng)
           </span>
         </div>
@@ -521,7 +521,7 @@ export function LineItemsEditor({
               size="sm"
               variant="secondary"
               onClick={onAddNewPart}
-              style={{ borderColor: '#ddd6fe', color: '#7c3aed', background: '#faf5ff', fontSize: 11.5, height: 28, padding: '0 8px' }}
+              style={{ borderColor: '#ddd6fe', color: 'var(--accent-violet)', background: 'var(--accent-violet-soft)', fontSize: 11.5, height: 28, padding: '0 8px' }}
             >
               <Plus size={12} /> Thêm phụ tùng mới
             </Button>
@@ -538,10 +538,10 @@ export function LineItemsEditor({
         </div>
       </div>
 
-      <div style={{ border: '1px solid var(--border-base, #e2e8f0)', borderRadius: 8, overflowX: 'auto', background: '#ffffff' }}>
+      <div style={{ border: '1px solid var(--border-base)', borderRadius: 8, overflowX: 'auto', background: 'var(--surface-card)' }}>
         <table style={{ width: '100%', minWidth: 900, borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
-            <tr style={{ background: 'var(--surface-sunken, #f8fafc)', borderBottom: '1px solid var(--border-base, #e2e8f0)', color: 'var(--text-muted)' }}>
+            <tr style={{ background: 'var(--surface-sunken)', borderBottom: '1px solid var(--border-base)', color: 'var(--text-muted)' }}>
               <th style={{ padding: '7px 4px', textAlign: 'center', width: 34 }}>STT</th>
               <th style={{ padding: '7px 8px', textAlign: 'left', minWidth: 200 }}>Mặt hàng / Dịch vụ</th>
               <th style={{ padding: '7px 2px', textAlign: 'center', width: 50 }} title="Số lượng">SL</th>
@@ -593,8 +593,8 @@ export function LineItemsEditor({
                 <tr
                   key={idx}
                   style={{
-                    borderBottom: '1px solid var(--border-base, #e2e8f0)',
-                    background: idx % 2 === 1 ? '#fbfcfe' : '#ffffff',
+                    borderBottom: '1px solid var(--border-base)',
+                    background: idx % 2 === 1 ? 'var(--surface-sunken)' : 'var(--surface-card)',
                   }}
                 >
                   {/* 1. STT */}
@@ -668,14 +668,14 @@ export function LineItemsEditor({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 3,
-                                  background: 'var(--surface-sunken, #f1f5f9)',
+                                  background: 'var(--surface-sunken)',
                                   padding: '2px 6px',
                                   borderRadius: 4,
-                                  border: '1px solid var(--border-subtle, #e2e8f0)',
+                                  border: '1px solid var(--border-subtle)',
                                   lineHeight: 1.2,
                                 }}
                               >
-                                Mã: <strong style={{ color: 'var(--text-strong, #0f172a)' }}>{detail.itemCode}</strong>
+                                Mã: <strong style={{ color: 'var(--text-strong)' }}>{detail.itemCode}</strong>
                               </span>
                             )}
                             {detail.stockQty !== undefined && (
@@ -684,11 +684,11 @@ export function LineItemsEditor({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 3,
-                                  background: detail.stockQty > 0 ? '#f0fdf4' : '#fef2f2',
-                                  color: detail.stockQty > 0 ? '#15803d' : '#b91c1c',
+                                  background: detail.stockQty > 0 ? 'var(--success-soft)' : 'var(--danger-soft)',
+                                  color: detail.stockQty > 0 ? 'var(--success)' : 'var(--danger)',
                                   padding: '2px 6px',
                                   borderRadius: 4,
-                                  border: `1px solid ${detail.stockQty > 0 ? '#bbf7d0' : '#fecaca'}`,
+                                  border: `1px solid ${detail.stockQty > 0 ? 'var(--success-border)' : 'var(--danger-border)'}`,
                                   lineHeight: 1.2,
                                 }}
                               >
@@ -701,11 +701,11 @@ export function LineItemsEditor({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 3,
-                                  background: '#fef3c7',
-                                  color: '#b45309',
+                                  background: 'var(--warning-soft)',
+                                  color: 'var(--warning)',
                                   padding: '2px 6px',
                                   borderRadius: 4,
-                                  border: '1px solid #fde68a',
+                                  border: '1px solid var(--warning-border)',
                                   lineHeight: 1.2,
                                 }}
                               >
@@ -722,8 +722,8 @@ export function LineItemsEditor({
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  background: '#eff6ff',
-                                  color: '#1d4ed8',
+                                  background: 'var(--info-soft)',
+                                  color: 'var(--info)',
                                   padding: '2px 6px',
                                   borderRadius: 4,
                                   border: '1px solid #bfdbfe',
@@ -747,9 +747,9 @@ export function LineItemsEditor({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 3,
-                                  background: isSpecsExpanded ? '#ede9fe' : '#f8fafc',
-                                  color: isSpecsExpanded ? '#7c3aed' : 'var(--text-muted)',
-                                  border: `1px solid ${isSpecsExpanded ? '#c4b5fd' : 'var(--border-subtle, #e2e8f0)'}`,
+                                  background: isSpecsExpanded ? 'var(--accent-violet-soft)' : 'var(--surface-sunken)',
+                                  color: isSpecsExpanded ? 'var(--accent-violet)' : 'var(--text-muted)',
+                                  border: `1px solid ${isSpecsExpanded ? '#c4b5fd' : 'var(--border-subtle)'}`,
                                   padding: '1px 6px',
                                   borderRadius: 4,
                                   fontSize: 10,
@@ -758,7 +758,7 @@ export function LineItemsEditor({
                                 }}
                                 title="Xem / Ẩn bảng thông số kỹ thuật 2 cột"
                               >
-                                📋 {isSpecsExpanded ? 'Thu gọn thông số' : 'Thông số kỹ thuật'}
+                                {isSpecsExpanded ? 'Thu gọn thông số' : 'Thông số kỹ thuật'}
                               </button>
                             )}
                           </>
@@ -871,13 +871,13 @@ export function LineItemsEditor({
                           fontWeight: 700,
                           height: 26,
                           fontSize: 11.5,
-                          color: isMissingPrice ? '#dc2626' : '#0f9960',
+                          color: isMissingPrice ? 'var(--danger)' : '#0f9960',
                         }}
                         invalid={isMissingPrice}
                       />
                       <div style={{ fontSize: 10, lineHeight: 1.3, whiteSpace: 'nowrap', textAlign: 'right', height: 26, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                         {isMissingPrice && (
-                          <span style={{ color: '#dc2626', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 600 }}>
+                          <span style={{ color: 'var(--danger)', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 600 }}>
                             <AlertTriangle size={10} /> Chưa có giá
                           </span>
                         )}
@@ -888,10 +888,10 @@ export function LineItemsEditor({
                   {/* 8. Thành tiền */}
                   <td style={{ padding: '6px 6px', textAlign: 'right', verticalAlign: 'top', width: 135, minWidth: 135, whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 3, alignItems: 'flex-end', whiteSpace: 'nowrap' }}>
-                      <div style={{ fontWeight: 700, color: 'var(--text-strong, #0f172a)', fontSize: 12, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontWeight: 700, color: 'var(--text-strong)', fontSize: 12, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
                         {fmt(total)}&nbsp;₫
                       </div>
-                      <div style={{ fontSize: 10, color: profit >= 0 ? '#16a34a' : '#dc2626', whiteSpace: 'nowrap', lineHeight: 1.3, textAlign: 'right', height: 26, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                      <div style={{ fontSize: 10, color: profit >= 0 ? 'var(--success)' : 'var(--danger)', whiteSpace: 'nowrap', lineHeight: 1.3, textAlign: 'right', height: 26, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                         {profit >= 0 ? `+${fmt(profit)} ₫` : `${fmt(profit)} ₫`}
                       </div>
                     </div>
@@ -903,8 +903,8 @@ export function LineItemsEditor({
                       <button
                         type="button"
                         onClick={() => onRemove(idx)}
-                        style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#dc2626', padding: '6px 2px', display: 'inline-flex' }}
-                        title="Xóa dòng"
+                        style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--danger)', padding: '6px 2px', display: 'inline-flex' }}
+                        title="Xóa dòng" aria-label="Xóa dòng"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -916,7 +916,7 @@ export function LineItemsEditor({
 
             {/* Dòng bấm nhanh để thêm mặt hàng mới ngay dưới row cuối */}
             <tr>
-              <td colSpan={9} style={{ padding: '6px 8px', background: '#faf5ff', borderTop: '1px dashed #ddd6fe' }}>
+              <td colSpan={9} style={{ padding: '6px 8px', background: 'var(--accent-violet-soft)', borderTop: '1px dashed #ddd6fe' }}>
                 <button
                   type="button"
                   onClick={onAdd}
@@ -927,7 +927,7 @@ export function LineItemsEditor({
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    color: '#7c3aed',
+                    color: 'var(--accent-violet)',
                     fontWeight: 600,
                     fontSize: 12,
                     padding: '4px 6px',
@@ -1005,7 +1005,7 @@ export function LineItemsSummaryFooter({
   return (
     <>
       {/* 1. Hàng tổng cộng các cột */}
-      <tr style={{ background: '#f8fafc', borderTop: '2px solid var(--border-base, #cbd5e1)', fontWeight: 600 }}>
+      <tr style={{ background: 'var(--surface-sunken)', borderTop: '2px solid var(--border-base)', fontWeight: 600 }}>
         <td colSpan={2} style={{ padding: '8px 8px', color: 'var(--text-strong)' }}>
           Tổng cộng ({items.length} mặt hàng):
         </td>
@@ -1013,13 +1013,13 @@ export function LineItemsSummaryFooter({
           {totalQty} cái
         </td>
         <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, fontSize: 11, whiteSpace: 'nowrap' }}>
-          <div style={{ color: '#64748b' }}>{fmtEur(subtotalEur)}&nbsp;€</div>
-          <div style={{ color: '#334155' }}>{fmt(subtotalVnd)}&nbsp;₫</div>
+          <div style={{ color: 'var(--text-muted)' }}>{fmtEur(subtotalEur)}&nbsp;€</div>
+          <div style={{ color: 'var(--text-base)' }}>{fmt(subtotalVnd)}&nbsp;₫</div>
         </td>
-        <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: '#0284c7', fontSize: 11.5, whiteSpace: 'nowrap' }}>
+        <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: 'var(--info)', fontSize: 11.5, whiteSpace: 'nowrap' }}>
           {fmt(totalShippingFee)}&nbsp;₫
         </td>
-        <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: '#d97706', fontSize: 11.5, whiteSpace: 'nowrap' }}>
+        <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 700, color: 'var(--warning)', fontSize: 11.5, whiteSpace: 'nowrap' }}>
           {fmt(totalOtherFee)}&nbsp;₫
         </td>
         <td></td>
@@ -1030,13 +1030,13 @@ export function LineItemsSummaryFooter({
       </tr>
 
       {/* 2. Dòng chiết khấu */}
-      <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)', position: 'relative', zIndex: 100 }}>
+      <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)', position: 'relative', zIndex: 100 }}>
         <td
           colSpan={7}
           style={{
             padding: '7px 10px',
             textAlign: 'right',
-            color: rateNum > 0 ? '#b91c1c' : 'var(--text-muted)',
+            color: rateNum > 0 ? 'var(--danger)' : 'var(--text-muted)',
             fontWeight: 600,
             position: 'relative',
           }}
@@ -1073,9 +1073,9 @@ export function LineItemsSummaryFooter({
                     bottom: 'calc(100% + 10px)',
                     right: 0,
                     zIndex: 99999,
-                    background: 'var(--surface-card, #ffffff)',
-                    color: 'var(--text-base, #1e293b)',
-                    border: '1px solid var(--border-base, #94a3b8)',
+                    background: 'var(--surface-card)',
+                    color: 'var(--text-base)',
+                    border: '1px solid var(--border-base)',
                     borderRadius: 8,
                     boxShadow: '0 20px 40px -4px rgba(0, 0, 0, 0.28), 0 10px 18px -4px rgba(0, 0, 0, 0.16)',
                     padding: '10px 14px',
@@ -1090,13 +1090,13 @@ export function LineItemsSummaryFooter({
                   <div
                     style={{
                       fontWeight: 700,
-                      color: 'var(--text-strong, #0f172a)',
+                      color: 'var(--text-strong)',
                       marginBottom: 6,
                       fontSize: 12,
                       display: 'flex',
                       alignItems: 'center',
                       gap: 5,
-                      borderBottom: '1px solid var(--border-subtle, #f1f5f9)',
+                      borderBottom: '1px solid var(--border-subtle)',
                       paddingBottom: 4,
                     }}
                   >
@@ -1121,8 +1121,8 @@ export function LineItemsSummaryFooter({
                             justifyContent: 'space-between',
                             padding: '2px 6px',
                             borderRadius: 4,
-                            background: isMatch ? '#f0fdf4' : 'transparent',
-                            color: isMatch ? '#15803d' : 'var(--text-muted, #64748b)',
+                            background: isMatch ? 'var(--success-soft)' : 'transparent',
+                            color: isMatch ? 'var(--success)' : 'var(--text-muted)',
                             fontWeight: isMatch ? 700 : 400,
                           }}
                         >
@@ -1154,9 +1154,9 @@ export function LineItemsSummaryFooter({
                       padding: '2px 8px',
                       fontSize: 11,
                       borderRadius: 4,
-                      border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base, #cbd5e1)',
-                      background: isSelected ? '#f5f3ff' : '#fff',
-                      color: isSelected ? '#7c3aed' : 'var(--text-base, #475569)',
+                      border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base)',
+                      background: isSelected ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
+                      color: isSelected ? 'var(--accent-violet)' : 'var(--text-base)',
                       fontWeight: isSelected ? 700 : 500,
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
@@ -1182,10 +1182,10 @@ export function LineItemsSummaryFooter({
                   padding: '2px 4px',
                   fontSize: 11,
                   textAlign: 'center',
-                  border: '1px solid var(--border-base, #cbd5e1)',
+                  border: '1px solid var(--border-base)',
                   borderRadius: 4,
-                  background: 'var(--surface-card, #fff)',
-                  color: 'var(--text-strong, #0f172a)',
+                  background: 'var(--surface-card)',
+                  color: 'var(--text-strong)',
                 }}
               />
               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>%</span>
@@ -1197,7 +1197,7 @@ export function LineItemsSummaryFooter({
             padding: '7px 10px',
             textAlign: 'right',
             fontWeight: 700,
-            color: rateNum > 0 ? '#b91c1c' : 'var(--text-muted)',
+            color: rateNum > 0 ? 'var(--danger)' : 'var(--text-muted)',
             whiteSpace: 'nowrap',
           }}
         >
@@ -1208,7 +1208,7 @@ export function LineItemsSummaryFooter({
 
       {/* 3. Tiền hàng sau chiết khấu (khi có chiết khấu > 0) */}
       {rateNum > 0 && (
-        <tr style={{ background: '#f8fafc', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+        <tr style={{ background: 'var(--surface-sunken)', borderTop: '1px solid var(--border-base)' }}>
           <td
             colSpan={7}
             style={{
@@ -1236,7 +1236,7 @@ export function LineItemsSummaryFooter({
       )}
 
       {/* 4. Thuế VAT */}
-      <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+      <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)' }}>
         <td
           colSpan={7}
           style={{
@@ -1260,9 +1260,9 @@ export function LineItemsSummaryFooter({
                       padding: '2px 8px',
                       fontSize: 11,
                       borderRadius: 4,
-                      border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base, #cbd5e1)',
-                      background: isSelected ? '#f5f3ff' : '#fff',
-                      color: isSelected ? '#7c3aed' : 'var(--text-base, #475569)',
+                      border: isSelected ? '1px solid #7c3aed' : '1px solid var(--border-base)',
+                      background: isSelected ? 'var(--accent-violet-soft)' : 'var(--surface-card)',
+                      color: isSelected ? 'var(--accent-violet)' : 'var(--text-base)',
                       fontWeight: isSelected ? 700 : 500,
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
@@ -1286,10 +1286,10 @@ export function LineItemsSummaryFooter({
                   padding: '2px 4px',
                   fontSize: 11,
                   textAlign: 'center',
-                  border: '1px solid var(--border-base, #cbd5e1)',
+                  border: '1px solid var(--border-base)',
                   borderRadius: 4,
-                  background: 'var(--surface-card, #fff)',
-                  color: 'var(--text-strong, #0f172a)',
+                  background: 'var(--surface-card)',
+                  color: 'var(--text-strong)',
                 }}
               />
               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>%</span>
@@ -1311,7 +1311,7 @@ export function LineItemsSummaryFooter({
       </tr>
 
       {/* 5. Tổng cộng thanh toán */}
-      <tr style={{ background: '#f1f5f9', borderTop: '1px solid #94a3b8', fontWeight: 800 }}>
+      <tr style={{ background: 'var(--neutral-soft)', borderTop: '1px solid var(--border-strong)', fontWeight: 800 }}>
         <td
           colSpan={7}
           style={{
@@ -1325,7 +1325,7 @@ export function LineItemsSummaryFooter({
         >
           TỔNG CỘNG{vatNum > 0 ? ' (ĐÃ GỒM VAT)' : ''}:
         </td>
-        <td style={{ padding: '10px 8px', textAlign: 'right', color: '#7c3aed', fontSize: 14, whiteSpace: 'nowrap' }}>
+        <td style={{ padding: '10px 8px', textAlign: 'right', color: 'var(--accent-violet)', fontSize: 14, whiteSpace: 'nowrap' }}>
           {fmt(finalTotalWithVat)}&nbsp;₫
         </td>
         <td></td>

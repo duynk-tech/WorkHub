@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from 'next/link';
 import { MapPin, Calendar, Clock, Truck, PackageCheck, Wallet, Undo2, Printer, ShoppingCart, ChevronDown, ChevronRight } from 'lucide-react';
-import { Card } from '@/components/ui';
+import { Card, StatusBadge } from '@/components/ui';
 import { ORDER_TYPES, ORDER_STATUSES } from '@/server/modules/customer/types';
 import type { CustomerDetailState } from '../use-customer-detail';
 
@@ -30,8 +30,6 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
             </Card>
           ) : (
             customer.orders.map((o: any) => {
-              const typeInfo = ORDER_TYPES[o.orderType] || { label: o.orderType, color: '#64748b', bg: '#f1f5f9' };
-              const stInfo = ORDER_STATUSES[o.status] || { label: o.status, color: '#64748b', bg: '#f1f5f9' };
 
               return (
                 <Card key={o.id} id={`customer-order-${o.id}`} style={{ padding: 18 }}>
@@ -41,32 +39,8 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                         <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
                           Đơn hàng: {o.orderCode}
                         </span>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: typeInfo.bg,
-                            color: typeInfo.color,
-                            border: `1px solid ${typeInfo.color}35`,
-                          }}
-                        >
-                          {typeInfo.label}
-                        </span>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: stInfo.bg,
-                            color: stInfo.color,
-                            border: `1px solid ${stInfo.color}35`,
-                          }}
-                        >
-                          {stInfo.label}
-                        </span>
+                        <StatusBadge map={ORDER_TYPES} value={o.orderType} />
+                        <StatusBadge map={ORDER_STATUSES} value={o.status} />
 
                         {o.stockIssuedAt && (
                           <span
@@ -75,8 +49,8 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                               borderRadius: 'var(--radius-sm)',
                               fontSize: 11.5,
                               fontWeight: 600,
-                              background: '#dcfce7',
-                              color: '#15803d',
+                              background: 'var(--success-soft)',
+                              color: 'var(--success)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 4,
@@ -93,8 +67,8 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                               borderRadius: 'var(--radius-sm)',
                               fontSize: 11.5,
                               fontWeight: 600,
-                              background: '#ecfdf5',
-                              color: '#047857',
+                              background: 'var(--success-soft)',
+                              color: 'var(--success)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 4,
@@ -142,16 +116,16 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                           return (
                             <div style={{ fontSize: 11.5, marginTop: 3 }}>
                               {remaining === 0 ? (
-                                <span style={{ color: '#15803d', fontWeight: 700 }}>Đã thu đủ</span>
+                                <span style={{ color: 'var(--success)', fontWeight: 700 }}>Đã thu đủ</span>
                               ) : (
-                                <span style={{ color: overdue ? '#dc2626' : '#d97706', fontWeight: 700 }}>
+                                <span style={{ color: overdue ? 'var(--danger)' : 'var(--warning)', fontWeight: 700 }}>
                                   Còn nợ {new Intl.NumberFormat('vi-VN').format(remaining)} ₫
                                   {paid > 0 && ` (đã thu ${new Intl.NumberFormat('vi-VN').format(paid)})`}
                                   {overdue && ' · QUÁ HẠN'}
                                 </span>
                               )}
                               {returned > 0 && (
-                                <span style={{ color: '#7c3aed' }}>
+                                <span style={{ color: 'var(--accent-violet)' }}>
                                   {' '}
                                   · đã trả lại {new Intl.NumberFormat('vi-VN').format(returned)} ₫
                                 </span>
@@ -186,14 +160,14 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
 
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                         <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                          <button
+                          <button aria-label="In đơn hàng"
                             type="button"
                             onClick={() => setPrintingOrder(o)}
                             style={{
                               padding: '6px 9px',
                               borderRadius: 'var(--radius-sm)',
-                              background: '#faf5ff',
-                              color: '#7c3aed',
+                              background: 'var(--accent-violet-soft)',
+                              color: 'var(--accent-violet)',
                               border: '1px solid #ddd6fe',
                               cursor: 'pointer',
                               display: 'inline-flex',
@@ -210,15 +184,15 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                             {Number(o.totalAmount || 0) > Number(o.paidAmount || 0) &&
                               o.status !== 'CANCELLED' && (
                                 <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                                  <button
+                                  <button aria-label="Thu tiền"
                                     type="button"
                                     onClick={() => setPaymentOrderId(o.id)}
                                     style={{
                                       padding: '6px 9px',
                                       borderRadius: 'var(--radius-sm)',
-                                      background: '#fef3c7',
-                                      color: '#b45309',
-                                      border: '1px solid #fde68a',
+                                      background: 'var(--warning-soft)',
+                                      color: 'var(--warning)',
+                                      border: '1px solid var(--warning-border)',
                                       cursor: 'pointer',
                                       display: 'inline-flex',
                                       alignItems: 'center',
@@ -232,14 +206,14 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
 
                             {o.status !== 'CANCELLED' && (o.items || []).length > 0 && (
                               <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                                <button
+                                <button aria-label="Trả hàng"
                                   type="button"
                                   onClick={() => setReturnOrder(o)}
                                   style={{
                                     padding: '6px 9px',
                                     borderRadius: 'var(--radius-sm)',
-                                    background: '#f5f3ff',
-                                    color: '#7c3aed',
+                                    background: 'var(--accent-violet-soft)',
+                                    color: 'var(--accent-violet)',
                                     border: '1px solid #e9d5ff',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
@@ -255,14 +229,14 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                             {o.items?.some((it: any) => it.itemType === 'SPARE_PART') && (
                               <>
                                 <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                                  <button
+                                  <button aria-label="Đặt hàng nhà cung cấp"
                                     type="button"
                                     onClick={() => setFulfillment({ order: o, mode: 'SUPPLIER' })}
                                     style={{
                                       padding: '6px 9px',
                                       borderRadius: 'var(--radius-sm)',
-                                      background: '#ede9fe',
-                                      color: '#6d28d9',
+                                      background: 'var(--accent-violet-soft)',
+                                      color: 'var(--accent-violet)',
                                       border: '1px solid #ddd6fe',
                                       cursor: 'pointer',
                                       display: 'inline-flex',
@@ -274,15 +248,15 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                                   <span className="tooltip">Đặt hàng NCC (PO)</span>
                                 </div>
                                 <div className="tooltip-host" style={{ display: 'inline-flex' }}>
-                                  <button
+                                  <button aria-label="Xuất kho"
                                     type="button"
                                     onClick={() => setFulfillment({ order: o, mode: 'ISSUE' })}
                                     style={{
                                       padding: '6px 9px',
                                       borderRadius: 'var(--radius-sm)',
-                                      background: o.stockIssuedAt ? '#dcfce7' : '#e0f2fe',
-                                      color: o.stockIssuedAt ? '#15803d' : '#0369a1',
-                                      border: o.stockIssuedAt ? '1px solid #bbf7d0' : '1px solid #bae6fd',
+                                      background: o.stockIssuedAt ? 'var(--success-soft)' : 'var(--info-soft)',
+                                      color: o.stockIssuedAt ? 'var(--success)' : 'var(--info)',
+                                      border: o.stockIssuedAt ? '1px solid var(--success-border)' : '1px solid #bae6fd',
                                       cursor: 'pointer',
                                       display: 'inline-flex',
                                       alignItems: 'center',
@@ -368,8 +342,8 @@ export function OrdersTab({ s }: { s: CustomerDetailState }) {
                                     borderRadius: 4,
                                     fontSize: 11,
                                     fontWeight: 600,
-                                    background: it.itemType === 'EQUIPMENT' ? '#e0f2fe' : '#ede9fe',
-                                    color: it.itemType === 'EQUIPMENT' ? '#0369a1' : '#6d28d9',
+                                    background: it.itemType === 'EQUIPMENT' ? 'var(--info-soft)' : 'var(--accent-violet-soft)',
+                                    color: it.itemType === 'EQUIPMENT' ? 'var(--info)' : 'var(--accent-violet)',
                                   }}
                                 >
                                   {it.itemType === 'EQUIPMENT' ? 'Thiết bị' : it.itemType === 'SPARE_PART' ? 'Linh kiện' : 'Dịch vụ'}

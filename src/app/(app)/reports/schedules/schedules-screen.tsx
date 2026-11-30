@@ -85,7 +85,7 @@ export function SchedulesScreen({
                       <Button size="sm" variant="ghost" iconOnly title={s.isActive ? 'Tạm dừng' : 'Bật lại'} onClick={() => run(() => toggleReportScheduleAction(s.id))} disabled={pending}>
                         {s.isActive ? <Pause /> : <Play />}
                       </Button>
-                      <Button size="sm" variant="ghost" iconOnly title="Xoá" onClick={() => run(() => deleteReportScheduleAction(s.id))} disabled={pending}><Trash2 /></Button>
+                      <Button size="sm" variant="ghost" iconOnly title="Xoá" aria-label="Xoá" onClick={() => run(() => deleteReportScheduleAction(s.id))} disabled={pending}><Trash2 /></Button>
                     </div>
                   </td>
                 </tr>
@@ -111,7 +111,7 @@ export function SchedulesScreen({
           </>
         }
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <Field label="Tên lịch gửi" required className="span-2">
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="vd. Tiến độ công việc tuần — Phòng Kỹ thuật" />
           </Field>

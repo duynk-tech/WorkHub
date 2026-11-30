@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import React, { useState, useRef } from 'react';
 import { Upload, Trash2, Loader2, Image as ImageIcon, Star, Plus, Eye, RefreshCw, FolderOpen } from 'lucide-react';
 import { Button, Input, Field } from '@/components/ui';
@@ -100,7 +101,7 @@ export function ImageUpload({
               height: 72,
               borderRadius: 6,
               border: '1px solid var(--border-subtle)',
-              background: '#ffffff',
+              background: 'var(--surface-card)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -154,7 +155,7 @@ export function ImageUpload({
                 size="sm"
                 disabled={disabled || uploading}
                 onClick={() => onChange('')}
-                style={{ fontSize: 11.5, color: '#dc2626', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                style={{ fontSize: 11.5, color: 'var(--danger)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
               >
                 <Trash2 size={13} />
                 <span>Xóa ảnh</span>
@@ -166,7 +167,7 @@ export function ImageUpload({
         /* Giao diện chưa có ảnh: Dropzone sạch sẽ */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div
-            onClick={() => !disabled && !uploading && fileInputRef.current?.click()}
+            {...pressable(() => !disabled && !uploading && fileInputRef.current?.click())}
             style={{
               border: '2px dashed var(--border)',
               borderRadius: 8,
@@ -423,7 +424,7 @@ export function MultiImageUpload({
                   top: 4,
                   left: 4,
                   background: 'var(--primary)',
-                  color: '#ffffff',
+                  color: 'var(--brand-contrast)',
                   fontSize: 10,
                   fontWeight: 700,
                   padding: '2px 5px',
@@ -455,7 +456,7 @@ export function MultiImageUpload({
               {idx !== 0 ? (
                 <button
                   type="button"
-                  title="Đặt làm ảnh chính"
+                  title="Đặt làm ảnh chính" aria-label="Đặt làm ảnh chính"
                   onClick={() => handleMakePrimary(idx)}
                   style={{
                     background: 'none',
@@ -475,7 +476,7 @@ export function MultiImageUpload({
 
               <button
                 type="button"
-                title="Xóa ảnh này"
+                title="Xóa ảnh này" aria-label="Xóa ảnh này"
                 onClick={() => handleRemove(idx)}
                 style={{
                   background: 'none',
@@ -539,7 +540,7 @@ export function MultiImageUpload({
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-          💡 Có thể chọn nhiều ảnh cùng lúc (tối đa {maxFiles} ảnh). Ảnh đầu tiên sẽ tự động làm <strong>ảnh đại diện chính</strong>.
+          Có thể chọn nhiều ảnh cùng lúc (tối đa {maxFiles} ảnh). Ảnh đầu tiên sẽ tự động làm <strong>ảnh đại diện chính</strong>.
         </div>
         <Button
           type="button"

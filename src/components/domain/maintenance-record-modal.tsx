@@ -89,8 +89,8 @@ export function MaintenanceRecordModal({
           style={{
             padding: '12px 14px',
             borderRadius: 'var(--radius-md, 8px)',
-            background: 'var(--surface-sunken, #f8fafc)',
-            border: '1px solid var(--border-base, #e2e8f0)',
+            background: 'var(--surface-sunken)',
+            border: '1px solid var(--border-base)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -100,7 +100,7 @@ export function MaintenanceRecordModal({
                 fontWeight: 700,
                 fontSize: 12,
                 color: 'var(--brand, #2563eb)',
-                background: '#eff6ff',
+                background: 'var(--info-soft)',
                 padding: '2px 8px',
                 borderRadius: 4,
                 border: '1px solid #bfdbfe',
@@ -125,7 +125,7 @@ export function MaintenanceRecordModal({
         </div>
 
         {/* Date inputs */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Ngày thực hiện bảo dưỡng" required>
             <Input
               type="date"
@@ -176,16 +176,16 @@ export function MaintenanceRecordModal({
           style={{
             padding: '8px 12px',
             borderRadius: 6,
-            background: '#f0fdf4',
-            border: '1px solid #bbf7d0',
+            background: 'var(--success-soft)',
+            border: '1px solid var(--success-border)',
             fontSize: 12.5,
-            color: '#166534',
+            color: 'var(--success)',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
           }}
         >
-          <Calendar style={{ width: 16, height: 16, flexShrink: 0, color: '#16a34a' }} />
+          <Calendar style={{ width: 16, height: 16, flexShrink: 0, color: 'var(--success)' }} />
           <span>
             Lịch bảo dưỡng tiếp theo được đặt vào: <strong>{new Date(calculatedNextDate).toLocaleDateString('vi-VN')}</strong>
           </span>

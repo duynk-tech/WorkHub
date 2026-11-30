@@ -98,7 +98,7 @@ export function TicketModal({
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 12 }}>
           <Field label="Máy bị sự cố" required>
             <SearchableSelect
               value={equipmentId ? String(equipmentId) : ''}
@@ -140,8 +140,8 @@ export function TicketModal({
               gap: 8,
               padding: '8px 12px',
               borderRadius: 'var(--radius-md)',
-              background: underWarranty ? '#dcfce7' : '#fef3c7',
-              color: underWarranty ? '#15803d' : '#92400e',
+              background: underWarranty ? 'var(--success-soft)' : 'var(--warning-soft)',
+              color: underWarranty ? 'var(--success)' : 'var(--warning)',
               fontSize: 12.5,
             }}
           >
@@ -171,7 +171,7 @@ export function TicketModal({
           />
         </Field>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+        <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
           <Field label="Người báo hỏng">
             <Input
               placeholder="VD: Chị Mai - quản lý ca"
@@ -327,8 +327,8 @@ export function TicketCloseModal({
             gap: 8,
             padding: '10px 12px',
             borderRadius: 'var(--radius-md)',
-            background: billing ? '#fef3c7' : '#dcfce7',
-            color: billing ? '#92400e' : '#15803d',
+            background: billing ? 'var(--warning-soft)' : 'var(--success-soft)',
+            color: billing ? 'var(--warning)' : 'var(--success)',
             fontSize: 13,
             cursor: 'pointer',
           }}
@@ -341,7 +341,7 @@ export function TicketCloseModal({
 
         {billing && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <Field label="Tiền công sửa chữa (₫)">
                 <PriceInput value={laborFee} onChange={(v) => setLaborFee(v || 0)} placeholder="0" />
               </Field>
@@ -391,7 +391,7 @@ export function TicketCloseModal({
                 Khách phải trả: {fmt(billedGoods + vatAmount)} ₫
               </span>
               {billedGoods > 0 && (
-                <span style={{ fontSize: 12, color: '#16a34a' }}>
+                <span style={{ fontSize: 12, color: 'var(--success)' }}>
                   Lãi gộp ca sửa: {fmt(billedGoods - (billParts ? partsCost : 0))} ₫
                 </span>
               )}

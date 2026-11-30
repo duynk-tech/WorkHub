@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building2, Phone, MapPin, Wallet, Undo2, FileText, Wrench, ExternalLink, Printer, PackageCheck } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
-import { Badge, Button, EmptyState } from '@/components/ui';
+import { Badge, Button, EmptyState, StatusBadge } from '@/components/ui';
 import { fmtDate } from '@/lib/date';
 import { readVndInWords } from '@/lib/number-to-words';
 import {
@@ -120,8 +120,6 @@ export function SalesOrderDetailModal({
     };
   }, [open, orderId, reloadVersion]);
 
-  const st = order ? ORDER_STATUSES[order.status] : null;
-  const ty = order ? ORDER_TYPES[order.orderType] : null;
   const orderDiscount = order
     ? (order.items ?? []).reduce((sum: number, it: any) => sum + (
         it.discountAmount != null
@@ -152,8 +150,8 @@ export function SalesOrderDetailModal({
                     alignItems: 'center',
                     gap: 6,
                     border: '1px solid #ddd6fe',
-                    color: '#6d28d9',
-                    background: '#faf5ff',
+                    color: 'var(--accent-violet)',
+                    background: 'var(--accent-violet-soft)',
                     fontWeight: 600,
                   }}
                   title="Xem trước và in hóa đơn (A4 / PDF)"
@@ -202,38 +200,14 @@ export function SalesOrderDetailModal({
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {ty && (
-                <span
-                  className="badge"
-                  style={{
-                    background: ty.bg,
-                    color: ty.color,
-                    border: `1px solid ${ty.color}40`,
-                    fontWeight: 650,
-                  }}
-                >
-                  {ty.label}
-                </span>
-              )}
-              {st && (
-                <span
-                  className="badge"
-                  style={{
-                    background: st.bg,
-                    color: st.color,
-                    border: `1px solid ${st.color}40`,
-                    fontWeight: 650,
-                  }}
-                >
-                  {st.label}
-                </span>
-              )}
+              <StatusBadge map={ORDER_TYPES} value={order.orderType} />
+              <StatusBadge map={ORDER_STATUSES} value={order.status} />
               {!order.stockIssuedAt && ['AWAITING_STOCK', 'READY_TO_DELIVER'].includes(order.status) && (
                 <span
                   className="badge"
                   style={{
-                    background: '#f5f3ff',
-                    color: '#6d28d9',
+                    background: 'var(--accent-violet-soft)',
+                    color: 'var(--accent-violet)',
                     border: '1px solid #c4b5fd',
                     fontWeight: 650,
                   }}
@@ -251,9 +225,9 @@ export function SalesOrderDetailModal({
                     gap: 6,
                     fontSize: 13,
                     fontWeight: 700,
-                    color: '#92400e',
-                    background: '#fef3c7',
-                    border: '1px solid #fde68a',
+                    color: 'var(--warning)',
+                    background: 'var(--warning-soft)',
+                    border: '1px solid var(--warning-border)',
                     padding: '4px 12px',
                     borderRadius: 'var(--radius-full)',
                   }}
@@ -268,9 +242,9 @@ export function SalesOrderDetailModal({
                     gap: 6,
                     fontSize: 13,
                     fontWeight: 700,
-                    color: '#15803d',
-                    background: '#dcfce7',
-                    border: '1px solid #86efac',
+                    color: 'var(--success)',
+                    background: 'var(--success-soft)',
+                    border: '1px solid var(--success-border)',
                     padding: '4px 12px',
                     borderRadius: 'var(--radius-full)',
                   }}
@@ -281,7 +255,7 @@ export function SalesOrderDetailModal({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 12 }}>
             <Section title="Khách hàng" icon={<Building2 size={13} />}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <Row label="Tên khách">{order.customer?.name ?? '—'}</Row>
@@ -360,7 +334,7 @@ export function SalesOrderDetailModal({
                         <td className="num">{it.shippingFee != null ? money(Number(it.shippingFee)) : '—'}</td>
                         <td className="num">{it.customsFee != null ? money(Number(it.customsFee)) : '—'}</td>
                         <td className="num">{money(Number(it.unitPrice))}</td>
-                        <td className="num" style={{ color: Number(it.discountAmount) > 0 ? '#b91c1c' : undefined }}>
+                        <td className="num" style={{ color: Number(it.discountAmount) > 0 ? 'var(--danger)' : undefined }}>
                           {Number(it.discountAmount) > 0 ? `−${money(Number(it.discountAmount))}` : '—'}
                         </td>
                         <td className="num" style={{ fontWeight: 700 }}>{money(Number(it.totalPrice))}</td>
@@ -369,7 +343,7 @@ export function SalesOrderDetailModal({
                   </tbody>
                   <tfoot>
                     {/* 1. Tổng tiền hàng trước chiết khấu và tổng các khoản giá vốn đã lưu */}
-                    <tr style={{ background: '#f8fafc', borderTop: '2px solid var(--border-base, #cbd5e1)', fontWeight: 700 }}>
+                    <tr style={{ background: 'var(--surface-sunken)', borderTop: '2px solid var(--border-base)', fontWeight: 700 }}>
                       <td colSpan={2} style={{ padding: '8px 10px', textAlign: 'left', fontWeight: 700, color: 'var(--text-strong)' }}>
                         Tổng tiền hàng trước chiết khấu ({(order.items ?? []).length} mặt hàng):
                       </td>
@@ -388,28 +362,28 @@ export function SalesOrderDetailModal({
 
                     {/* 2. Chiết khấu */}
                     {orderDiscount > 0 && (
-                      <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+                      <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)' }}>
                         <td colSpan={8} style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, color: 'var(--text-strong)' }}>Chiết khấu:</td>
-                        <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
+                        <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--danger)' }}>
                           −{money(orderDiscount)}
                         </td>
                       </tr>
                     )}
 
-                    <tr style={{ background: '#f8fafc', borderTop: '1px solid var(--border-base, #e2e8f0)', fontWeight: 700 }}>
+                    <tr style={{ background: 'var(--surface-sunken)', borderTop: '1px solid var(--border-base)', fontWeight: 700 }}>
                       <td colSpan={8} style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--text-strong)' }}>Tiền hàng sau chiết khấu:</td>
                       <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--text-strong)' }}>{money(Number(order.goodsAmount))}</td>
                     </tr>
 
                     {Number(order.shippingFee) > 0 && (
-                      <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+                      <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)' }}>
                         <td colSpan={8} style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, color: 'var(--text-strong)' }}>Cước vận chuyển:</td>
                         <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-strong)' }}>{money(Number(order.shippingFee))}</td>
                       </tr>
                     )}
 
                     {/* 3. Thuế VAT */}
-                    <tr style={{ background: '#ffffff', borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
+                    <tr style={{ background: 'var(--surface-card)', borderTop: '1px solid var(--border-base)' }}>
                       <td
                         colSpan={8}
                         style={{
@@ -429,7 +403,7 @@ export function SalesOrderDetailModal({
                     </tr>
 
                     {/* Tổng đơn gốc; tiền trả hàng và thu/hoàn tiền đối soát ở các mục bên dưới. */}
-                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #94a3b8', fontWeight: 800 }}>
+                    <tr style={{ background: 'var(--neutral-soft)', borderTop: '1px solid var(--border-strong)', fontWeight: 800 }}>
                       <td
                         colSpan={8}
                         style={{
@@ -442,7 +416,7 @@ export function SalesOrderDetailModal({
                       >
                         TỔNG CỘNG{Number(order.vatRate) > 0 ? ' (ĐÃ GỒM VAT)' : ''}:
                       </td>
-                      <td style={{ padding: '10px 6px', textAlign: 'right', color: '#7c3aed', fontSize: 14, whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '10px 6px', textAlign: 'right', color: 'var(--accent-violet)', fontSize: 14, whiteSpace: 'nowrap' }}>
                         {money(order.total)}
                       </td>
                     </tr>
@@ -482,7 +456,7 @@ export function SalesOrderDetailModal({
                         {p.reference ? ` · ${p.reference}` : ''}{p.note ? ` · ${p.note}` : ''}
                       </span>
                     </span>
-                    <strong style={{ color: amount < 0 ? '#dc2626' : '#15803d', whiteSpace: 'nowrap' }}>
+                    <strong style={{ color: amount < 0 ? 'var(--danger)' : 'var(--success)', whiteSpace: 'nowrap' }}>
                       {amount > 0 ? '+' : ''}{money(amount)}
                     </strong>
                     </div>
@@ -507,7 +481,7 @@ export function SalesOrderDetailModal({
                         {r.reason ? ` · ${r.reason}` : ''}
                       </span>
                     </span>
-                    <strong style={{ color: '#b45309', whiteSpace: 'nowrap' }}>
+                    <strong style={{ color: 'var(--warning)', whiteSpace: 'nowrap' }}>
                       -{money(Number(r.totalValue || 0))}
                     </strong>
                   </div>

@@ -53,14 +53,14 @@ export function DocumentScreen({ initialData }: { initialData: any }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div>
+      <div className="page-header"><div>
         <h1 className="page-title">
           Sổ chứng từ
         </h1>
         <p className="page-desc">
           Tra cứu báo giá, đơn hàng, phiếu thu chi, trả hàng, đặt hàng, phiếu kho và sự cố ở cùng một chỗ
         </p>
-      </div>
+      </div></div>
 
       <Card style={{ padding: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
@@ -139,7 +139,7 @@ export function DocumentScreen({ initialData }: { initialData: any }) {
                 </tr>
               ) : (
                 rows.map((r: any) => {
-                  const k = DOCUMENT_KINDS[r.kind] || { label: r.kind, color: '#64748b', bg: '#f1f5f9' };
+                  const k = DOCUMENT_KINDS[r.kind] || { label: r.kind, color: 'var(--text-muted)', bg: 'var(--neutral-soft)' };
                   return (
                     <tr key={`${r.kind}-${r.code}`} style={{ borderBottom: '1px solid var(--border-base)' }}>
                       <td style={td}>
@@ -157,7 +157,7 @@ export function DocumentScreen({ initialData }: { initialData: any }) {
                       <td style={{ ...td, fontFamily: 'monospace', color: r.relatedCode ? 'var(--brand)' : 'var(--text-muted)' }}>
                         {r.relatedCode || '—'}
                       </td>
-                      <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: r.value < 0 ? '#dc2626' : 'var(--text-strong)' }}>
+                      <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: r.value < 0 ? 'var(--danger)' : 'var(--text-strong)' }}>
                         {r.value ? `${fmt(r.value)} ₫` : '—'}
                       </td>
                       <td style={{ ...td, color: 'var(--text-muted)' }}>{r.status || '—'}</td>

@@ -88,7 +88,7 @@ export function MachinesTab({ s }: { s: CustomerDetailState }) {
                                 location: m.location,
                               })
                             }
-                            title="In phiếu bàn giao / Phiếu giao nhận"
+                            title="In phiếu bàn giao / Phiếu giao nhận" aria-label="In phiếu bàn giao / Phiếu giao nhận"
                             style={{ padding: '4px 8px', height: 'auto' }}
                           >
                             <FileText size={14} color="#2563eb" />

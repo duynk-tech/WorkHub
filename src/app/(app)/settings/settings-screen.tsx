@@ -1,5 +1,6 @@
 'use client';
 
+import { pressable } from '@/lib/pressable';
 import { useState, useTransition, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -125,7 +126,7 @@ function ImageUploadInput({
             variant="ghost"
             size="sm"
             onClick={() => onChange('')}
-            title="Xóa đường dẫn ảnh"
+            title="Xóa đường dẫn ảnh" aria-label="Xóa đường dẫn ảnh"
             style={{ color: 'var(--text-muted)' }}
           >
             <Trash2 size={14} />
@@ -411,7 +412,7 @@ export function SettingsScreen({
               </Button>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <Field label="Tên ứng dụng" hint="Hiển thị trên thanh menu Sidebar, trang Đăng nhập và các báo cáo" required>
                   <Input
                     value={values['app.name'] ?? ''}
@@ -619,7 +620,7 @@ export function SettingsScreen({
               </Button>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <Field label="Tên công ty" className="span-2">
                   <Input value={values['company.name'] ?? ''} onChange={(e) => set('company.name', e.target.value)} />
                 </Field>
@@ -671,7 +672,7 @@ export function SettingsScreen({
               </Button>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div className="span-2" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: 'var(--surface-sunken)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <Switch
                     checked={values['print.watermarkEnabled'] !== false && values['print.watermarkEnabled'] !== 'false'}
@@ -754,12 +755,12 @@ export function SettingsScreen({
                         position: 'relative',
                         width: '100%',
                         maxWidth: 480,
-                        background: '#ffffff',
-                        color: '#111827',
+                        background: 'var(--surface-card)',
+                        color: 'var(--text-strong)',
                         padding: '24px 28px',
                         borderRadius: 6,
                         boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid var(--border-base)',
                         fontFamily: '"Times New Roman", Times, serif',
                         fontSize: '11px',
                         lineHeight: 1.35,
@@ -802,28 +803,28 @@ export function SettingsScreen({
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px', marginBottom: 8 }}>
                           <thead>
                             <tr style={{ background: '#cbd5e1' }}>
-                              <th style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>STT</th>
-                              <th style={{ border: '1px solid #cbd5e1', padding: '3px 4px', fontWeight: 700, color: '#0f172a' }}>Hạng mục / Linh kiện</th>
-                              <th style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>SL</th>
-                              <th style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'right', fontWeight: 700, color: '#0f172a' }}>Thành tiền</th>
+                              <th style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>STT</th>
+                              <th style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', fontWeight: 700, color: 'var(--text-strong)' }}>Hạng mục / Linh kiện</th>
+                              <th style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center', fontWeight: 700, color: 'var(--text-strong)' }}>SL</th>
+                              <th style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'right', fontWeight: 700, color: 'var(--text-strong)' }}>Thành tiền</th>
                             </tr>
                           </thead>
                           <tbody>
                             <tr>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center' }}>01</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px' }}>Bơm áp lực nước / Motor Pump 230V</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center' }}>02</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'right' }}>6.850.000</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center' }}>01</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px' }}>Bơm áp lực nước / Motor Pump 230V</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center' }}>02</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'right' }}>6.850.000</td>
                             </tr>
                             <tr>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center' }}>02</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px' }}>Van điện từ Solenoid Valve 3 Way</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'center' }}>01</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'right' }}>2.140.000</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center' }}>02</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px' }}>Van điện từ Solenoid Valve 3 Way</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'center' }}>01</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'right' }}>2.140.000</td>
                             </tr>
                             <tr style={{ fontWeight: 700 }}>
-                              <td colSpan={3} style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'right' }}>TỔNG CỘNG:</td>
-                              <td style={{ border: '1px solid #cbd5e1', padding: '3px 4px', textAlign: 'right', color: '#7c3aed' }}>8.990.000</td>
+                              <td colSpan={3} style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'right' }}>TỔNG CỘNG:</td>
+                              <td style={{ border: '1px solid var(--border-strong)', padding: '3px 4px', textAlign: 'right', color: 'var(--accent-violet)' }}>8.990.000</td>
                             </tr>
                           </tbody>
                         </table>
@@ -831,11 +832,11 @@ export function SettingsScreen({
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', textAlign: 'center', marginTop: 12, paddingTop: 4 }}>
                           <div>
                             <div style={{ fontWeight: 700 }}>ĐẠI DIỆN KHÁCH HÀNG</div>
-                            <div style={{ fontStyle: 'italic', fontSize: '9px', color: '#64748b' }}>(Ký, đóng dấu)</div>
+                            <div style={{ fontStyle: 'italic', fontSize: '9px', color: 'var(--text-muted)' }}>(Ký, đóng dấu)</div>
                           </div>
                           <div>
                             <div style={{ fontWeight: 700 }}>ĐẠI DIỆN CÔNG TY</div>
-                            <div style={{ fontStyle: 'italic', fontSize: '9px', color: '#64748b' }}>(Ký & ghi rõ họ tên)</div>
+                            <div style={{ fontStyle: 'italic', fontSize: '9px', color: 'var(--text-muted)' }}>(Ký & ghi rõ họ tên)</div>
                           </div>
                         </div>
                       </div>
@@ -865,10 +866,10 @@ export function SettingsScreen({
               </Button>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
                 {/* Lựa chọn 1: Thủ kho duyệt */}
                 <div
-                  onClick={() => set('inventory.salesFulfillmentMode', 'MANUAL_WAREHOUSE_APPROVAL')}
+                  {...pressable(() => set('inventory.salesFulfillmentMode', 'MANUAL_WAREHOUSE_APPROVAL'))}
                   style={{
                     padding: 16,
                     borderRadius: 'var(--radius-md)',
@@ -902,7 +903,7 @@ export function SettingsScreen({
 
                 {/* Lựa chọn 2: Tự động trừ kho */}
                 <div
-                  onClick={() => set('inventory.salesFulfillmentMode', 'AUTO_DEDUCT')}
+                  {...pressable(() => set('inventory.salesFulfillmentMode', 'AUTO_DEDUCT'))}
                   style={{
                     padding: 16,
                     borderRadius: 'var(--radius-md)',
@@ -1099,7 +1100,7 @@ export function SettingsScreen({
                 </div>
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <Field label="Bot token" hint="Lấy từ trang quản trị Zalo Bot (dạng bot_id:secret_key)">
                   <Input type="password" value={values['zalo.botToken'] ?? ''} onChange={(e) => set('zalo.botToken', e.target.value)} placeholder="Nhập token mới để thay đổi" />
                 </Field>
@@ -1286,7 +1287,7 @@ export function SettingsScreen({
               </Button>
             </CardHeader>
             <CardBody>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <Field label="Số ngày phép chuẩn / năm">
                   <Input type="number" step="0.5" value={values['leave.annualDefaultDays'] ?? 12} onChange={(e) => set('leave.annualDefaultDays', Number(e.target.value))} />
                 </Field>
@@ -1311,7 +1312,7 @@ export function SettingsScreen({
                 <Button size="sm" variant="secondary" onClick={() => setLeaveTypeModal({
                   code: '', name: '', description: '', defaultDaysPerYear: 0, isPaid: true, deductsBalance: false,
                   requiresAttachment: false, allowHalfDay: true, minAdvanceDays: 1, maxConsecutiveDays: null,
-                  color: '#3b82f6', isActive: true,
+                  color: 'var(--info)', isActive: true,
                 })}>
                   <Plus /> Thêm loại nghỉ
                 </Button>
@@ -1355,7 +1356,7 @@ export function SettingsScreen({
                       </td>
                       <td>
                         {permissions.leaveType && (
-                          <Button size="sm" variant="ghost" iconOnly onClick={() => setLeaveTypeModal({ ...t, defaultDaysPerYear: Number(t.defaultDaysPerYear) })}>
+                          <Button aria-label="Sửa loại phép" size="sm" variant="ghost" iconOnly onClick={() => setLeaveTypeModal({ ...t, defaultDaysPerYear: Number(t.defaultDaysPerYear) })}>
                             <Plus style={{ transform: 'rotate(45deg)' }} />
                           </Button>
                         )}
@@ -1429,7 +1430,7 @@ export function SettingsScreen({
                       <td className="hint">{workDaysToLabels(s.workDays)}</td>
                       <td>
                         {permissions.shift && (
-                          <Button size="sm" variant="ghost" iconOnly onClick={() => setShiftModal(s)}>
+                          <Button aria-label="Sửa ca làm việc" size="sm" variant="ghost" iconOnly onClick={() => setShiftModal(s)}>
                             <Plus style={{ transform: 'rotate(45deg)' }} />
                           </Button>
                         )}
@@ -1616,7 +1617,7 @@ export function SettingsScreen({
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                         gap: 8,
                       }}
                     >
@@ -1726,7 +1727,7 @@ export function SettingsScreen({
         }
       >
         {shiftModal && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Tên ca" required className="span-2">
               <Input value={shiftModal.name} onChange={(e) => setShiftModal({ ...shiftModal, name: e.target.value })} />
             </Field>
@@ -1797,7 +1798,7 @@ export function SettingsScreen({
         }
       >
         {leaveTypeModal && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="grid-collapse" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Tên loại nghỉ" required className="span-2">
               <Input value={leaveTypeModal.name} onChange={(e) => setLeaveTypeModal({ ...leaveTypeModal, name: e.target.value })} />
             </Field>
