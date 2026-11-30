@@ -12,6 +12,13 @@ import { GET as getAuthServer } from '@/app/.well-known/oauth-authorization-serv
 import { GET as getOpenIdConfig } from '@/app/.well-known/openid-configuration/route';
 import { GET as getOpenApiSpec } from '@/app/api/openapi.json/route';
 
+// Đặc tả chỉ cần tên hệ thống và danh sách module tắt: giả lập, để test không gọi database thật
+// (máy dev trỏ vào Supabase từ xa → mỗi lần gọi vài giây, test bị quá giờ)
+vi.mock('@/server/modules/settings/branding', () => ({
+  getAppBranding: async () => ({ name: 'WorkHub', logoUrl: '', logoText: '', description: '' }),
+}));
+vi.mock('@/server/mcp/module-config', () => ({ getDisabledMcpModules: async () => [] }));
+
 describe('MCP OAuth 2.1 & RFC 7591 Dynamic Client Registration', () => {
   describe('PKCE Verification', () => {
     it('xác thực đúng với S256 code_verifier và code_challenge', () => {

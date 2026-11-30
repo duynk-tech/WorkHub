@@ -59,7 +59,7 @@ export const PERMISSIONS: PermissionDef[] = [
   // ── Tài khoản & Phân quyền ──
   { code: 'MENU_ACCOUNTS', name: 'Xem màn Tài khoản đăng nhập', group: 'Tài khoản & Phân quyền', category: 'MENU', sortOrder: 270 },
   { code: 'FEATURE_ACCOUNT_MANAGE', name: 'Tạo, khoá tài khoản đăng nhập', group: 'Tài khoản & Phân quyền', category: 'FEATURE', description: 'Cấp tài khoản và gán vai trò cho nhân viên', sortOrder: 280 },
-  { code: 'FEATURE_ACCOUNT_RESET_PASSWORD', name: 'Đặt lại mật khẩu cho người khác', group: 'Tài khoản & Phân quyền', category: 'FEATURE', sortOrder: 290 },
+  { code: 'FEATURE_ACCOUNT_RESET_PASSWORD', name: 'Đặt lại mật khẩu cho người khác', group: 'Tài khoản & Phân quyền', category: 'FEATURE', description: 'Đặt mật khẩu tạm và gỡ xác thực 2 lớp khi người dùng mất điện thoại', sortOrder: 290 },
   { code: 'MENU_ROLES', name: 'Xem màn Phân quyền', group: 'Tài khoản & Phân quyền', category: 'MENU', sortOrder: 300 },
   { code: 'FEATURE_ROLE_MANAGE', name: 'Sửa vai trò và quyền', group: 'Tài khoản & Phân quyền', category: 'FEATURE', description: 'Quyền cao: thay đổi ai được làm gì trong hệ thống', sortOrder: 310 },
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { KeyRound, ShieldCheck, UserCog, Lock, Unlock, Users, ShieldAlert } from 'lucide-react';
+import { KeyRound, ShieldCheck, ShieldOff, UserCog, Lock, Unlock, Users, ShieldAlert } from 'lucide-react';
 import {
   Button, Card, CardBody, Badge, Field, Input, Avatar, EmptyState, SearchInput, Checkbox, PageHeader,
   Select, SearchableSelect, ActionMenu, Pagination, usePaged, type ActionMenuItem,
@@ -10,11 +10,13 @@ import {
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { fmtDate, fmtRelative } from '@/lib/date';
-import { updateAccountRolesAction, toggleAccountActiveAction, resetPasswordAction } from '@/server/modules/org/employee-actions';
+import { updateAccountRolesAction, toggleAccountActiveAction, resetPasswordAction, resetUserTwoFactorAction } from '@/server/modules/org/employee-actions';
 
 interface UserView {
   id: number; username: string; isActive: boolean; mustChangePassword: boolean;
   lastLoginAt: string | null; lastLoginIp: string | null; lockedUntil: string | null;
+  /** Đã bật xác thực 2 lớp */
+  twoFactor: boolean;
   employee: { id: number; fullName: string; code: string; avatarUrl: string | null; department: { name: string } | null; position: { name: string } | null };
   roles: { roleId: number; role: { code: string; name: string } }[];
 }
@@ -57,6 +59,9 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
   const [selectedRoles, setSelectedRoles] = useState<number[]>([]);
   const [resetFor, setResetFor] = useState<UserView | null>(null);
   const [newPassword, setNewPassword] = useState('');
+  const [mfaResetFor, setMfaResetFor] = useState<UserView | null>(null);
+  const [actorPassword, setActorPassword] = useState('');
+  const closeMfaReset = () => { setMfaResetFor(null); setActorPassword(''); };
 
   // Lọc ngay tại client: cả danh sách đã nằm trong props, đẩy lên server chỉ tổ nạp lại trang
   const filtered = useMemo(() => {
@@ -104,6 +109,15 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
     });
   };
 
+  const doMfaReset = () => {
+    if (!mfaResetFor) return;
+    startTransition(async () => {
+      const res = await resetUserTwoFactorAction(mfaResetFor.id, actorPassword);
+      if (res.ok) { toast.success(res.message); closeMfaReset(); router.refresh(); }
+      else { toast.error(res.message); setActorPassword(''); }
+    });
+  };
+
   const menuItems = (u: UserView): ActionMenuItem[] => {
     const items: ActionMenuItem[] = [];
     if (canManage) {
@@ -118,6 +132,15 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
         key: 'password', label: 'Đặt lại mật khẩu', icon: <KeyRound size={15} />,
         hint: 'Buộc đổi ở lần đăng nhập kế tiếp',
         onClick: () => setResetFor(u),
+      });
+    }
+    // Tắt 2 lớp của chính mình làm ở trang Hồ sơ (cần mã đang dùng)
+    if (canResetPassword && u.twoFactor && u.id !== currentUserId) {
+      items.push({
+        key: 'mfa', label: 'Gỡ xác thực 2 lớp', icon: <ShieldOff size={15} />,
+        hint: 'Khi người dùng mất điện thoại và mã dự phòng',
+        danger: true,
+        onClick: () => setMfaResetFor(u),
       });
     }
     if (canManage && u.id !== currentUserId) {
@@ -236,6 +259,12 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
                               {u.employee.fullName}
                             </span>
                             {u.id === currentUserId && <Badge tone="brand">Bạn</Badge>}
+                            {u.twoFactor && (
+                              <Badge tone="success" title="Đã bật xác thực 2 lớp">
+                                <ShieldCheck size={11} style={{ marginRight: 3, verticalAlign: -1 }} />
+                                2 lớp
+                              </Badge>
+                            )}
                             {u.mustChangePassword && (
                               <Badge tone="warning" title="Buộc đổi mật khẩu ở lần đăng nhập kế tiếp">
                                 <ShieldAlert size={11} style={{ marginRight: 3, verticalAlign: -1 }} />
@@ -348,6 +377,25 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
         <Field label="Mật khẩu mới" required hint="Tối thiểu 12 ký tự, gồm chữ và số">
           <Input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Ít nhất 12 ký tự, có chữ và số" />
         </Field>
+      </Modal>
+
+      <Modal
+        open={Boolean(mfaResetFor)}
+        onClose={closeMfaReset}
+        title={`Gỡ xác thực 2 lớp của @${mfaResetFor?.username ?? ''}`}
+        description="Chỉ làm khi đã xác minh đúng người (gặp trực tiếp hoặc gọi điện). Mọi thiết bị của tài khoản này sẽ bị đăng xuất; họ đăng nhập lại bằng mật khẩu rồi tự bật lại 2 lớp trong trang Hồ sơ."
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeMfaReset}>Hủy</Button>
+            <Button variant="danger" onClick={doMfaReset} loading={pending} disabled={!actorPassword}><ShieldOff /> Gỡ 2 lớp</Button>
+          </>
+        }
+      >
+        <form onSubmit={(e) => { e.preventDefault(); if (actorPassword) doMfaReset(); }}>
+          <Field label="Mật khẩu của bạn" required hint="Nhập lại mật khẩu của chính bạn để xác nhận thao tác">
+            <Input type="password" autoComplete="current-password" value={actorPassword} onChange={(e) => setActorPassword(e.target.value)} autoFocus />
+          </Field>
+        </form>
       </Modal>
     </div>
   );

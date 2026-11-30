@@ -12,7 +12,10 @@ import {
   PrivilegeError, assertAdminRemains, assertCanGrantRoles, assertCanManageUser, loadActorScope, privilegeMessage, withPrivilegeLock,
 } from '@/server/auth/privilege';
 import { revokeUserSessions } from '@/server/auth/session-store';
+import { verifyOwnPassword } from '@/server/auth/reauth';
 import { writeAudit } from '@/server/lib/audit';
+import { notify } from '@/server/modules/notify/service';
+import { TZ } from '@/lib/date';
 
 export interface Result { ok: boolean; message: string }
 
@@ -178,4 +181,50 @@ export async function resetPasswordAction(userId: number, newPassword: string): 
 
   revalidatePath('/settings/accounts');
   return { ok: true, message: 'Đã đặt lại mật khẩu, người dùng phải đổi ở lần đăng nhập tới' };
+}
+
+/**
+ * Gỡ xác thực 2 lớp cho người mất điện thoại và mã dự phòng. Gộp với đặt lại mật khẩu là đủ để chiếm
+ * tài khoản, nên người thao tác phải nhập lại mật khẩu của chính mình (phiên bị lấy cắp không làm được).
+ * Thu hồi mọi phiên của người đó; họ đăng nhập lại bằng mật khẩu rồi tự bật lại 2 lớp.
+ */
+export async function resetUserTwoFactorAction(userId: number, actorPassword: string): Promise<Result> {
+  const ctx = await requirePermission('FEATURE_ACCOUNT_RESET_PASSWORD');
+  if (!Number.isInteger(userId)) return { ok: false, message: 'Tài khoản không hợp lệ' };
+  // Tắt 2 lớp của mình phải qua trang Hồ sơ, nơi bắt nhập cả mã đang dùng
+  if (userId === ctx.userId) return { ok: false, message: 'Hãy tắt xác thực 2 lớp của bạn trong trang Hồ sơ' };
+  if (!await verifyOwnPassword(ctx, actorPassword)) return { ok: false, message: 'Mật khẩu của bạn không đúng' };
+
+  const scope = await loadActorScope(ctx);
+  let target: { employeeId: number; username: string } | null;
+  try {
+    target = await withPrivilegeLock(async (tx) => {
+      const user = await assertCanManageUser(tx, ctx, scope, userId);
+      const { count } = await tx.userTotp.deleteMany({ where: { userId } });
+      if (count === 0) return null;
+      await tx.userRecoveryCode.deleteMany({ where: { userId } });
+      await revokeUserSessions(userId, tx);
+      await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'RESET_2FA' }, tx);
+      return { employeeId: user.employeeId, username: user.username };
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không gỡ được xác thực 2 lớp, vui lòng thử lại') };
+  }
+  if (!target) return { ok: false, message: 'Tài khoản này chưa bật xác thực 2 lớp' };
+
+  // Báo cho chủ tài khoản (email, Zalo, đẩy, trong ứng dụng) để họ phát hiện nếu không phải họ yêu cầu.
+  // Gửi lỗi không làm hỏng thao tác đã xong.
+  try {
+    await notify({
+      templateCode: 'TWO_FACTOR_RESET',
+      employeeIds: [target.employeeId],
+      vars: { actor: ctx.fullName, username: target.username, time: new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(new Date()) },
+      linkPath: '/profile',
+    });
+  } catch (e) {
+    console.error('[2fa-reset] không gửi được thông báo:', e);
+  }
+
+  revalidatePath('/settings/accounts');
+  return { ok: true, message: 'Đã gỡ xác thực 2 lớp và đăng xuất mọi thiết bị của tài khoản này' };
 }

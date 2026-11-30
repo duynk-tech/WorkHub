@@ -30,6 +30,12 @@ export const BUILTIN_TEMPLATES: Record<string, { name: string; title: string; bo
     bodyTemplate: '📋 {{creator}} vừa giao cho bạn {{count}} công việc:\n{{items}}\n\nXem danh sách: {{link}}',
     variables: ['count', 'creator', 'items', 'link'],
   },
+  TWO_FACTOR_RESET: {
+    name: 'Tài khoản bị gỡ xác thực 2 lớp',
+    title: 'Xác thực 2 lớp của bạn đã được gỡ',
+    bodyTemplate: '🔐 {{actor}} vừa gỡ xác thực 2 lớp cho tài khoản @{{username}} lúc {{time}} và đăng xuất mọi thiết bị.\n\nNếu bạn không yêu cầu, hãy báo ngay cho quản trị viên. Nếu đúng là bạn, hãy đăng nhập rồi bật lại 2 lớp trong trang Hồ sơ: {{link}}',
+    variables: ['actor', 'username', 'time', 'link'],
+  },
   REPORT_SCHEDULE: {
     name: 'Báo cáo định kỳ',
     title: '{{reportName}} — {{period}}',
