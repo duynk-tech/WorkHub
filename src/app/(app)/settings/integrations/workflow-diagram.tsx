@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Switch } from '@/components/ui';
 import type { CustomAgentTool } from '@/server/modules/zalo/custom-tools';
+import { effectiveModel } from '@/lib/llm-models';
 
 const STORAGE_KEY = 'workhub_zalo_workflow_layout_v2';
 const NODE_WIDTH = 236;
@@ -729,7 +730,7 @@ export function ZaloWorkflowDiagram({
                 <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 3 }}>
                   <div className="row-between" style={{ fontSize: 11 }}>
                     <span className="hint">Model:</span>
-                    <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--brand)' }}>{llmModel || 'gemini-1.5-flash'}</code>
+                    <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--brand)' }}>{effectiveModel(llmModel)}</code>
                   </div>
                   <div className="row-between" style={{ fontSize: 11 }}>
                     <span className="hint">Temp / Steps:</span>

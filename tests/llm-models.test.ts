@@ -9,7 +9,8 @@ describe('LLM Models Configuration', () => {
     expect(ids).toContain('gemini-2.5-flash');
     expect(ids).toContain('gemini-2.5-pro');
     expect(ids).toContain('gemini-2.0-flash');
-    expect(ids).toContain('gemini-1.5-flash');
+    // Gemini 1.5 đã bị Google ngừng hỗ trợ (gọi vào nhận 404) nên không còn trong danh sách
+    expect(ids).not.toContain('gemini-1.5-flash');
 
     // Claude 3.5 models
     expect(ids).toContain('claude-3-5-sonnet');

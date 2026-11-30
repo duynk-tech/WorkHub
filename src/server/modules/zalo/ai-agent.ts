@@ -1,6 +1,8 @@
 import { outboundProviderFetch } from '@/server/security/outbound-http';
 import { prisma } from '@/lib/prisma';
 import { getSetting } from '@/server/modules/settings/service';
+import { getAiApiKey, getAiBaseUrl, getAiModel } from '@/server/modules/settings/ai-config';
+import { DEFAULT_LLM_MODEL } from '@/lib/llm-models';
 import { getAppBranding } from '@/server/modules/settings/branding';
 import { MCP_TOOLS, TOOLS_BY_NAME, hasToolPermission, checkToolAccess } from '@/server/mcp/tools';
 import { getDisabledMcpModules } from '@/server/mcp/module-config';
@@ -116,9 +118,20 @@ interface ChatMessage {
 }
 
 /**
- * Danh sách model dự phòng khi model chính bị 503 (High Demand / Overloaded)
+ * Model Gemini dự phòng: dùng khi model chính quá tải (503) hoặc không còn tồn tại (404, Google đã ngừng).
+ * Chỉ áp dụng khi đang gọi model Gemini — nhà cung cấp khác không có các model này.
  */
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-1.5-flash-8b', 'gemini-1.5-pro'];
+const FALLBACK_MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+
+/** Lỗi 404 do tên model không còn (khác 404 do sai địa chỉ API) */
+export const isModelNotFound = (status: number, body: string) =>
+  status === 404 && /model|not found|not supported/i.test(body);
+
+/** Model dự phòng kế tiếp cho model đang lỗi; null nếu không phải Gemini hoặc đã hết lựa chọn. */
+export function nextFallbackModel(current: string): string | null {
+  if (!/^(models\/)?gemini-/i.test(current)) return null;
+  return FALLBACK_MODELS.find((m) => m !== current) ?? null;
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -128,10 +141,7 @@ async function callGeminiApi(
   body: Record<string, any>,
   options?: { allowFallback?: boolean },
 ) {
-  const baseUrl =
-    (await getSetting<string>('ai.baseUrl', '')) ||
-    process.env.AI_BASE_URL ||
-    'https://generativelanguage.googleapis.com/v1beta/openai';
+  const baseUrl = (await getAiBaseUrl()) || 'https://generativelanguage.googleapis.com/v1beta/openai';
   const cleanBaseUrl = baseUrl.replace(/\/+$/, '');
   const completionsUrl = cleanBaseUrl.endsWith('/chat/completions')
     ? cleanBaseUrl
@@ -140,7 +150,7 @@ async function callGeminiApi(
   const maxRetries = 3;
   let attempt = 0;
   let currentBody = { ...body };
-  const originalModel = currentBody.model || 'gemini-1.5-flash';
+  const originalModel = currentBody.model || DEFAULT_LLM_MODEL;
 
   while (attempt <= maxRetries) {
     try {
@@ -172,12 +182,15 @@ async function callGeminiApi(
         continue;
       }
 
-      // Nếu đã thử lại nhiều lần trên model chính mà vẫn bị 503, tự động chuyển sang model fallback
-      if (options?.allowFallback !== false && isRetryable && res.status === 503) {
-        const nextFallback = FALLBACK_MODELS.find((m) => m !== originalModel);
+      // Model chính quá tải 503 sau nhiều lần thử, hoặc không còn tồn tại (404): chuyển sang model dự phòng một lần
+      const modelGone = isModelNotFound(res.status, errorText);
+      if (options?.allowFallback !== false && (modelGone || (isRetryable && res.status === 503))) {
+        const nextFallback = nextFallbackModel(originalModel);
         if (nextFallback && currentBody.model !== nextFallback) {
           console.warn(
-            `[LLM API] Model "${originalModel}" bị quá tải 503 liên tục. Đang tự động fallback sang model "${nextFallback}"...`,
+            modelGone
+              ? `[LLM API] Model "${originalModel}" không còn được hỗ trợ (404). Đang chuyển sang "${nextFallback}" — hãy chọn model khác trong Cài đặt → Tích hợp.`
+              : `[LLM API] Model "${originalModel}" bị quá tải 503 liên tục. Đang tự động fallback sang model "${nextFallback}"...`,
           );
           currentBody = { ...currentBody, model: nextFallback };
           attempt = 0; // reset retry counter cho model fallback
@@ -273,12 +286,12 @@ export async function handleZaloAiQuery(
   zaloUserId?: string,
   conversationHistory?: Array<{ role: 'user' | 'assistant'; content: string }>,
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY || (await getSetting<string>('ai.geminiApiKey', ''));
+  const apiKey = await getAiApiKey();
   if (!apiKey) {
-    return '⚠️ Chưa cấu hình GEMINI_API_KEY cho hệ thống. Quản trị viên vui lòng cấu hình trong Cài đặt hệ thống hoặc file .env.';
+    return '⚠️ Chưa cấu hình khoá AI. Quản trị viên nhập khoá trong Cài đặt → Tích hợp → Trợ lý AI.';
   }
 
-  const selectedModel = (await getSetting<string>('ai.model', '')) || process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+  const selectedModel = await getAiModel();
   const configuredTemp = await getSetting<number>('ai.temperature', 0.2);
   const temperature = Math.min(1.0, Math.max(0.0, Number(configuredTemp) || 0.2));
   const configuredMaxIterations = await getSetting<number>('ai.maxIterations', 5);
@@ -511,7 +524,7 @@ export async function runAiAgentTest(
   history?: ChatMessage[],
 ): Promise<AiAgentTestResult> {
   const startTime = Date.now();
-  const apiKey = process.env.GEMINI_API_KEY || (await getSetting<string>('ai.geminiApiKey', ''));
+  const apiKey = await getAiApiKey();
   if (!apiKey) {
     return {
       ok: false,
@@ -524,7 +537,7 @@ export async function runAiAgentTest(
     };
   }
 
-  const selectedModel = (await getSetting<string>('ai.model', '')) || process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+  const selectedModel = await getAiModel();
   const configuredTemp = await getSetting<number>('ai.temperature', 0.2);
   const temperature = Math.min(1.0, Math.max(0.0, Number(configuredTemp) || 0.2));
   const configuredMaxIterations = await getSetting<number>('ai.maxIterations', 5);

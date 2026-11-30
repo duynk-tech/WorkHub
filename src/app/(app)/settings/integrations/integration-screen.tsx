@@ -29,7 +29,7 @@ import {
   fetchLlmModelsAction, testAiAgentAction, testZaloWebhookPingAction, deleteZaloWebhookAction,
   clearZaloInboundLogsAction, deleteZaloInboundLogAction,
 } from '@/server/modules/settings/actions';
-import { PRESET_LLM_MODELS, type LlmModelItem } from '@/lib/llm-models';
+import { PRESET_LLM_MODELS, effectiveModel, isRetiredModel, type LlmModelItem } from '@/lib/llm-models';
 import {
   PROMPT_VARIABLES,
   DEFAULT_SYSTEM_PROMPT,
@@ -316,7 +316,7 @@ export function IntegrationScreen({
           'zalo.webhookUrl': webhookUrl,
           'ai.geminiApiKey': zaloValues['ai.geminiApiKey'],
           'ai.baseUrl': zaloValues['ai.baseUrl'] ?? '',
-          'ai.model': zaloValues['ai.model'] || 'gemini-1.5-flash',
+          'ai.model': effectiveModel(zaloValues['ai.model']),
           'ai.systemPrompt': zaloValues['ai.systemPrompt'] ?? '',
           'ai.temperature': zaloValues['ai.temperature'] !== undefined ? String(zaloValues['ai.temperature']) : '0.2',
           'ai.maxIterations': zaloValues['ai.maxIterations'] !== undefined ? String(zaloValues['ai.maxIterations']) : '5',
@@ -1059,7 +1059,7 @@ export function IntegrationScreen({
             zaloEnabled={Boolean(zaloValues['zalo.enabled'])}
             zaloWebhookUrl={zaloWebhookInput || zaloWebhookUrl}
             hasGeminiKey={Boolean(zaloValues['ai.geminiApiKey'])}
-            llmModel={zaloValues['ai.model'] || 'gemini-1.5-flash'}
+            llmModel={effectiveModel(zaloValues['ai.model'])}
             temperature={parseFloat(zaloValues['ai.temperature'] ?? '0.2')}
             maxIterations={parseInt(zaloValues['ai.maxIterations'] ?? '5', 10)}
             hasCustomPrompt={Boolean(zaloValues['ai.systemPrompt']?.trim())}
@@ -2063,7 +2063,7 @@ export function IntegrationScreen({
                 <span>Mô hình AI & Tham số suy luận (LLM Hyperparameters)</span>
               </div>
               <div className="hint" style={{ fontSize: 12 }}>
-                Cấu hình API Key, chọn mô hình (khuyên dùng gemini-2.5-flash) và tinh chỉnh độ sáng tạo, số bước gọi công cụ
+                Cấu hình API Key, chọn mô hình (khuyên dùng gemini-flash-lite-latest) và tinh chỉnh độ sáng tạo, số bước gọi công cụ
               </div>
               <Field
                 label="API Key (Google Gemini / LLM Provider)"
@@ -2106,10 +2106,16 @@ export function IntegrationScreen({
                 hint="Chọn mô hình AI từ danh sách đã nạp trực tiếp qua API hoặc các mô hình phổ biến (Gemini 2.5, Claude 3.5, GPT-4o...)"
               >
                 <div className="stack" style={{ gap: 8 }}>
+                  {zaloValues['ai.model'] && isRetiredModel(zaloValues['ai.model']) && (
+                    <Alert tone="warning">
+                      Mô hình đã lưu <code>{zaloValues['ai.model']}</code> đã bị Google ngừng hỗ trợ. Trợ lý đang tạm dùng{' '}
+                      <code>{effectiveModel(zaloValues['ai.model'])}</code>; bấm Lưu để cập nhật.
+                    </Alert>
+                  )}
                   <Select
                     value={
-                      llmModels.some((m) => m.id === (zaloValues['ai.model'] || 'gemini-1.5-flash'))
-                        ? (zaloValues['ai.model'] || 'gemini-1.5-flash')
+                      llmModels.some((m) => m.id === effectiveModel(zaloValues['ai.model']))
+                        ? effectiveModel(zaloValues['ai.model'])
                         : 'custom'
                     }
                     onChange={(e) => {
@@ -2138,7 +2144,7 @@ export function IntegrationScreen({
                     <option value="custom">Tùy chỉnh (Nhập mã mô hình khác...)</option>
                   </Select>
 
-                  {(!llmModels.some((m) => m.id === (zaloValues['ai.model'] || 'gemini-1.5-flash')) || zaloValues['ai.model'] === 'custom') && (
+                  {(!llmModels.some((m) => m.id === effectiveModel(zaloValues['ai.model'])) || zaloValues['ai.model'] === 'custom') && (
                     <Field label="Tên mã mô hình tùy chỉnh" hint="Nhập chính xác ID mô hình (ví dụ: claude-3-5-sonnet-20241022, gemini-2.5-flash...)">
                       <Input
                         value={zaloValues['ai.model'] ?? ''}
@@ -2246,7 +2252,7 @@ export function IntegrationScreen({
               <div style={{ background: 'var(--surface-sunken)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: 14, fontSize: 12.5 }}>
                 <div style={{ fontWeight: 600, color: 'var(--text-strong)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Bot size={15} color="#8b5cf6" />
-                  Đang chọn mô hình: <code style={{ color: 'var(--brand)', fontFamily: 'var(--font-mono)' }}>{zaloValues['ai.model'] || 'gemini-1.5-flash'}</code>
+                  Đang chọn mô hình: <code style={{ color: 'var(--brand)', fontFamily: 'var(--font-mono)' }}>{effectiveModel(zaloValues['ai.model'])}</code>
                 </div>
                 <div className="hint" style={{ lineHeight: 1.5 }}>
                   {zaloValues['ai.model']?.includes('claude-3-5')
@@ -2255,8 +2261,6 @@ export function IntegrationScreen({
                     ? 'Gemini 2.5 là dòng mô hình mới nhất của Google mang lại khả năng suy luận đa phương thức nâng cao, hiểu ngữ cảnh phức tạp và tốc độ phản hồi ấn tượng.'
                     : zaloValues['ai.model']?.includes('2.0-flash')
                     ? 'Gemini 2.0 Flash thế hệ mới với độ trễ phản hồi cực thấp, tốc độ sinh token cao và khả năng gọi function calling đặc biệt chính xác.'
-                    : zaloValues['ai.model']?.includes('1.5-pro')
-                    ? 'Gemini 1.5 Pro có khả năng suy luận mạnh mẽ, hiểu ngữ cảnh tài liệu lớn, thích hợp phân tích tổng hợp dữ liệu sâu.'
                     : 'Mô hình được tối ưu hóa cân bằng giữa tốc độ phản hồi nhanh, nhận diện ý định tiếng Việt mượt mà và gọi công cụ hệ thống chính xác.'}
                 </div>
               </div>
@@ -2407,7 +2411,7 @@ export function IntegrationScreen({
                   />
                 </div>
                 <Badge tone="info">
-                  Model: {zaloValues['ai.model'] || 'gemini-1.5-flash'} | Temp: {zaloValues['ai.temperature'] ?? '0.2'}
+                  Model: {effectiveModel(zaloValues['ai.model'])} | Temp: {zaloValues['ai.temperature'] ?? '0.2'}
                 </Badge>
               </div>
 

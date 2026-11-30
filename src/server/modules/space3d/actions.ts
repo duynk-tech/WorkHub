@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getAiApiKey, getAiBaseUrl } from '@/server/modules/settings/ai-config';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthContext, requireAuth } from '@/server/auth/context';
@@ -204,7 +205,11 @@ export async function generateProduct3DAction(
       return { ok: false, message: 'Nhập mô tả sản phẩm để AI dựng 3D' };
     }
 
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    // Gọi thẳng API Gemini: chỉ dùng khoá trong Cài đặt khi nhà cung cấp đang là Google
+    const aiBase = await getAiBaseUrl();
+    const geminiKey = !aiBase || aiBase.includes('generativelanguage.googleapis.com')
+      ? await getAiApiKey()
+      : process.env.GEMINI_API_KEY?.trim();
     if (geminiKey) {
       try {
         const sysPrompt = `You are a 3D product designer for Three.js. Convert the product description into a JSON array of 5 to 12 primitive parts forming a clean stylized industrial/F&B product fitting within width=${dims.widthM}m, height=${dims.heightM}m, depth=${dims.depthM}m, sitting on y=0.

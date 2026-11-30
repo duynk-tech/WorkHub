@@ -39,7 +39,8 @@ import {
   type CustomAgentTool,
 } from '@/server/modules/zalo/custom-tools';
 import { runAiAgentTest } from '@/server/modules/zalo/ai-agent';
-import { PRESET_LLM_MODELS, type LlmModelItem } from '@/lib/llm-models';
+import { PRESET_LLM_MODELS, isRetiredModel, type LlmModelItem } from '@/lib/llm-models';
+import { getAiApiKey, getAiBaseUrl } from './ai-config';
 import type { PromptVariable, PromptTemplate, AiAgentTestResult, AiAgentTestStep } from '@/lib/ai-prompt';
 import { writeAudit } from '@/server/lib/audit';
 export type { LlmModelItem, PromptVariable, PromptTemplate, AiAgentTestResult, AiAgentTestStep };
@@ -434,11 +435,11 @@ export async function fetchLlmModelsAction(
 
   const apiKey = (params?.apiKey?.trim() && params.apiKey !== '********')
     ? params.apiKey.trim()
-    : ((await getSetting<string>('ai.geminiApiKey', '')) || process.env.GEMINI_API_KEY || '');
+    : await getAiApiKey();
 
   const baseUrl = (params?.baseUrl?.trim())
     ? params.baseUrl.trim()
-    : ((await getSetting<string>('ai.baseUrl', '')) || process.env.AI_BASE_URL || '');
+    : await getAiBaseUrl();
 
   if (!apiKey) {
     return {
@@ -494,7 +495,9 @@ export async function fetchLlmModelsAction(
         const json = await res.json();
         if (Array.isArray(json.models)) {
           // Lọc các model hỗ trợ generateContent (chat/text completion)
+          // Bỏ model Google đã ngừng hỗ trợ (gemini-1.x): chọn vào chỉ nhận lỗi 404
           const filtered = json.models.filter((m: any) => {
+            if (isRetiredModel(String(m.name || ''))) return false;
             if (!m.supportedGenerationMethods) return true;
             return m.supportedGenerationMethods.includes('generateContent');
           });
@@ -510,12 +513,11 @@ export async function fetchLlmModelsAction(
             };
           });
 
-          // Sắp xếp: ưu tiên các model mới lên đầu (gemini-2.5, gemini-2.0, gemini-1.5)
+          // Sắp xếp: ưu tiên các model mới lên đầu (gemini-2.5, rồi gemini-2.0)
           models.sort((a, b) => {
             const getScore = (id: string) => {
               if (id.includes('2.5')) return 30;
               if (id.includes('2.0')) return 20;
-              if (id.includes('1.5')) return 10;
               return 0;
             };
             return getScore(b.id) - getScore(a.id);
@@ -537,11 +539,13 @@ export async function fetchLlmModelsAction(
       if (resOpenAi.ok) {
         const json = await resOpenAi.json();
         if (Array.isArray(json.data)) {
-          const models: LlmModelItem[] = json.data.map((m: any) => ({
-            id: m.id,
-            name: m.id,
-            source: 'api' as const,
-          }));
+          const models: LlmModelItem[] = json.data
+            .filter((m: any) => !isRetiredModel(String(m.id || '')))
+            .map((m: any) => ({
+              id: m.id,
+              name: m.id,
+              source: 'api' as const,
+            }));
           return {
             ok: true,
             message: `Lấy thành công ${models.length} mô hình từ Gemini API`,
