@@ -24,7 +24,7 @@ export default async function ReportSchedulesPage() {
 
   return (
     <SchedulesScreen
-      canCreate={can(ctx, 'FEATURE_REPORT_EXPORT')}
+      canCreate={can(ctx, 'FEATURE_REPORT_SCHEDULE') || can(ctx, 'FEATURE_REPORT_EXPORT')}
       emailReady={isEmailConfigured()}
       currentEmployeeId={ctx.employeeId}
       reports={reports.map((r) => ({ key: r.key, label: r.label }))}

@@ -1,7 +1,8 @@
 /**
  * Danh mục quyền của WorkHub.
- * MENU_*    — quyết định mục hiển thị trên sidebar.
- * FEATURE_* — quyết định thao tác được phép trong màn hình.
+ * MENU_*    — "Xem màn …": mục hiển thị trên sidebar.
+ * FEATURE_* — thao tác được phép trong màn hình.
+ * Tên hiển thị viết theo việc người dùng làm được; `code` không đổi để không mất quyền đã gán.
  * Đây là nguồn sự thật: seed sẽ upsert bảng Permission theo danh sách này.
  */
 
@@ -18,94 +19,98 @@ export interface PermissionDef {
 
 export const PERMISSIONS: PermissionDef[] = [
   // ── Tổng quan ──
-  { code: 'MENU_DASHBOARD', name: 'Trang tổng quan', group: 'Tổng quan', category: 'MENU', sortOrder: 10 },
+  { code: 'MENU_DASHBOARD', name: 'Xem trang Tổng quan', group: 'Tổng quan', category: 'MENU', description: 'Trang chủ với số liệu và bảng Dashboard', sortOrder: 10 },
 
   // ── Công việc ──
-  { code: 'MENU_TASKS', name: 'Menu Công việc', group: 'Công việc', category: 'MENU', sortOrder: 100 },
-  { code: 'FEATURE_TASK_CREATE', name: 'Tạo công việc', group: 'Công việc', category: 'FEATURE', sortOrder: 101 },
-  { code: 'FEATURE_TASK_EDIT', name: 'Sửa công việc', group: 'Công việc', category: 'FEATURE', description: 'Sửa mọi công việc trong phạm vi dữ liệu', sortOrder: 102 },
-  { code: 'FEATURE_TASK_DELETE', name: 'Xóa công việc', group: 'Công việc', category: 'FEATURE', sortOrder: 103 },
-  { code: 'FEATURE_TASK_ASSIGN', name: 'Giao việc cho người khác', group: 'Công việc', category: 'FEATURE', sortOrder: 104 },
-  { code: 'FEATURE_TASK_EXPORT', name: 'Xuất danh sách công việc', group: 'Công việc', category: 'FEATURE', sortOrder: 105 },
-  { code: 'FEATURE_TASK_REMINDER', name: 'Cấu hình nhắc việc', group: 'Công việc', category: 'FEATURE', sortOrder: 106 },
+  { code: 'MENU_TASKS', name: 'Xem màn Công việc', group: 'Công việc', category: 'MENU', description: 'Thấy menu Công việc; chỉ xem được việc trong phạm vi dữ liệu của vai trò', sortOrder: 20 },
+  { code: 'FEATURE_TASK_CREATE', name: 'Tạo công việc mới', group: 'Công việc', category: 'FEATURE', sortOrder: 30 },
+  { code: 'FEATURE_TASK_EDIT', name: 'Sửa công việc của người khác', group: 'Công việc', category: 'FEATURE', description: 'Sửa mọi công việc trong phạm vi dữ liệu, không chỉ việc mình làm', sortOrder: 40 },
+  { code: 'FEATURE_TASK_DELETE', name: 'Xoá công việc', group: 'Công việc', category: 'FEATURE', sortOrder: 50 },
+  { code: 'FEATURE_TASK_ASSIGN', name: 'Giao việc cho người khác', group: 'Công việc', category: 'FEATURE', description: 'Chọn người thực hiện khác bản thân khi tạo/sửa việc', sortOrder: 60 },
+  { code: 'FEATURE_TASK_EXPORT', name: 'Tải danh sách công việc ra Excel', group: 'Công việc', category: 'FEATURE', sortOrder: 70 },
+  { code: 'FEATURE_TASK_REMINDER', name: 'Đặt lịch nhắc việc', group: 'Công việc', category: 'FEATURE', sortOrder: 80 },
 
   // ── Nghỉ phép ──
-  { code: 'MENU_LEAVES', name: 'Menu Nghỉ phép', group: 'Nghỉ phép', category: 'MENU', sortOrder: 200 },
-  { code: 'FEATURE_LEAVE_REQUEST', name: 'Tạo đơn xin nghỉ', group: 'Nghỉ phép', category: 'FEATURE', sortOrder: 201 },
-  { code: 'FEATURE_LEAVE_APPROVE', name: 'Duyệt đơn nghỉ phép', group: 'Nghỉ phép', category: 'FEATURE', description: 'Xử lý các bước duyệt được giao', sortOrder: 202 },
-  { code: 'FEATURE_LEAVE_BALANCE_MANAGE', name: 'Quản lý quỹ phép', group: 'Nghỉ phép', category: 'FEATURE', sortOrder: 203 },
-  { code: 'FEATURE_LEAVE_TYPE_MANAGE', name: 'Quản lý loại nghỉ phép', group: 'Nghỉ phép', category: 'FEATURE', sortOrder: 204 },
-  { code: 'FEATURE_LEAVE_FORCE_CLOSE', name: 'Can thiệp đơn đang duyệt', group: 'Nghỉ phép', category: 'FEATURE', description: 'Hủy hoặc cưỡng chế kết thúc đơn bị kẹt', sortOrder: 205 },
+  { code: 'MENU_LEAVES', name: 'Xem màn Nghỉ phép', group: 'Nghỉ phép', category: 'MENU', sortOrder: 90 },
+  { code: 'FEATURE_LEAVE_REQUEST', name: 'Tạo đơn xin nghỉ', group: 'Nghỉ phép', category: 'FEATURE', sortOrder: 100 },
+  { code: 'FEATURE_LEAVE_APPROVE', name: 'Duyệt đơn nghỉ phép', group: 'Nghỉ phép', category: 'FEATURE', description: 'Duyệt / từ chối các đơn được giao cho mình theo quy trình', sortOrder: 110 },
+  { code: 'FEATURE_LEAVE_BALANCE_MANAGE', name: 'Điều chỉnh số ngày phép', group: 'Nghỉ phép', category: 'FEATURE', description: 'Cộng, trừ, chuyển phép năm cho nhân viên', sortOrder: 120 },
+  { code: 'FEATURE_LEAVE_TYPE_MANAGE', name: 'Cấu hình loại nghỉ phép', group: 'Nghỉ phép', category: 'FEATURE', description: 'Thêm/sửa loại nghỉ (phép năm, ốm, việc riêng…)', sortOrder: 130 },
+  { code: 'FEATURE_LEAVE_FORCE_CLOSE', name: 'Huỷ hoặc đóng đơn đang chờ duyệt', group: 'Nghỉ phép', category: 'FEATURE', description: 'Gỡ đơn bị kẹt khi người duyệt vắng mặt', sortOrder: 140 },
 
   // ── Chấm công ──
-  { code: 'MENU_ATTENDANCE', name: 'Menu Chấm công', group: 'Chấm công', category: 'MENU', sortOrder: 300 },
-  { code: 'FEATURE_ATTENDANCE_CHECKIN', name: 'Check-in / Check-out', group: 'Chấm công', category: 'FEATURE', sortOrder: 301 },
-  { code: 'FEATURE_ATTENDANCE_EDIT', name: 'Sửa dữ liệu chấm công', group: 'Chấm công', category: 'FEATURE', sortOrder: 302 },
-  { code: 'FEATURE_ATTENDANCE_IMPORT', name: 'Import máy chấm công', group: 'Chấm công', category: 'FEATURE', sortOrder: 303 },
-  { code: 'FEATURE_ATTENDANCE_SHIFT_MANAGE', name: 'Quản lý ca làm việc', group: 'Chấm công', category: 'FEATURE', sortOrder: 304 },
+  { code: 'MENU_ATTENDANCE', name: 'Xem màn Chấm công', group: 'Chấm công', category: 'MENU', sortOrder: 150 },
+  { code: 'FEATURE_ATTENDANCE_CHECKIN', name: 'Tự chấm công vào / ra', group: 'Chấm công', category: 'FEATURE', sortOrder: 160 },
+  { code: 'FEATURE_ATTENDANCE_EDIT', name: 'Sửa giờ chấm công', group: 'Chấm công', category: 'FEATURE', description: 'Chỉnh giờ vào/ra cho nhân viên (có lưu vết)', sortOrder: 170 },
+  { code: 'FEATURE_ATTENDANCE_IMPORT', name: 'Nhập dữ liệu từ máy chấm công', group: 'Chấm công', category: 'FEATURE', sortOrder: 180 },
+  { code: 'FEATURE_ATTENDANCE_SHIFT_MANAGE', name: 'Cấu hình ca làm việc', group: 'Chấm công', category: 'FEATURE', sortOrder: 190 },
 
   // ── Phê duyệt ──
-  { code: 'MENU_APPROVALS', name: 'Menu Chờ duyệt', group: 'Phê duyệt', category: 'MENU', sortOrder: 400 },
-  { code: 'MENU_WORKFLOW', name: 'Menu Quy trình duyệt', group: 'Phê duyệt', category: 'MENU', sortOrder: 410 },
-  { code: 'FEATURE_WORKFLOW_MANAGE', name: 'Thiết kế quy trình duyệt', group: 'Phê duyệt', category: 'FEATURE', sortOrder: 411 },
+  { code: 'MENU_APPROVALS', name: 'Xem màn Chờ duyệt', group: 'Phê duyệt', category: 'MENU', description: 'Danh sách đơn đang chờ mình duyệt', sortOrder: 200 },
+  { code: 'MENU_WORKFLOW', name: 'Xem màn Quy trình duyệt', group: 'Phê duyệt', category: 'MENU', sortOrder: 210 },
+  { code: 'FEATURE_WORKFLOW_MANAGE', name: 'Thiết kế quy trình duyệt', group: 'Phê duyệt', category: 'FEATURE', description: 'Tạo/sửa các bước duyệt, người duyệt, thời hạn SLA', sortOrder: 220 },
 
-  // ── Tổ chức ──
-  { code: 'MENU_DEPARTMENTS', name: 'Menu Phòng ban', group: 'Tổ chức', category: 'MENU', sortOrder: 500 },
-  { code: 'FEATURE_DEPARTMENT_MANAGE', name: 'Quản lý phòng ban', group: 'Tổ chức', category: 'FEATURE', sortOrder: 501 },
-  { code: 'MENU_EMPLOYEES', name: 'Menu Nhân sự', group: 'Tổ chức', category: 'MENU', sortOrder: 510 },
-  { code: 'FEATURE_EMPLOYEE_MANAGE', name: 'Quản lý hồ sơ nhân sự', group: 'Tổ chức', category: 'FEATURE', sortOrder: 511 },
-  { code: 'MENU_ACCOUNTS', name: 'Menu Tài khoản', group: 'Tổ chức', category: 'MENU', sortOrder: 520 },
-  { code: 'FEATURE_ACCOUNT_MANAGE', name: 'Quản lý tài khoản đăng nhập', group: 'Tổ chức', category: 'FEATURE', sortOrder: 521 },
-  { code: 'FEATURE_ACCOUNT_RESET_PASSWORD', name: 'Đặt lại mật khẩu', group: 'Tổ chức', category: 'FEATURE', sortOrder: 522 },
-  { code: 'MENU_ROLES', name: 'Menu Phân quyền', group: 'Tổ chức', category: 'MENU', sortOrder: 530 },
-  { code: 'FEATURE_ROLE_MANAGE', name: 'Cấu hình vai trò & quyền', group: 'Tổ chức', category: 'FEATURE', sortOrder: 531 },
+  // ── Nhân sự & Tổ chức ──
+  { code: 'MENU_DEPARTMENTS', name: 'Xem màn Phòng ban', group: 'Nhân sự & Tổ chức', category: 'MENU', sortOrder: 230 },
+  { code: 'FEATURE_DEPARTMENT_MANAGE', name: 'Thêm, sửa sơ đồ phòng ban', group: 'Nhân sự & Tổ chức', category: 'FEATURE', sortOrder: 240 },
+  { code: 'MENU_EMPLOYEES', name: 'Xem màn Nhân viên', group: 'Nhân sự & Tổ chức', category: 'MENU', sortOrder: 250 },
+  { code: 'FEATURE_EMPLOYEE_MANAGE', name: 'Thêm, sửa hồ sơ nhân viên', group: 'Nhân sự & Tổ chức', category: 'FEATURE', sortOrder: 260 },
 
-  // ── Thiết bị F&B & Dịch vụ Kỹ thuật ──
-  { code: 'MENU_EQUIPMENT', name: 'Menu Thiết bị & Phụ tùng', group: 'Thiết bị & Dịch vụ', category: 'MENU', sortOrder: 540 },
-  { code: 'FEATURE_EQUIPMENT_MANAGE', name: 'Quản lý thiết bị F&B', group: 'Thiết bị F&B', category: 'FEATURE', sortOrder: 541 },
-  { code: 'FEATURE_EQUIPMENT_MAINTENANCE', name: 'Bảo dưỡng & Sửa chữa thiết bị F&B', group: 'Thiết bị F&B', category: 'FEATURE', sortOrder: 542 },
-  { code: 'MENU_CUSTOMERS', name: 'Menu Khách hàng', group: 'Thiết bị & Dịch vụ', category: 'MENU', sortOrder: 543 },
-  // Tách riêng để giao được quyền Bán hàng/Báo giá mà không mở toàn bộ hồ sơ khách.
-  // Vai trò đang có MENU_CUSTOMERS vẫn thấy hai màn này (xem MODULE_VIEW_PERMISSIONS).
-  { code: 'MENU_SALES', name: 'Menu Bán hàng', group: 'Kinh doanh', category: 'MENU', sortOrder: 538 },
-  { code: 'MENU_QUOTATIONS', name: 'Menu Báo giá', group: 'Kinh doanh', category: 'MENU', sortOrder: 539 },
-  { code: 'MENU_PURCHASES', name: 'Menu Mua hàng NCC', group: 'Kinh doanh', category: 'MENU', sortOrder: 540 },
-  { code: 'FEATURE_CUSTOMER_MANAGE', name: 'Quản lý khách hàng', group: 'Thiết bị & Dịch vụ', category: 'FEATURE', sortOrder: 544 },
-  { code: 'MENU_SPARE_PARTS', name: 'Menu Quản lý Phụ tùng', group: 'Thiết bị & Dịch vụ', category: 'MENU', sortOrder: 545 },
-  { code: 'FEATURE_SPARE_PARTS_MANAGE', name: 'Quản lý phụ tùng & kho linh kiện', group: 'Thiết bị & Dịch vụ', category: 'FEATURE', sortOrder: 546 },
-  { code: 'FEATURE_SPARE_PARTS_APPROVE', name: 'Duyệt phiếu hủy / thanh lý / kiểm kê kho', group: 'Thiết bị & Dịch vụ', category: 'FEATURE', sortOrder: 547 },
+  // ── Tài khoản & Phân quyền ──
+  { code: 'MENU_ACCOUNTS', name: 'Xem màn Tài khoản đăng nhập', group: 'Tài khoản & Phân quyền', category: 'MENU', sortOrder: 270 },
+  { code: 'FEATURE_ACCOUNT_MANAGE', name: 'Tạo, khoá tài khoản đăng nhập', group: 'Tài khoản & Phân quyền', category: 'FEATURE', description: 'Cấp tài khoản và gán vai trò cho nhân viên', sortOrder: 280 },
+  { code: 'FEATURE_ACCOUNT_RESET_PASSWORD', name: 'Đặt lại mật khẩu cho người khác', group: 'Tài khoản & Phân quyền', category: 'FEATURE', sortOrder: 290 },
+  { code: 'MENU_ROLES', name: 'Xem màn Phân quyền', group: 'Tài khoản & Phân quyền', category: 'MENU', sortOrder: 300 },
+  { code: 'FEATURE_ROLE_MANAGE', name: 'Sửa vai trò và quyền', group: 'Tài khoản & Phân quyền', category: 'FEATURE', description: 'Quyền cao: thay đổi ai được làm gì trong hệ thống', sortOrder: 310 },
 
-  // ── Thiết bị & Tài sản Văn phòng ──
-  { code: 'MENU_ASSETS', name: 'Menu Thiết bị văn phòng', group: 'Thiết bị', category: 'MENU', sortOrder: 550 },
-  { code: 'FEATURE_ASSET_CREATE', name: 'Thêm thiết bị mới', group: 'Thiết bị', category: 'FEATURE', sortOrder: 551 },
-  { code: 'FEATURE_ASSET_EDIT', name: 'Sửa thông tin thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 552 },
-  { code: 'FEATURE_ASSET_ASSIGN', name: 'Cấp phát & Thu hồi thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 553 },
-  { code: 'FEATURE_ASSET_UPGRADE', name: 'Nâng cấp phần cứng thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 554 },
-  { code: 'FEATURE_ASSET_MAINTENANCE', name: 'Bảo hành & Sửa chữa thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 555 },
-  { code: 'FEATURE_ASSET_LIQUIDATE', name: 'Thanh lý thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 556 },
-  { code: 'FEATURE_ASSET_DELETE', name: 'Xóa thiết bị', group: 'Thiết bị', category: 'FEATURE', sortOrder: 557 },
+  // ── Khách hàng & Bán hàng ──
+  { code: 'MENU_CUSTOMERS', name: 'Xem màn Khách hàng', group: 'Khách hàng & Bán hàng', category: 'MENU', description: 'Danh sách và hồ sơ khách, kèm đơn, báo giá, công nợ của khách', sortOrder: 320 },
+  { code: 'MENU_SALES', name: 'Xem màn Bán hàng', group: 'Khách hàng & Bán hàng', category: 'MENU', description: 'Chỉ xem đơn bán và công nợ, không cần mở hồ sơ khách', sortOrder: 330 },
+  { code: 'MENU_QUOTATIONS', name: 'Xem màn Báo giá', group: 'Khách hàng & Bán hàng', category: 'MENU', sortOrder: 340 },
+  { code: 'FEATURE_CUSTOMER_MANAGE', name: 'Lập đơn bán, báo giá, thu tiền', group: 'Khách hàng & Bán hàng', category: 'FEATURE', description: 'Thêm/sửa khách hàng, đơn bán, báo giá, phiếu thu, trả hàng; đặt chỉ tiêu doanh số; nhập khách từ Excel', sortOrder: 350 },
+
+  // ── Kho & Mua hàng ──
+  { code: 'MENU_SPARE_PARTS', name: 'Xem màn Kho phụ tùng', group: 'Kho & Mua hàng', category: 'MENU', sortOrder: 360 },
+  { code: 'MENU_PURCHASES', name: 'Xem màn Mua hàng', group: 'Kho & Mua hàng', category: 'MENU', description: 'Đơn đặt hàng nhà cung cấp và công nợ phải trả', sortOrder: 370 },
+  { code: 'FEATURE_SPARE_PARTS_MANAGE', name: 'Nhập, xuất kho và đặt hàng', group: 'Kho & Mua hàng', category: 'FEATURE', description: 'Sửa danh mục phụ tùng, lập phiếu nhập/xuất/chuyển kho, đặt hàng NCC, nhập Excel', sortOrder: 380 },
+  { code: 'FEATURE_SPARE_PARTS_APPROVE', name: 'Duyệt phiếu huỷ, thanh lý, kiểm kê', group: 'Kho & Mua hàng', category: 'FEATURE', sortOrder: 390 },
+
+  // ── Thiết bị & Dịch vụ kỹ thuật ──
+  { code: 'MENU_EQUIPMENT', name: 'Xem màn Thiết bị khách hàng', group: 'Thiết bị & Dịch vụ kỹ thuật', category: 'MENU', description: 'Máy F&B đã bán, đang lắp tại khách, lịch bảo dưỡng', sortOrder: 400 },
+  { code: 'FEATURE_EQUIPMENT_MANAGE', name: 'Thêm, sửa thiết bị khách hàng', group: 'Thiết bị & Dịch vụ kỹ thuật', category: 'FEATURE', sortOrder: 410 },
+  { code: 'FEATURE_EQUIPMENT_MAINTENANCE', name: 'Xử lý phiếu sự cố, bảo dưỡng', group: 'Thiết bị & Dịch vụ kỹ thuật', category: 'FEATURE', description: 'Tạo và xử lý phiếu sửa chữa, phân công kỹ thuật', sortOrder: 420 },
+
+  // ── Tài sản văn phòng ──
+  { code: 'MENU_ASSETS', name: 'Xem màn Tài sản văn phòng', group: 'Tài sản văn phòng', category: 'MENU', description: 'Máy tính, thiết bị nội bộ cấp cho nhân viên', sortOrder: 430 },
+  { code: 'FEATURE_ASSET_CREATE', name: 'Thêm tài sản mới', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 440 },
+  { code: 'FEATURE_ASSET_EDIT', name: 'Sửa thông tin tài sản', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 450 },
+  { code: 'FEATURE_ASSET_ASSIGN', name: 'Cấp phát, thu hồi tài sản', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 460 },
+  { code: 'FEATURE_ASSET_UPGRADE', name: 'Ghi nhận nâng cấp phần cứng', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 470 },
+  { code: 'FEATURE_ASSET_MAINTENANCE', name: 'Ghi nhận bảo hành, sửa chữa', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 480 },
+  { code: 'FEATURE_ASSET_LIQUIDATE', name: 'Thanh lý tài sản', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 490 },
+  { code: 'FEATURE_ASSET_DELETE', name: 'Xoá tài sản', group: 'Tài sản văn phòng', category: 'FEATURE', sortOrder: 500 },
 
   // ── Báo cáo ──
-  { code: 'MENU_REPORTS', name: 'Menu Báo cáo', group: 'Báo cáo', category: 'MENU', sortOrder: 600 },
-  { code: 'FEATURE_REPORT_ATTENDANCE', name: 'Báo cáo chấm công', group: 'Báo cáo', category: 'FEATURE', sortOrder: 601 },
-  { code: 'FEATURE_REPORT_TASK', name: 'Báo cáo công việc', group: 'Báo cáo', category: 'FEATURE', sortOrder: 602 },
-  { code: 'FEATURE_REPORT_LEAVE', name: 'Báo cáo nghỉ phép', group: 'Báo cáo', category: 'FEATURE', sortOrder: 603 },
-  { code: 'FEATURE_REPORT_INVENTORY', name: 'Báo cáo kho & lãi gộp phụ tùng', group: 'Báo cáo', category: 'FEATURE', sortOrder: 604 },
-  { code: 'FEATURE_REPORT_EXPORT', name: 'Xuất báo cáo Excel/PDF', group: 'Báo cáo', category: 'FEATURE', sortOrder: 605 },
-  { code: 'FEATURE_REPORT_SCHEDULE', name: 'Lịch gửi báo cáo tự động', group: 'Báo cáo', category: 'FEATURE', sortOrder: 605 },
+  { code: 'MENU_REPORTS', name: 'Xem màn Báo cáo', group: 'Báo cáo', category: 'MENU', sortOrder: 510 },
+  { code: 'FEATURE_REPORT_TASK', name: 'Xem báo cáo công việc', group: 'Báo cáo', category: 'FEATURE', sortOrder: 520 },
+  { code: 'FEATURE_REPORT_ATTENDANCE', name: 'Xem báo cáo chấm công', group: 'Báo cáo', category: 'FEATURE', sortOrder: 530 },
+  { code: 'FEATURE_REPORT_LEAVE', name: 'Xem báo cáo nghỉ phép', group: 'Báo cáo', category: 'FEATURE', sortOrder: 540 },
+  { code: 'FEATURE_REPORT_INVENTORY', name: 'Xem báo cáo nhập – bán – lãi gộp', group: 'Báo cáo', category: 'FEATURE', sortOrder: 550 },
+  { code: 'FEATURE_REPORT_EXPORT', name: 'Tải báo cáo ra Excel', group: 'Báo cáo', category: 'FEATURE', sortOrder: 560 },
+  { code: 'FEATURE_REPORT_SCHEDULE', name: 'Lập lịch gửi báo cáo tự động', group: 'Báo cáo', category: 'FEATURE', description: 'Gửi báo cáo qua email hoặc thông báo theo ngày, tuần, tháng', sortOrder: 570 },
+
+  // ── TIM Space ──
+  { code: 'FEATURE_SPACE_DESIGN', name: 'Thiết kế không gian TIM Space', group: 'TIM Space', category: 'FEATURE', description: 'Kéo thả bố cục, nội thất, kệ hàng trong không gian 3D', sortOrder: 580 },
 
   // ── Hệ thống ──
-  // ── TIM Space (Không gian 3D) ──
-  { code: 'FEATURE_SPACE_DESIGN', name: 'Thiết kế TIM Space (kéo thả bố cục, nội thất, kệ hàng)', group: 'TIM Space', category: 'FEATURE', sortOrder: 690 },
-
-  { code: 'MENU_SETTINGS', name: 'Menu Cấu hình hệ thống', group: 'Hệ thống', category: 'MENU', sortOrder: 700 },
-  { code: 'FEATURE_SETTING_GENERAL', name: 'Cấu hình chung', group: 'Hệ thống', category: 'FEATURE', sortOrder: 701 },
-  { code: 'FEATURE_SETTING_ZALO', name: 'Cấu hình Zalo Bot', group: 'Hệ thống', category: 'FEATURE', sortOrder: 702 },
-  { code: 'FEATURE_SETTING_NOTIFICATION', name: 'Quản lý mẫu thông báo', group: 'Hệ thống', category: 'FEATURE', sortOrder: 703 },
-  { code: 'FEATURE_SETTING_HOLIDAY', name: 'Quản lý ngày lễ', group: 'Hệ thống', category: 'FEATURE', sortOrder: 704 },
-  { code: 'MENU_INTEGRATIONS', name: 'Menu Tích hợp (MCP/Webhook)', group: 'Hệ thống', category: 'MENU', sortOrder: 710 },
-  { code: 'FEATURE_MCP_MANAGE', name: 'Quản lý MCP client & webhook', group: 'Hệ thống', category: 'FEATURE', sortOrder: 711 },
-  { code: 'MENU_AUDIT', name: 'Menu Nhật ký hệ thống', group: 'Hệ thống', category: 'MENU', sortOrder: 720 },
+  { code: 'MENU_SETTINGS', name: 'Xem màn Cấu hình hệ thống', group: 'Hệ thống', category: 'MENU', sortOrder: 590 },
+  { code: 'FEATURE_SETTING_GENERAL', name: 'Sửa cấu hình chung', group: 'Hệ thống', category: 'FEATURE', description: 'Thông tin công ty, thương hiệu, chứng từ, dữ liệu', sortOrder: 600 },
+  { code: 'FEATURE_SETTING_ZALO', name: 'Cấu hình Zalo Bot', group: 'Hệ thống', category: 'FEATURE', sortOrder: 610 },
+  { code: 'FEATURE_SETTING_NOTIFICATION', name: 'Sửa mẫu thông báo', group: 'Hệ thống', category: 'FEATURE', sortOrder: 620 },
+  { code: 'FEATURE_SETTING_HOLIDAY', name: 'Lập lịch nghỉ lễ', group: 'Hệ thống', category: 'FEATURE', sortOrder: 630 },
+  { code: 'MENU_INTEGRATIONS', name: 'Xem màn Tích hợp', group: 'Hệ thống', category: 'MENU', sortOrder: 640 },
+  { code: 'FEATURE_MCP_MANAGE', name: 'Quản lý kết nối MCP và webhook', group: 'Hệ thống', category: 'FEATURE', sortOrder: 650 },
+  { code: 'MENU_AUDIT', name: 'Xem nhật ký hệ thống', group: 'Hệ thống', category: 'MENU', description: 'Ai đã làm gì, lúc nào', sortOrder: 660 },
 ];
 
 export const PERMISSION_CODES = PERMISSIONS.map((p) => p.code);

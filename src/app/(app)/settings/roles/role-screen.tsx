@@ -88,6 +88,7 @@ export function RoleScreen({
     return permissions.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
+        (p.description ?? '').toLowerCase().includes(q) ||
         p.code.toLowerCase().includes(q) ||
         p.group.toLowerCase().includes(q),
     );
@@ -229,16 +230,16 @@ export function RoleScreen({
       {/* FMP Worker Underline Tabs */}
       <div className="tabs">
         <button type="button" className="tab" data-active={tab === 'roles'} onClick={() => setTab('roles')}>
-          <ShieldCheck size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />
+          <ShieldCheck />
           Vai trò ({roles.length})
         </button>
         <button type="button" className="tab" data-active={tab === 'permissions'} onClick={() => setTab('permissions')}>
-          <ListChecks size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />
-          Ma trận quyền ({permissions.length})
+          <ListChecks />
+          Quyền theo vai trò ({permissions.length})
         </button>
         <button type="button" className="tab" data-active={tab === 'features'} onClick={() => setTab('features')}>
-          <LayoutGrid size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 6 }} />
-          Tính năng & Menu {offCount > 0 ? `(${offCount} tắt)` : ''}
+          <LayoutGrid />
+          Bật / tắt tính năng {offCount > 0 ? `(${offCount} tắt)` : ''}
         </button>
       </div>
 
@@ -282,7 +283,7 @@ export function RoleScreen({
                     {r.description || `Mã vai trò: ${r.code}`}
                   </div>
                   <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--text-base)', marginTop: 4 }}>
-                    {menuCount} menu · {featCount} thao tác · Phạm vi: {DATA_SCOPE[r.dataScope]?.label}
+                    {menuCount} màn hình · {featCount} thao tác · Phạm vi: {DATA_SCOPE[r.dataScope]?.label}
                   </div>
                 </button>
               );
@@ -374,7 +375,7 @@ export function RoleScreen({
         <div className="stack" style={{ gap: 12 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <SearchInput
-              placeholder="Tìm tên quyền, mã quyền, nhóm…"
+              placeholder="Tìm quyền theo việc cần làm, vd. duyệt, xuất Excel…"
               value={permQuery}
               onChange={(e) => setPermQuery(e.target.value)}
               style={{ maxWidth: 340, flex: 1 }}
@@ -399,12 +400,13 @@ export function RoleScreen({
                   <tr key={p.code}>
                     <td>
                       <div style={{ fontWeight: 500, color: 'var(--text-strong)', fontSize: 13 }}>{p.name}</div>
-                      <div className="hint" style={{ fontSize: 11, fontFamily: 'var(--font-mono)' }}>{p.code}</div>
+                      {p.description && <div className="hint" style={{ fontSize: 12, whiteSpace: 'normal', maxWidth: 360 }}>{p.description}</div>}
+                      <div className="hint" style={{ fontSize: 10.5, fontFamily: 'var(--font-mono)', opacity: 0.7 }}>{p.code}</div>
                     </td>
                     <td><Badge tone="neutral">{p.group}</Badge></td>
                     <td>
                       <Badge tone={p.category === 'MENU' ? 'info' : 'neutral'}>
-                        {p.category === 'MENU' ? 'Menu' : 'Thao tác'}
+                        {p.category === 'MENU' ? 'Xem màn hình' : 'Thao tác'}
                       </Badge>
                     </td>
                     {roles.map((r) => {
@@ -587,9 +589,12 @@ export function RoleScreen({
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 5 }}>
                   {perms.map((p) => (
-                    <label key={p.code} className="row" style={{ gap: 8, fontSize: 12.5, padding: '3px 0' }} title={p.description}>
-                      <Checkbox checked={form.permissions.includes(p.code)} onChange={() => togglePermission(p.code)} />
-                      <span style={{ color: p.category === 'MENU' ? 'var(--text-strong)' : 'var(--text-base)' }}>{p.name}</span>
+                    <label key={p.code} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, padding: '4px 0', cursor: 'pointer' }}>
+                      <Checkbox checked={form.permissions.includes(p.code)} onChange={() => togglePermission(p.code)} style={{ marginTop: 1 }} />
+                      <span style={{ minWidth: 0 }}>
+                        <span style={{ display: 'block', color: p.category === 'MENU' ? 'var(--text-strong)' : 'var(--text-base)', fontWeight: p.category === 'MENU' ? 500 : 400 }}>{p.name}</span>
+                        {p.description && <span className="hint" style={{ display: 'block', fontSize: 11.5, lineHeight: 1.4 }}>{p.description}</span>}
+                      </span>
                     </label>
                   ))}
                 </div>

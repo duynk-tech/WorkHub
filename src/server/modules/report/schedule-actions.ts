@@ -19,7 +19,7 @@ const schema = z.object({
 
 export async function saveReportScheduleAction(raw: unknown): Promise<Result> {
   const ctx = await requireAuth();
-  if (!can(ctx, 'FEATURE_REPORT_EXPORT')) return { ok: false, message: 'Bạn không có quyền lập lịch gửi báo cáo' };
+  if (!can(ctx, 'FEATURE_REPORT_SCHEDULE') && !can(ctx, 'FEATURE_REPORT_EXPORT')) return { ok: false, message: 'Bạn không có quyền lập lịch gửi báo cáo' };
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? 'Dữ liệu không hợp lệ' };
   const d = parsed.data;
