@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { createPortal } from 'react-dom';
+import { Modal, useUnsavedGuard } from '@/components/ui/modal';
 import { Button, Field, Input, PriceInput, SearchableSelect, type SearchableSelectOption } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import {
@@ -140,13 +140,6 @@ export function SparePartOrderModal({
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [quotationOpen, setQuotationOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // Portals need a browser document. Waiting until hydration also keeps the
-  // server and client's initial markup aligned.
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const [supplier, setSupplier] = useState(initialOrder?.supplier || 'Selmi (Ý)');
   const [currency, setCurrency] = useState(initialOrder?.currency || 'EUR');
@@ -679,6 +672,15 @@ export function SparePartOrderModal({
     };
   }, [items, exchangeRate, vatRate, allSpareParts, marginPercent, pricingMethod]);
 
+  const { requestClose, guardProps, guardDialog } = useUnsavedGuard({
+    open,
+    busy: loading,
+    onClose,
+    snapshot: JSON.stringify([
+      supplier, currency, exchangeRate, targetWarehouseId, customerId, equipmentId, trackingNumber, etaDate, notes, vatRate, items,
+    ]),
+  });
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -784,123 +786,35 @@ export function SparePartOrderModal({
     }),
   };
 
-  if (!mounted) return null;
-
-  /**
-   * Vẽ qua portal ra thẳng body như Modal dùng chung.
-   *
-   * Đặt trong cây nội dung thì position:fixed bám vào thẻ cha có stacking context
-   * chứ không bám viewport: popup bị lọt xuống dưới thanh tiêu đề và canh lệch.
-   * Ra body thì phủ kín cả header lẫn sidebar và canh giữa đều trên dưới.
-   */
-  return createPortal(
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 500,
-        background: quotationOpen ? 'transparent' : 'rgba(0, 0, 0, 0.55)',
-        backdropFilter: quotationOpen ? 'none' : 'blur(3px)',
-        pointerEvents: quotationOpen ? 'none' : 'auto',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-    >
-      <div
-        style={{
-          display: quotationOpen ? 'none' : 'flex',
-          background: 'var(--surface-card)',
-          borderRadius: 12,
-          width: '100%',
-          maxWidth: 'min(1100px, 95vw)',
-          maxHeight: '94vh',
-          flexDirection: 'column',
-          boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.2)',
-          border: '1px solid var(--border-base, #e2e8f0)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid var(--border-base, #e2e8f0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--surface-sunken, #f8fafc)',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: '#f5f3ff',
-                color: '#7c3aed',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <ShoppingCart size={18} />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: 'var(--text-strong)' }}>
-                  {initialOrder?.id ? `Chỉnh sửa Đơn hàng: ${initialOrder.orderCode}` : 'Tạo Đơn Hàng Order / Lô Hàng Mới'}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setBatchGuideOpen((prev) => !prev)}
-                  title="Bấm để xem hướng dẫn quy trình lô hàng"
-                  style={{
-                    fontSize: 11,
-                    background: batchGuideOpen ? '#ddd6fe' : '#ede9fe',
-                    color: '#6d28d9',
-                    padding: '2px 8px',
-                    borderRadius: 999,
-                    fontWeight: 700,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    cursor: 'pointer',
-                    border: '1px solid #c4b5fd',
-                  }}
-                >
-                  PO Nhập Kho
-                  <Info size={11} />
-                </button>
-              </div>
-              <p style={{ margin: '1px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
-                Nhập Giá Vốn, Cước VC, Phí khác trên từng dòng hàng — Tự động hạch toán tổng chi phí nhập kho khi hàng về
-              </p>
-            </div>
-          </div>
-
-          <button
+  return (
+    <Modal
+      open={open}
+      onClose={requestClose}
+      closeOnOverlay={false}
+      size="xl"
+      className="modal-form-shell"
+      overlayClassName={quotationOpen ? 'modal-suspended' : undefined}
+      title={
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <ShoppingCart size={18} aria-hidden />
+          {initialOrder?.id ? `Chỉnh sửa đơn mua ${initialOrder.orderCode}` : 'Tạo đơn mua'}
+          <Button
             type="button"
-            onClick={onClose}
-            style={{
-              border: 'none',
-              background: 'none',
-              cursor: 'pointer',
-              color: 'var(--text-muted)',
-              padding: 4,
-              borderRadius: 6,
-            }}
+            size="sm"
+            variant="soft"
+            onClick={() => setBatchGuideOpen((prev) => !prev)}
+            aria-expanded={batchGuideOpen}
+            title="Xem hướng dẫn quy trình lô hàng"
           >
-            <X size={18} />
-          </button>
-        </div>
-
+            PO nhập kho <Info size={12} />
+          </Button>
+        </span>
+      }
+      description="Nhập giá vốn, cước vận chuyển và phí khác theo từng dòng. Chi phí nhập kho được tính khi hàng về."
+    >
         {/* Content */}
         <form
+          {...guardProps}
           onSubmit={handleSubmit}
           style={{
             overflowY: 'auto',
@@ -1516,7 +1430,7 @@ export function SparePartOrderModal({
 
           {/* Footer Actions */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 8, paddingTop: 10, borderTop: '1px solid var(--border-base, #e2e8f0)' }}>
-            <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={loading}>
               Hủy
             </Button>
             <Button
@@ -1533,7 +1447,6 @@ export function SparePartOrderModal({
             </Button>
           </div>
         </form>
-      </div>
 
       {newPartModalOpen && (
         <SparePartModal
@@ -1553,8 +1466,8 @@ export function SparePartOrderModal({
           pricingConfig={pricingConfig}
         />
       )}
-    </div>,
-    document.body
+      {guardDialog}
+    </Modal>
   );
 }
 
@@ -1594,6 +1507,13 @@ export function OrderStatusModal({
     setInspectionNote(order.inspectionNote || '');
   }, [open, order?.id, order?.status]);
 
+  const { requestClose, guardProps, guardDialog } = useUnsavedGuard({
+    open,
+    busy: loading,
+    onClose,
+    snapshot: JSON.stringify([status, trackingNumber, etaDate, notes, inspectionNote]),
+  });
+
   if (!open || !order) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1624,59 +1544,15 @@ export function OrderStatusModal({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 500,
-        background: 'rgba(0, 0, 0, 0.55)',
-        backdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-      }}
+    <Modal
+      open={open}
+      onClose={requestClose}
+      closeOnOverlay={false}
+      className="modal-form-shell"
+      title={`Cập nhật đơn mua ${order.orderCode}`}
+      description={`Nhà cung cấp: ${order.supplier} • ${order.items?.length || 0} mặt hàng`}
     >
-      <div
-        style={{
-          background: 'var(--surface-card)',
-          borderRadius: 14,
-          width: '100%',
-          maxWidth: 560,
-          boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.25)',
-          border: '1px solid var(--border-base, #e2e8f0)',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            padding: '14px 18px',
-            borderBottom: '1px solid var(--border-base, #e2e8f0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--surface-sunken, #f8fafc)',
-          }}
-        >
-          <div>
-            <h3 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: 'var(--text-strong)' }}>
-              Cập nhật Tiến trình Đơn hàng {order.orderCode}
-            </h3>
-            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-              Nhà cung cấp: {order.supplier} • {order.items?.length || 0} mặt hàng
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form {...guardProps} onSubmit={handleSubmit} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
             <label style={{ fontSize: 12.5, fontWeight: 700, display: 'block', marginBottom: 6 }}>
               Trạng thái Quá trình Nhập khẩu
@@ -1778,7 +1654,7 @@ export function OrderStatusModal({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
-            <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={loading}>
               Đóng
             </Button>
             <Button type="submit" loading={loading} style={{ background: '#7c3aed', color: '#fff' }}>
@@ -1786,7 +1662,7 @@ export function OrderStatusModal({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      {guardDialog}
+    </Modal>
   );
 }

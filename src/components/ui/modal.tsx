@@ -127,6 +127,53 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
   );
 }
 
+/**
+ * Hỏi lại trước khi đóng form có thay đổi chưa lưu.
+ * Mốc so sánh được chụp ở thao tác đầu tiên của người dùng trong form, nên giá trị
+ * do hệ thống tự điền lúc mở không bị tính là thay đổi. Gắn `guardProps` vào thẻ form.
+ */
+export function useUnsavedGuard({ open, snapshot, busy = false, onClose, message }: {
+  open: boolean; snapshot: string; busy?: boolean; onClose: () => void; message?: React.ReactNode;
+}) {
+  const baseline = React.useRef<string | null>(null);
+  const [asking, setAsking] = React.useState(false);
+
+  React.useEffect(() => {
+    if (open) return;
+    baseline.current = null;
+    setAsking(false);
+  }, [open]);
+
+  const capture = () => { if (baseline.current === null) baseline.current = snapshot; };
+  const requestClose = () => {
+    if (busy) return;
+    if (baseline.current !== null && baseline.current !== snapshot) setAsking(true);
+    else onClose();
+  };
+
+  return {
+    requestClose,
+    guardProps: {
+      onPointerDownCapture: capture,
+      onKeyDownCapture: capture,
+      onClickCapture: capture,
+      onBeforeInputCapture: capture,
+    },
+    guardDialog: (
+      <ConfirmDialog
+        open={open && asking}
+        onClose={() => setAsking(false)}
+        onConfirm={() => { setAsking(false); onClose(); }}
+        title="Bỏ các thay đổi chưa lưu?"
+        message={message ?? 'Những gì bạn vừa nhập sẽ bị mất.'}
+        confirmText="Bỏ thay đổi"
+        cancelText="Tiếp tục chỉnh sửa"
+        danger
+      />
+    ),
+  };
+}
+
 export function ConfirmDialog({
   open, onClose, onConfirm, title, message, confirmText = 'Xác nhận', cancelText = 'Hủy', danger, loading,
 }: {
@@ -136,7 +183,8 @@ export function ConfirmDialog({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      // Đang xử lý thì không cho đóng bằng Escape, nút X hay bấm ra ngoài
+      onClose={loading ? () => {} : onClose}
       title={title}
       footer={
         <>

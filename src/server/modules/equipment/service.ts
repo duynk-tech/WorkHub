@@ -28,168 +28,139 @@ export async function generateMachineCode(): Promise<string> {
 }
 
 export async function listEquipment(filter: ListEquipmentFilter = {}) {
-  if (!prisma.fnbEquipment) return [];
+  const where: Prisma.FnbEquipmentWhereInput = {};
 
-  try {
-    const where: Prisma.FnbEquipmentWhereInput = {};
-
-    if (filter.search?.trim()) {
-      const s = filter.search.trim();
-      where.OR = [
-        { name: { contains: s, mode: 'insensitive' } },
-        { machineCode: { contains: s, mode: 'insensitive' } },
-        { serialNumber: { contains: s, mode: 'insensitive' } },
-        { brand: { contains: s, mode: 'insensitive' } },
-        { model: { contains: s, mode: 'insensitive' } },
-      ];
-    }
-
-    if (filter.category) {
-      where.category = filter.category;
-    }
-
-    if (filter.ownershipType) {
-      where.ownershipType = filter.ownershipType;
-    }
-
-    if (filter.status) {
-      where.status = filter.status;
-    }
-
-    if (filter.customerId) {
-      where.customerId = filter.customerId;
-    }
-
-    if (filter.locationId) {
-      where.locationId = filter.locationId;
-    }
-
-    return await prisma.fnbEquipment.findMany({
-      where,
-      include: {
-        customer: { select: { id: true, name: true, code: true, phone: true } },
-        location: { select: { id: true, name: true, address: true, managerName: true, phone: true } },
-        _count: { select: { tickets: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-  } catch (error) {
-    console.error('[listEquipment error]:', error);
-    return [];
+  if (filter.search?.trim()) {
+    const s = filter.search.trim();
+    where.OR = [
+      { name: { contains: s, mode: 'insensitive' } },
+      { machineCode: { contains: s, mode: 'insensitive' } },
+      { serialNumber: { contains: s, mode: 'insensitive' } },
+      { brand: { contains: s, mode: 'insensitive' } },
+      { model: { contains: s, mode: 'insensitive' } },
+    ];
   }
+
+  if (filter.category) {
+    where.category = filter.category;
+  }
+
+  if (filter.ownershipType) {
+    where.ownershipType = filter.ownershipType;
+  }
+
+  if (filter.status) {
+    where.status = filter.status;
+  }
+
+  if (filter.customerId) {
+    where.customerId = filter.customerId;
+  }
+
+  if (filter.locationId) {
+    where.locationId = filter.locationId;
+  }
+
+  return await prisma.fnbEquipment.findMany({
+    where,
+    include: {
+      customer: { select: { id: true, name: true, code: true, phone: true } },
+      location: { select: { id: true, name: true, address: true, managerName: true, phone: true } },
+      _count: { select: { tickets: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 export async function getEquipmentById(id: number) {
-  if (!prisma.fnbEquipment) return null;
   const numId = Number(id);
   if (!numId || isNaN(numId) || numId <= 0) return null;
 
-  try {
-    return await prisma.fnbEquipment.findUnique({
-      where: { id: numId },
-      include: {
-        customer: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            phone: true,
-            email: true,
-            address: true,
-            locations: { select: { id: true, name: true, address: true, managerName: true, phone: true } },
-          },
-        },
-        location: {
-          select: {
-            id: true,
-            name: true,
-            address: true,
-            managerName: true,
-            phone: true,
-          },
-        },
-        warehouse: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            type: true,
-            address: true,
-          },
-        },
-        tickets: {
-          include: {
-            assignedTo: { select: { id: true, fullName: true, avatarUrl: true, code: true } },
-            partsUsed: {
-              include: {
-                item: { select: { id: true, itemCode: true, name: true, unit: true, category: true } },
-              },
-            },
-          },
-          orderBy: { createdAt: 'desc' },
+  return await prisma.fnbEquipment.findUnique({
+    where: { id: numId },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          phone: true,
+          email: true,
+          address: true,
+          locations: { select: { id: true, name: true, address: true, managerName: true, phone: true } },
         },
       },
-    });
-  } catch (error) {
-    console.error('[getEquipmentById error]:', error);
-    return null;
-  }
+      location: {
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          managerName: true,
+          phone: true,
+        },
+      },
+      warehouse: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          type: true,
+          address: true,
+        },
+      },
+      tickets: {
+        include: {
+          assignedTo: { select: { id: true, fullName: true, avatarUrl: true, code: true } },
+          partsUsed: {
+            include: {
+              item: { select: { id: true, itemCode: true, name: true, unit: true, category: true } },
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      },
+    },
+  });
 }
 
 export async function getEquipmentMetrics() {
-  if (!prisma.fnbEquipment) {
-    return { total: 0, operating: 0, breakdown: 0, underMaintenance: 0, inStock: 0 };
-  }
+  const [total, operating, breakdown, underMaintenance, inStock] = await Promise.all([
+    prisma.fnbEquipment.count(),
+    prisma.fnbEquipment.count({ where: { status: 'OPERATING' } }),
+    prisma.fnbEquipment.count({ where: { status: 'BREAKDOWN' } }),
+    prisma.fnbEquipment.count({ where: { status: 'UNDER_MAINTENANCE' } }),
+    prisma.fnbEquipment.count({ where: { status: 'IN_STOCK' } }),
+  ]);
 
-  try {
-    const [total, operating, breakdown, underMaintenance, inStock] = await Promise.all([
-      prisma.fnbEquipment.count(),
-      prisma.fnbEquipment.count({ where: { status: 'OPERATING' } }),
-      prisma.fnbEquipment.count({ where: { status: 'BREAKDOWN' } }),
-      prisma.fnbEquipment.count({ where: { status: 'UNDER_MAINTENANCE' } }),
-      prisma.fnbEquipment.count({ where: { status: 'IN_STOCK' } }),
-    ]);
-
-    return {
-      total,
-      operating,
-      breakdown,
-      underMaintenance,
-      inStock,
-    };
-  } catch (error) {
-    console.error('[getEquipmentMetrics error]:', error);
-    return { total: 0, operating: 0, breakdown: 0, underMaintenance: 0, inStock: 0 };
-  }
+  return {
+    total,
+    operating,
+    breakdown,
+    underMaintenance,
+    inStock,
+  };
 }
 
 export async function listCustomersWithLocations() {
-  if (!prisma.customer) return [];
-
-  try {
-    return await prisma.customer.findMany({
-      where: { status: 'ACTIVE' },
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        phone: true,
-        locations: {
-          select: {
-            id: true,
-            name: true,
-            address: true,
-            managerName: true,
-            phone: true,
-          },
+  return await prisma.customer.findMany({
+    where: { status: 'ACTIVE' },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      phone: true,
+      locations: {
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          managerName: true,
+          phone: true,
         },
       },
-      orderBy: { name: 'asc' },
-    });
-  } catch (error) {
-    console.error('[listCustomersWithLocations error]:', error);
-    return [];
-  }
+    },
+    orderBy: { name: 'asc' },
+  });
 }
 
 export async function saveEquipment(id: number | null, input: SaveEquipmentInput) {

@@ -3,7 +3,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from 'next/link';
 import { MapPin, ExternalLink, FileText } from 'lucide-react';
-import { Card, Button } from '@/components/ui';
+import { Card, Button, StatusBadge } from '@/components/ui';
+import { EQUIPMENT_STATUSES, OWNERSHIP_TYPES } from '@/server/modules/equipment/types';
 import type { CustomerDetailState } from '../use-customer-detail';
 
 /** Tab "machines" của hồ sơ khách hàng — tách từ customer-detail-screen.tsx, dùng chung state qua useCustomerDetail. */
@@ -67,34 +68,10 @@ export function MachinesTab({ s }: { s: CustomerDetailState }) {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: m.ownershipType === 'SOLD' ? '#dcfce7' : ['RENTAL', 'LOAN'].includes(m.ownershipType) ? '#e0f2fe' : '#fef3c7',
-                            color: m.ownershipType === 'SOLD' ? '#15803d' : ['RENTAL', 'LOAN'].includes(m.ownershipType) ? '#0369a1' : '#b45309',
-                          }}
-                        >
-                          {m.ownershipType === 'SOLD' ? 'Đã bán' : m.ownershipType === 'RENTAL' ? 'Cho thuê' : m.ownershipType === 'LOAN' ? 'Cho mượn' : 'Ký gửi'}
-                        </span>
+                        <StatusBadge map={OWNERSHIP_TYPES} value={m.ownershipType} />
                       </td>
                       <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            background: m.status === 'OPERATING' ? '#f0fdf4' : m.status === 'BREAKDOWN' ? '#fee2e2' : '#fef3c7',
-                            color: m.status === 'OPERATING' ? '#16a34a' : m.status === 'BREAKDOWN' ? '#dc2626' : '#d97706',
-                          }}
-                        >
-                          {m.status === 'OPERATING' ? 'Đang chạy tốt' : m.status === 'BREAKDOWN' ? 'Báo sự cố' : 'Bảo dưỡng'}
-                        </span>
+                        <StatusBadge map={EQUIPMENT_STATUSES} value={m.status} />
                       </td>
                       <td style={{ padding: '12px 14px', fontSize: 12.5 }}>
                         {m.warrantyExpiresAt ? new Date(m.warrantyExpiresAt).toLocaleDateString('vi-VN') : '—'}

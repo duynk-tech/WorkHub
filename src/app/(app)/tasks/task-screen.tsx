@@ -10,7 +10,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import {
-  Button, Card, CardBody, Badge, Avatar, EmptyState, SearchInput, Select, SearchableSelect, Input, Progress, PageHeader,
+  Button, Card, CardBody, Badge, Avatar, EmptyState, SearchInput, Select, SearchableSelect, Input, Progress, PageHeader, ConfirmDialog,
 } from '@/components/ui';
 import { ImportExcelModal } from '@/components/domain/import-excel-modal';
 import { useToast } from '@/components/ui/toast';
@@ -114,6 +114,7 @@ export function TaskScreen({
   // Chọn nhiều dòng để thao tác hàng loạt
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const pageIds = data?.rows.map((t) => t.id) ?? [];
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
   const toggleOne = (id: number) =>
@@ -127,17 +128,22 @@ export function TaskScreen({
 
   const runBulk = async (payload: { action: 'status' | 'assign' | 'delete'; status?: string; assigneeId?: number | null }) => {
     if (!selected.size) return;
-    if (payload.action === 'delete' && !window.confirm(`Xóa ${selected.size} công việc đã chọn? Không thể hoàn tác.`)) return;
     setBulkBusy(true);
-    const res = await bulkTaskAction({ ids: [...selected], ...payload });
-    setBulkBusy(false);
-    if (res.ok) toast.success(res.message);
-    else toast.error(res.message);
-    if (res.failed.length) {
-      toast.error(res.failed.slice(0, 3).map((f) => f.message).join(' · '));
+    try {
+      const res = await bulkTaskAction({ ids: [...selected], ...payload });
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+      if (res.failed.length) {
+        toast.error(res.failed.slice(0, 3).map((f) => f.message).join(' · '));
+      }
+      setSelected(new Set());
+    } catch {
+      toast.error('Chưa rõ thao tác đã hoàn tất hay chưa. Hãy kiểm tra lại danh sách trước khi thử lại.');
+    } finally {
+      setBulkBusy(false);
+      setConfirmDelete(false);
+      router.refresh();
     }
-    setSelected(new Set());
-    router.refresh();
   };
 
   const setParam = (key: string, value: string) => setParams({ [key]: value });
@@ -420,7 +426,7 @@ export function TaskScreen({
                     </Select>
                   )}
                   {canDelete && (
-                    <Button size="sm" variant="danger-soft" loading={bulkBusy} onClick={() => runBulk({ action: 'delete' })}>
+                    <Button size="sm" variant="danger-soft" loading={bulkBusy} onClick={() => setConfirmDelete(true)}>
                       Xóa
                     </Button>
                   )}
@@ -626,6 +632,17 @@ export function TaskScreen({
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={() => runBulk({ action: 'delete' })}
+        title="Xóa công việc"
+        message={`Xóa ${selected.size} công việc đã chọn? Không thể hoàn tác.`}
+        confirmText={`Xóa ${selected.size} công việc`}
+        danger
+        loading={bulkBusy}
+      />
 
       <TaskFormModal
         open={formOpen}

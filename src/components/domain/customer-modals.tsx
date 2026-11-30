@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { Modal } from '@/components/ui/modal';
-import { Field, Input, Select, Textarea, Button, PriceInput } from '@/components/ui';
+import { Modal, useUnsavedGuard } from '@/components/ui/modal';
+import { Field, Input, Select, Textarea, Badge, Button, PriceInput } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import {
   LineItemsEditor,
@@ -12,7 +11,7 @@ import {
   lineTotal,
 } from '@/components/domain/line-items-editor';
 import { SparePartModal } from '@/components/domain/spare-parts-modals';
-import { Plus, Trash2, MapPin, AlertTriangle, ShoppingCart, X, Printer, Receipt, Building2, Package } from 'lucide-react';
+import { Plus, Trash2, MapPin, AlertTriangle, ShoppingCart, Printer, Receipt, Building2, Package } from 'lucide-react';
 import { CustomerOrderPrintModal } from '@/components/domain/customer-order-print-modal';
 import {
   ORDER_TYPES,
@@ -181,7 +180,7 @@ export function CustomerOrderModal({
   onSuccess,
   quickSale,
 }: {
-  quickSale?: { controls: React.ReactNode; submit: (payload: SaveCustomerOrderInput) => Promise<any> };
+  quickSale?: { controls: React.ReactNode; snapshot: string; awaitingResult: boolean; submit: (payload: SaveCustomerOrderInput) => Promise<any> };
   open: boolean;
   onClose: () => void;
   customerId: number;
@@ -202,24 +201,7 @@ export function CustomerOrderModal({
   onSuccess?: (o: any) => void;
 }) {
   const toast = useToast();
-  const [mounted, setMounted] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, onClose]);
-
   const [loading, setLoading] = useState(false);
   const [currentLocations, setCurrentLocations] = useState<any[]>(locations);
   const [quickLocationOpen, setQuickLocationOpen] = useState(false);
@@ -418,117 +400,50 @@ export function CustomerOrderModal({
       }),
     };
 
-    const res = quickSale ? await quickSale.submit(payload) : await saveCustomerOrderAction(order ? order.id : null, payload);
-    setLoading(false);
-
-    if (res.ok) {
-      toast.success(res.message);
-      if (onSuccess) onSuccess(res.order);
-      onClose();
-    } else {
-      toast.error(res.message);
+    try {
+      const res = quickSale ? await quickSale.submit(payload) : await saveCustomerOrderAction(order ? order.id : null, payload);
+      if (res.ok) {
+        toast.success(res.message);
+        if (onSuccess) onSuccess(res.order);
+        onClose();
+      } else {
+        toast.error(res.message);
+      }
+    } catch {
+      toast.error('Chưa rõ đơn đã được lưu hay chưa. Hãy kiểm tra danh sách đơn trước khi lưu lại, để tránh tạo trùng.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (!mounted || !open) return null;
+  const { requestClose, guardProps, guardDialog } = useUnsavedGuard({
+    open,
+    busy: loading || Boolean(quickSale?.awaitingResult),
+    onClose,
+    snapshot: JSON.stringify([
+      orderType, status, locationId, orderDate, deliveryDate, notes, dueDate, invoiceNo, invoiceSerial, invoiceDate,
+      vatRate, exchangeRate, quotationId, manualDiscountRate, items, quickSale?.snapshot,
+    ]),
+  });
 
-  return createPortal(
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 500,
-        background: 'rgba(0, 0, 0, 0.55)',
-        backdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
+  if (!open) return null;
+
+  return (
+    <Modal
+      open={open}
+      onClose={requestClose}
+      closeOnOverlay={false}
+      size="xl"
+      className="modal-form-shell"
+      title={
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <ShoppingCart size={18} aria-hidden />
+          {order ? `Chỉnh sửa đơn ${order.orderCode}` : quickSale ? 'Bán nhanh' : 'Tạo đơn bán'}
+          <Badge tone="brand">{customerName}</Badge>
+        </span>
+      }
+      description="Bán máy, phụ tùng hoặc dịch vụ cho khách hàng"
     >
-      <div
-        style={{
-          display: 'flex',
-          background: 'var(--surface-card)',
-          borderRadius: 12,
-          width: '100%',
-          maxWidth: 'min(1100px, 95vw)',
-          maxHeight: '94vh',
-          flexDirection: 'column',
-          boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.2)',
-          border: '1px solid var(--border-base, #e2e8f0)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid var(--border-base, #e2e8f0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--surface-sunken, #f8fafc)',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: '#f5f3ff',
-                color: '#7c3aed',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <ShoppingCart size={18} />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: 'var(--text-strong)' }}>
-                  {order ? `Chỉnh sửa đơn: ${order.orderCode}` : quickSale ? 'Bán nhanh' : 'Tạo Đơn Hàng Bán Khách'}
-                </h2>
-                <span
-                  style={{
-                    fontSize: 11,
-                    background: '#ede9fe',
-                    color: '#6d28d9',
-                    padding: '2px 8px',
-                    borderRadius: 999,
-                    fontWeight: 700,
-                    border: '1px solid #c4b5fd',
-                  }}
-                >
-                  {customerName}
-                </span>
-              </div>
-              <p style={{ margin: '1px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
-                Ghi nhận giao dịch bán linh kiện, phụ tùng thiết bị hoặc dịch vụ cho khách hàng
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              border: 'none',
-              background: 'none',
-              cursor: 'pointer',
-              color: 'var(--text-muted)',
-              padding: 4,
-              borderRadius: 6,
-            }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
         {/* Tab Switcher: Chi tiết & Hóa đơn */}
         <div
           style={{
@@ -600,6 +515,7 @@ export function CustomerOrderModal({
 
         {/* Scrollable Form Body */}
         <form
+          {...guardProps}
           onSubmit={(e) => {
             e.preventDefault();
             handleSave();
@@ -938,7 +854,7 @@ export function CustomerOrderModal({
               borderTop: '1px solid var(--border-base, #e2e8f0)',
             }}
           >
-            <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={loading || quickSale?.awaitingResult}>
               Hủy
             </Button>
             <Button
@@ -983,7 +899,6 @@ export function CustomerOrderModal({
             </Button>
           </div>
         </form>
-      </div>
 
       {quickLocationOpen && (
         <CustomerLocationModal
@@ -1068,8 +983,8 @@ export function CustomerOrderModal({
           zIndex={1060}
         />
       )}
-    </div>,
-    document.body
+      {guardDialog}
+    </Modal>
   );
 }
 

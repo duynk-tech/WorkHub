@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Sparkles, Trash2, AlertTriangle, Repeat } from 'lucide-react';
-import { Badge, Button, Card, CardBody, CardHeader, CardTitle, Checkbox, EmptyState, Field, Input, Select, Skeleton } from '@/components/ui';
+import { AsyncState, Badge, Button, Card, CardBody, CardHeader, CardTitle, Checkbox, EmptyState, Field, Input, Select } from '@/components/ui';
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import {
@@ -40,7 +40,17 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
   const [edit, setEdit] = useState<{ id: number | null } | null>(null);
   const [form, setForm] = useState(emptyForm);
 
-  const load = useCallback(() => { setRows(null); listHolidaysAction(year).then(setRows).catch(() => setRows([])); }, [year]);
+  const [loadError, setLoadError] = useState(false);
+  const requestId = useRef(0);
+  // Chỉ nhận kết quả của lần tải mới nhất, để đổi năm nhanh không hiện nhầm lịch năm cũ
+  const load = useCallback(() => {
+    const id = ++requestId.current;
+    setRows(null);
+    setLoadError(false);
+    listHolidaysAction(year)
+      .then((r) => { if (id === requestId.current) setRows(r); })
+      .catch(() => { if (id === requestId.current) setLoadError(true); });
+  }, [year]);
   useEffect(load, [load]);
 
   const stats = useMemo(() => {
@@ -84,7 +94,7 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
         <div>
           <CardTitle>Lịch nghỉ lễ năm {year}</CardTitle>
           <div className="card-subtitle">
-            {rows ? `${stats.off} ngày nghỉ${stats.makeup ? ` · ${stats.makeup} ngày đi làm bù` : ''}` : 'Đang tải…'} — loại khỏi ngày phép và bảng công
+            {rows ? `${stats.off} ngày nghỉ${stats.makeup ? ` · ${stats.makeup} ngày đi làm bù` : ''}` : loadError ? 'Chưa tải được' : 'Đang tải…'} — loại khỏi ngày phép và bảng công
           </div>
         </div>
         <div className="toolbar">
@@ -98,19 +108,21 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
         </div>
       </CardHeader>
       <CardBody style={{ padding: rows && rows.length ? 0 : undefined }}>
-        {rows === null ? (
-          <div className="stack" style={{ gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 36 }} />)}</div>
-        ) : rows.length === 0 ? (
-          <EmptyState
+        <AsyncState
+          loading={rows === null}
+          error={loadError ? `Không tải được lịch nghỉ năm ${year}` : null}
+          onRetry={load}
+          empty={rows?.length === 0}
+          emptyState={<EmptyState
             icon={<CalendarDays size={20} />}
             title={`Chưa có lịch nghỉ năm ${year}`}
             description="Bấm “Tạo lịch năm” — hệ thống tự tính Tết, Giỗ Tổ theo âm lịch, ngày nghỉ bù và chép ngày riêng của công ty để bạn xác nhận."
-          />
-        ) : (
-          <table className="table">
+          />}
+        >
+          <div className="table-wrap"><table className="table">
             <thead><tr><th>Ngày</th><th>Tên</th><th>Loại</th><th>Lương</th><th style={{ width: 80 }} /></tr></thead>
             <tbody>
-              {rows.map((h) => (
+              {rows?.map((h) => (
                 <tr key={h.id}>
                   <td className="tnum" style={{ whiteSpace: 'nowrap' }}>{fmt(h.date)}</td>
                   <td>
@@ -126,8 +138,8 @@ export function HolidayManager({ initialYear }: { initialYear: number }) {
                 </tr>
               ))}
             </tbody>
-          </table>
-        )}
+          </table></div>
+        </AsyncState>
       </CardBody>
 
       {/* Bản gợi ý lịch nghỉ cả năm */}

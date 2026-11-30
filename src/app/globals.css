@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: đi theo nút đổi giao diện (data-theme), không theo hệ điều hành */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ==========================================================================
    WorkHub Design System
    Token-first: mọi màu/bo góc/đổ bóng khai báo một lần ở :root, dark mode
@@ -333,6 +336,8 @@
   .field { display: flex; flex-direction: column; gap: 6px; }
   .label { font-size: 12.5px; font-weight: 500; color: var(--text-strong); }
   .label-required::after { content: " *"; color: var(--danger); }
+  .form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .field [aria-invalid="true"] { border-color: var(--danger) !important; }
   .hint { font-size: 12px; color: var(--text-muted); }
   .error-text { font-size: 12px; color: var(--danger); }
 
@@ -602,6 +607,11 @@
   .modal-lg { max-width: 780px; }
   .modal-xl { max-width: 1140px; }
   .supplier-payment-modal { max-width: 920px; }
+  /* Form dài: phần thân tự cuộn, nút ở cuối form */
+  .modal-form-shell .modal-body { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .modal-form-shell .modal-body > form { min-height: 0; overflow-y: auto; }
+  /* Tạm ẩn khi mở bản xem trước, vẫn giữ nguyên dữ liệu đang nhập */
+  .modal-suspended { visibility: hidden; pointer-events: none; }
 
   /* ---- Khác ---- */
   .avatar {

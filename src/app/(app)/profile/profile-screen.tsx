@@ -12,7 +12,7 @@ import {
   Button, Card, CardBody, CardHeader, CardTitle, Badge, Field, Input,
   PageHeader, Alert
 } from '@/components/ui';
-import { Modal } from '@/components/ui/modal';
+import { ConfirmDialog, Modal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { MediaPickerModal } from '@/components/domain/media-picker-modal';
 import { fmtDate } from '@/lib/date';
@@ -101,8 +101,9 @@ export function ProfileScreen({
     });
   };
 
+  const [confirming, setConfirming] = useState<'zalo' | 'avatar' | null>(null);
+
   const unlinkZalo = () => {
-    if (!confirm('Bạn có chắc chắn muốn hủy liên kết tài khoản Zalo?')) return;
     startTransition(async () => {
       const res = await unlinkZaloAction();
       if (res.ok) {
@@ -110,6 +111,7 @@ export function ProfileScreen({
       } else {
         toast.error(res.message);
       }
+      setConfirming(null);
       setLinkCode(null);
       router.refresh();
     });
@@ -170,13 +172,13 @@ export function ProfileScreen({
 
   // Remove avatar
   const handleRemoveAvatar = async () => {
-    if (!confirm('Bạn có chắc muốn xóa ảnh đại diện này?')) return;
     setAvatarUploading(true);
     try {
       const res = await setAvatarUrlAction(null);
       if (res.ok) {
         setEmployee((prev: typeof initialEmployee) => ({ ...prev, avatarUrl: null }));
         toast.success('Đã xóa ảnh đại diện');
+        setConfirming(null);
         setAvatarModalOpen(false);
         router.refresh();
       } else {
@@ -749,7 +751,7 @@ export function ProfileScreen({
                     <Button
                       variant="danger-soft"
                       size="sm"
-                      onClick={unlinkZalo}
+                      onClick={() => setConfirming('zalo')}
                       loading={pending}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                     >
@@ -1218,7 +1220,7 @@ export function ProfileScreen({
             {employee.avatarUrl && (
               <Button
                 variant="danger-soft"
-                onClick={handleRemoveAvatar}
+                onClick={() => setConfirming('avatar')}
                 disabled={avatarUploading}
                 style={{
                   width: '100%',
@@ -1313,6 +1315,28 @@ export function ProfileScreen({
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={confirming === 'zalo'}
+        onClose={() => setConfirming(null)}
+        onConfirm={unlinkZalo}
+        title="Hủy liên kết Zalo"
+        message="Bạn sẽ không nhận thông báo và không dùng được trợ lý qua Zalo cho tới khi liên kết lại."
+        confirmText="Hủy liên kết"
+        cancelText="Giữ liên kết"
+        danger
+        loading={pending}
+      />
+      <ConfirmDialog
+        open={confirming === 'avatar'}
+        onClose={() => setConfirming(null)}
+        onConfirm={handleRemoveAvatar}
+        title="Xóa ảnh đại diện"
+        message="Ảnh đại diện sẽ được thay bằng chữ cái đầu trong tên của bạn."
+        confirmText="Xóa ảnh"
+        danger
+        loading={avatarUploading}
+      />
     </div>
   );
 }

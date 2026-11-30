@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Modal } from '@/components/ui/modal';
+import { ConfirmDialog, Modal } from '@/components/ui/modal';
 import { Button, Field, Input, Select, PriceInput } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { Wallet, Printer, Trash2, Plus, Receipt, Truck, Building2, CheckCircle2 } from 'lucide-react';
@@ -46,6 +46,8 @@ export function SupplierPaymentModal({
   const [loading, setLoading] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [payments, setPayments] = useState<any[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Các khoản chi phí của đơn hàng
   const goodsCost = Number(order?.subtotalVnd || 0);
@@ -161,15 +163,23 @@ export function SupplierPaymentModal({
     }
   };
 
-  const handleDeletePayment = async (pId: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa phiếu chi này? Khoản tiền sẽ được hoàn lại vào công nợ.')) return;
-    const res = await deleteSupplierPaymentAction(pId);
-    if (res.ok) {
-      toast.success(res.message);
-      onSuccess?.();
-      await loadPaymentHistory();
-    } else {
-      toast.error(res.message);
+  const handleDeletePayment = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const res = await deleteSupplierPaymentAction(deleteTarget.id);
+      if (res.ok) {
+        toast.success(res.message);
+        setDeleteTarget(null);
+        onSuccess?.();
+        await loadPaymentHistory();
+      } else {
+        toast.error(res.message);
+      }
+    } catch {
+      toast.error('Chưa rõ phiếu chi đã được xóa hay chưa. Hãy tải lại trang để kiểm tra trước khi thử lại.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -493,12 +503,13 @@ export function SupplierPaymentModal({
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDeletePayment(p.id)}
+                              onClick={() => setDeleteTarget(p)}
                               title="Xóa phiếu chi này"
+                              aria-label="Xóa phiếu chi này"
                               style={{
                                 border: 'none',
-                                background: '#fef2f2',
-                                color: '#dc2626',
+                                background: 'var(--danger-soft)',
+                                color: 'var(--danger)',
                                 padding: '4px 6px',
                                 borderRadius: 4,
                                 cursor: 'pointer',
@@ -517,6 +528,16 @@ export function SupplierPaymentModal({
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeletePayment}
+        title="Xóa phiếu chi"
+        message={<>Xóa phiếu chi <strong>{fmt(Number(deleteTarget?.amount ?? 0))} ₫</strong>? Khoản tiền sẽ được cộng lại vào công nợ nhà cung cấp.</>}
+        confirmText="Xóa phiếu chi"
+        danger
+        loading={deleting}
+      />
     </Modal>
   );
 }

@@ -1,6 +1,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { cn, initials } from '@/lib/utils';
+import { PriceInput } from './price-input';
+import { SearchableSelect } from './searchable-select';
 
 /* ── Button ─────────────────────────────────────────────── */
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'soft' | 'danger' | 'danger-soft';
@@ -64,13 +66,53 @@ export function Field({
 }: {
   label?: string; required?: boolean; hint?: string; error?: string; className?: string; children: React.ReactNode;
 }) {
+  const uid = React.useId();
+  const labelId = `${uid}-label`;
+  const noteId = `${uid}-note`;
+  const items = React.Children.toArray(children);
+  const controls = items.filter(isFormControl);
+  const control = controls.length === 1 ? controls[0] : null;
+  const controlId = control?.props.id ?? uid;
+  const describedBy = [control?.props['aria-describedby'], (error || hint) && noteId].filter(Boolean).join(' ') || undefined;
+  const labelClass = cn('label', required && 'label-required');
+
+  // Một ô nhập: nối nhãn và lỗi với đúng ô đó. Nhiều ô hoặc khối tuỳ biến: đặt tên cho cả nhóm.
+  const content = control
+    ? items.map((item) => item === control
+      ? React.cloneElement(control, {
+        id: controlId,
+        'aria-labelledby': control.props['aria-labelledby'] ?? (label && !control.props['aria-label'] ? labelId : undefined),
+        'aria-describedby': describedBy,
+        'aria-invalid': control.props['aria-invalid'] ?? (error ? true : undefined),
+        'aria-required': control.props['aria-required'] ?? (required || undefined),
+      })
+      : item)
+    : children;
+
   return (
-    <div className={cn('field', className)}>
-      {label && <label className={cn('label', required && 'label-required')}>{label}</label>}
-      {children}
-      {error ? <span className="error-text">{error}</span> : hint ? <span className="hint">{hint}</span> : null}
+    <div
+      className={cn('field', className)}
+      {...(!control && label ? { role: 'group', 'aria-labelledby': labelId, 'aria-describedby': describedBy } : null)}
+    >
+      {label && (control
+        ? <label id={labelId} htmlFor={controlId} className={labelClass}>{label}</label>
+        : <span id={labelId} className={labelClass}>{label}</span>)}
+      {content}
+      {error
+        ? <span id={noteId} role="alert" className="error-text">{error}</span>
+        : hint ? <span id={noteId} className="hint">{hint}</span> : null}
     </div>
   );
+}
+
+type ControlProps = React.AriaAttributes & { id?: string };
+
+function isFormControl(node: React.ReactNode): node is React.ReactElement<ControlProps> {
+  if (!React.isValidElement(node)) return false;
+  const type: unknown = node.type;
+  if (type === 'input') return (node.props as { type?: string }).type !== 'hidden';
+  return type === 'select' || type === 'textarea' || type === Input || type === Select
+    || type === Textarea || type === PriceInput || type === SearchableSelect;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; sizeSm?: boolean }>(
@@ -137,6 +179,15 @@ export function Badge({
   return <span className={cn('badge', tone !== 'neutral' && `badge-${tone}`, dot && 'badge-dot', className)} style={style} {...props} />;
 }
 
+/** Nhãn trạng thái lấy từ một bảng định nghĩa chung. Mã lạ thì hiện đúng mã, không đoán sang trạng thái khác. */
+export function StatusBadge({ map, value }: {
+  map: Record<string, { label: string; badgeTone?: BadgeTone }>; value?: string | null;
+}) {
+  if (!value) return <>—</>;
+  const def = Object.hasOwn(map, value) ? map[value] : undefined;
+  return <Badge tone={def?.badgeTone ?? 'neutral'}>{def?.label ?? value}</Badge>;
+}
+
 /* ── Avatar ─────────────────────────────────────────────── */
 export function Avatar({
   name, src, size = 'md', className,
@@ -163,6 +214,31 @@ export function EmptyState({
       {action}
     </div>
   );
+}
+
+/** Trạng thái của phần tải ở trình duyệt. Lỗi luôn hiện là lỗi, không hiện thành "không có dữ liệu". */
+export function AsyncState({
+  loading, error, onRetry, empty, emptyState, children,
+}: {
+  loading: boolean; error?: string | null; onRetry?: () => void;
+  empty?: boolean; emptyState?: React.ReactNode; children: React.ReactNode;
+}) {
+  if (error) {
+    return (
+      <div role="alert" className="empty-state">
+        <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>{error}</div>
+        {onRetry && <Button size="sm" onClick={onRetry}>Thử lại</Button>}
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <div className="stack" style={{ gap: 8 }} role="status" aria-label="Đang tải">
+        {[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 36 }} />)}
+      </div>
+    );
+  }
+  return <>{empty ? emptyState : children}</>;
 }
 
 export function Progress({ value, tone }: { value: number; tone?: string }) {

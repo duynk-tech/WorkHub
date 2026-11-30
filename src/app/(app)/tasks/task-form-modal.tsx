@@ -91,15 +91,17 @@ export function TaskFormModal({
     }));
   };
 
+  const [templateName, setTemplateName] = useState<string | null>(null);
+
   const saveAsTemplate = () => {
-    const name = window.prompt('Tên mẫu công việc', form.title)?.trim();
-    if (!name) return;
+    const name = templateName?.trim();
+    if (!name || pending) return;
     startTransition(async () => {
       const res = await saveTaskTemplateAction({
         name, title: form.title, description: form.description, priority: form.priority as 'MEDIUM',
         estimateHours: form.estimateHours ? Number(form.estimateHours) : null, checklist: form.checklist, tags: form.tags,
       });
-      if (res.ok) { toast.success(res.message); listTaskTemplatesAction().then(setTemplates).catch(() => {}); }
+      if (res.ok) { toast.success(res.message); setTemplateName(null); listTaskTemplatesAction().then(setTemplates).catch(() => {}); }
       else toast.error(res.message);
     });
   };
@@ -133,7 +135,7 @@ export function TaskFormModal({
       footer={
         <>
           {form.title.trim() && (
-            <Button variant="ghost" onClick={saveAsTemplate} disabled={pending} style={{ marginRight: 'auto' }} title="Lưu tiêu đề, mô tả, ưu tiên và checklist để lần sau tạo nhanh">
+            <Button variant="ghost" onClick={() => setTemplateName(form.title)} disabled={pending} style={{ marginRight: 'auto' }} title="Lưu tiêu đề, mô tả, ưu tiên và checklist để lần sau tạo nhanh">
               <LayoutTemplate /> Lưu thành mẫu
             </Button>
           )}
@@ -305,6 +307,29 @@ export function TaskFormModal({
           </div>
         </Field>
       </div>
+
+      <Modal
+        open={templateName !== null}
+        onClose={() => { if (!pending) setTemplateName(null); }}
+        closeOnOverlay={false}
+        title="Lưu thành mẫu công việc"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setTemplateName(null)} disabled={pending}>Hủy</Button>
+            <Button variant="primary" onClick={saveAsTemplate} loading={pending} disabled={!templateName?.trim()}>Lưu mẫu</Button>
+          </>
+        }
+      >
+        <Field label="Tên mẫu" required>
+          <Input
+            value={templateName ?? ''}
+            onChange={(e) => setTemplateName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); saveAsTemplate(); }
+            }}
+          />
+        </Field>
+      </Modal>
     </Modal>
   );
 }

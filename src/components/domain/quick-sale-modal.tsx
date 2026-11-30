@@ -18,6 +18,9 @@ export function QuickSaleModal({ onClose, onSuccess }: { onClose: () => void; on
   return <CustomerOrderModal open onClose={onClose} customerId={0} customerName="Khách lẻ / Vãng lai"
     spareParts={catalog.items.map(p => ({ ...p, totalStock: p.stocks.find(s => s.warehouseId === warehouseId)?.quantity ?? 0 }))}
     quickSale={{
+      snapshot: JSON.stringify([warehouseId, method, cashPart]),
+      // Đóng lúc này sẽ mất mã giao dịch, thanh toán lại có thể bị ghi hai lần
+      awaitingResult: Boolean(pending),
       controls: <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Field label="Kho xuất"><Select disabled={!!pending} value={warehouseId} onChange={e => setWarehouse(Number(e.target.value))}>{catalog.warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</Select></Field>
         <Field label="Thanh toán"><Select disabled={!!pending} value={method} onChange={e => setMethod(e.target.value)}><option value="CASH">Tiền mặt</option><option value="TRANSFER">Chuyển khoản</option><option value="MIXED">Tiền mặt + chuyển khoản</option></Select></Field>

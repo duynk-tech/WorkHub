@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useId, useLayoutEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,9 @@ export interface SearchableSelectOption {
   [key: string]: any;
 }
 
-export interface SearchableSelectProps {
+export interface SearchableSelectProps extends Pick<React.AriaAttributes,
+  'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid' | 'aria-required'> {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   options: SearchableSelectOption[];
@@ -59,7 +61,11 @@ export function SearchableSelect({
   sizeSm = false,
   triggerStyle,
   popoverMinWidth,
+  id,
+  ...aria
 }: SearchableSelectProps) {
+  const listId = useId();
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -100,6 +106,47 @@ export function SearchableSelect({
     }
     return groups;
   }, [filteredOptions]);
+
+  /** Danh sách theo đúng thứ tự đang hiển thị, dùng cho phím mũi tên. */
+  const flatOptions = useMemo(() => groupedOptions.flatMap((g) => g.items), [groupedOptions]);
+  const optionId = (index: number) => `${listId}-${index}`;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selected = searchQuery ? -1 : flatOptions.findIndex((o) => o.value === value);
+    setActiveIndex(Math.max(0, selected));
+  }, [isOpen, searchQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (isOpen && pos) document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, isOpen, pos, listId]);
+
+  const closeAndRefocus = () => {
+    setIsOpen(false);
+    setSearchQuery('');
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const choose = (opt: SearchableSelectOption) => {
+    onChange(opt.value);
+    closeAndRefocus();
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return; // đang gõ dấu tiếng Việt
+    if (e.key === 'Tab') { closeAndRefocus(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const opt = flatOptions[activeIndex];
+      if (opt) choose(opt);
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (!flatOptions.length) return;
+    const step = e.key === 'ArrowDown' ? 1 : -1;
+    setActiveIndex((i) => (i + step + flatOptions.length) % flatOptions.length);
+  };
 
   // Click outside listener
   useEffect(() => {
@@ -173,8 +220,7 @@ export function SearchableSelect({
       // Chỉ đóng dropdown, không để Escape lọt ra ngoài làm đóng luôn modal cha
       e.stopPropagation();
       e.nativeEvent.stopImmediatePropagation();
-      setIsOpen(false);
-      setSearchQuery('');
+      closeAndRefocus();
     }
   };
 
@@ -188,13 +234,23 @@ export function SearchableSelect({
       {/* Trigger Button */}
       <div
         ref={triggerRef}
-        role="button"
+        id={id}
+        {...aria}
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen && pos ? listId : undefined}
+        aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
         onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
+          if (e.target !== e.currentTarget || disabled) return;
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault();
+            setIsOpen(true);
+          } else if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             setIsOpen(!isOpen);
           }
@@ -226,10 +282,17 @@ export function SearchableSelect({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-          {allowClear && selectedOption && selectedOption.value && (
+          {allowClear && !disabled && selectedOption && selectedOption.value && (
             <span
               role="button"
               tabIndex={0}
+              aria-label="Xóa lựa chọn"
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                e.stopPropagation();
+                onChange('');
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 onChange('');
@@ -295,6 +358,11 @@ export function SearchableSelect({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              role="searchbox"
+              aria-label={searchPlaceholder}
+              aria-controls={listId}
+              aria-activedescendant={flatOptions.length ? optionId(activeIndex) : undefined}
               placeholder={searchPlaceholder}
               style={{
                 width: '100%',
@@ -319,6 +387,8 @@ export function SearchableSelect({
 
           {/* Options List */}
           <div
+            id={listId}
+            role="listbox"
             style={{
               maxHeight: Math.max(120, pos.maxHeight - 46),
               overflowY: 'auto',
@@ -355,17 +425,17 @@ export function SearchableSelect({
                   )}
                   {group.items.map((opt) => {
                     const isSelected = opt.value === value;
+                    const index = flatOptions.indexOf(opt);
+                    const isActive = index === activeIndex;
 
                     return (
                   <div
                     key={opt.value}
+                    id={optionId(index)}
                     role="option"
+                    onMouseMove={() => { if (!isActive) setActiveIndex(index); }}
                     aria-selected={isSelected}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setIsOpen(false);
-                      setSearchQuery('');
-                    }}
+                    onClick={() => choose(opt)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -377,12 +447,12 @@ export function SearchableSelect({
                       cursor: 'pointer',
                       background: isSelected
                         ? 'var(--brand-soft)'
-                        : 'transparent',
+                        : isActive ? 'var(--surface-hover)' : 'transparent',
+                      boxShadow: isActive ? 'inset 2px 0 0 var(--brand)' : 'none',
                       color: isSelected ? 'var(--brand)' : 'var(--text-strong)',
                       fontWeight: isSelected ? 600 : 400,
                       transition: 'background 0.12s ease',
                     }}
-                    className={isSelected ? '' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
                       {opt.icon && (

@@ -3,7 +3,7 @@ import { nextCode, withFreshCode } from '@/server/lib/code-sequence';
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '@prisma/client';
 import { nextSequentialCode } from '@/lib/code-sequence';
-import { cachedSettings, getSetting, setSetting } from '@/server/modules/settings/service';
+import { cachedSettings, getSetting, setSetting, withStrictSettings } from '@/server/modules/settings/service';
 import { isEquipmentCategory } from './types';
 import type {
   SaveSparePartInput,
@@ -947,23 +947,20 @@ export const DEFAULT_PRICING_CONFIG: SparePartPricingConfig = {
   defaultQuotationNotes: 'Linh kiện chính hãng nhập khẩu nguyên chiếc từ nhà sản xuất.',
 };
 
-/** Đọc cấu hình chính sách giá & margin phụ tùng */
+/**
+ * Đọc cấu hình chính sách giá & margin phụ tùng. Giá mặc định chỉ dùng khi chưa từng cấu hình;
+ * không đọc được thì báo lỗi, vì kết quả được dùng để tính và ghi giá thật.
+ */
 export async function getSparePartPricingConfig(): Promise<SparePartPricingConfig> {
-  try {
-    // Đọc ở mọi màn bán/mua/kho: cache theo tag settings, lưu cấu hình là tự xoá
-    const raw = await cachedSettings('spare-parts-pricing', () =>
-      getSetting<SparePartPricingConfig | null>('spare_parts_pricing_config', null),
-    );
-    if (!raw) return DEFAULT_PRICING_CONFIG;
-    const parsed = SparePartPricingConfigSchema.safeParse(raw);
-    if (parsed.success) {
-      return parsed.data;
-    }
-    return DEFAULT_PRICING_CONFIG;
-  } catch (err) {
-    console.error('[getSparePartPricingConfig error]:', err);
-    return DEFAULT_PRICING_CONFIG;
-  }
+  // Đọc ở mọi màn bán/mua/kho: cache theo tag settings, lưu cấu hình là tự xoá
+  const raw = await cachedSettings('spare-parts-pricing', () =>
+    withStrictSettings(() => getSetting<SparePartPricingConfig | null>('spare_parts_pricing_config', null)),
+  );
+  if (!raw) return DEFAULT_PRICING_CONFIG;
+  const parsed = SparePartPricingConfigSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  console.error('[getSparePartPricingConfig] cấu hình không hợp lệ:', parsed.error.issues);
+  return DEFAULT_PRICING_CONFIG;
 }
 
 /** Lưu cấu hình chính sách giá & margin phụ tùng */
