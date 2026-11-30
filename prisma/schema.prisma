@@ -167,6 +167,36 @@ model User {
   dashboardBoards    DashboardBoard[]
   pushSubscriptions  PushSubscription[]
   savedViews         SavedView[]
+  sessions           UserSession[]
+}
+
+/// Phiên đăng nhập. Chỉ lưu bản băm của token trong cookie.
+model UserSession {
+  id                String    @id @default(uuid()) @db.VarChar(36)
+  userId            Int
+  tokenHash         String    @unique @db.VarChar(64)
+  /// Băm của passwordHash lúc đăng nhập: đổi mật khẩu thì phiên cũ hết hiệu lực
+  credentialVersion String    @db.VarChar(64)
+  createdAt         DateTime  @default(now())
+  lastActiveAt      DateTime  @default(now())
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  ip                String?   @db.VarChar(64)
+  userAgent         String?   @db.VarChar(255)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+/// Bộ đếm lượt thử (đăng nhập…). `key` là bản băm, không chứa tên đăng nhập hay IP.
+model AuthThrottle {
+  key     String   @id @db.VarChar(64)
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model DashboardBoard {

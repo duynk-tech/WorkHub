@@ -204,7 +204,7 @@ export function InstallWizard({
                     <Field label="Email">
                       <Input type="email" value={form.adminEmail} onChange={(e) => setForm((f) => ({ ...f, adminEmail: e.target.value }))} />
                     </Field>
-                    <Field label="Mật khẩu" required hint="Tối thiểu 8 ký tự, gồm chữ và số">
+                    <Field label="Mật khẩu" required hint="Tối thiểu 12 ký tự, gồm chữ và số">
                       <Input type="password" value={form.adminPassword} onChange={(e) => setForm((f) => ({ ...f, adminPassword: e.target.value }))} />
                     </Field>
                     <Field label="Xác nhận mật khẩu" required>

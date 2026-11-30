@@ -22,6 +22,7 @@ import { EMPLOYMENT_TYPE } from '@/lib/enums';
 import { changePasswordAction, type ActionState } from '@/server/modules/auth/actions';
 import { requestZaloLinkCodeAction, unlinkZaloAction } from '@/server/modules/settings/actions';
 import { linkGoogleAction, unlinkGoogleAction } from '@/server/auth/google/actions';
+import { SessionList, type SessionRow } from '@/components/domain/session-list';
 import { NotificationSettings } from '@/components/domain/notification-settings';
 import type { NotifyPrefs } from '@/server/modules/notify/prefs';
 import {
@@ -37,6 +38,7 @@ interface ProfileScreenProps {
   balance: { remaining: number; used: number; pending: number; year: number };
   stats: { openTasks: number; doneTasks: number; approvedLeaves: number };
   zaloLinked: boolean;
+  sessions: SessionRow[];
   google?: { enabled: boolean; email: string | null; result?: string };
   notify?: { prefs: NotifyPrefs; vapidKey: string | null; emailReady: boolean; hasEmail: boolean };
 }
@@ -47,6 +49,7 @@ export function ProfileScreen({
   balance,
   stats,
   zaloLinked,
+  sessions,
   google,
   notify,
 }: ProfileScreenProps) {
@@ -685,6 +688,7 @@ export function ProfileScreen({
           {notify && (
             <NotificationSettings initialPrefs={notify.prefs} vapidKey={notify.vapidKey} emailReady={notify.emailReady} hasEmail={notify.hasEmail} />
           )}
+          <SessionList sessions={sessions} />
           {/* Card: Liên kết Zalo Bot */}
           <Card>
             <CardHeader style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -892,7 +896,7 @@ export function ProfileScreen({
                   </div>
                 </Field>
 
-                <Field label="Mật khẩu mới" required hint="Tối thiểu 8 ký tự, gồm cả chữ và số">
+                <Field label="Mật khẩu mới" required hint="Tối thiểu 12 ký tự, gồm cả chữ và số">
                   <div style={{ position: 'relative' }}>
                     <Input
                       type={showNewPw ? 'text' : 'password'}

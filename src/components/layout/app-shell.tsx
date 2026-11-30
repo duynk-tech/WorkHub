@@ -96,6 +96,8 @@ export function AppShell({
   );
 }
 
+/** Khớp PASSIVE_HEADER ở session-policy: tự cập nhật chuông không tính là đang thao tác. */
+const PASSIVE_HEADER = 'x-workhub-passive';
 type LiveState = { badges: Record<string, number>; notifications: TopbarNotification[]; unreadCount: number };
 const LIVE_INTERVAL_MS = 30_000;
 
@@ -122,7 +124,7 @@ function useLiveShell(initial: LiveState): LiveState {
     const tick = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const res = await fetch('/api/notifications/live', { cache: 'no-store' });
+        const res = await fetch('/api/notifications/live', { cache: 'no-store', headers: { [PASSIVE_HEADER]: '1' } });
         if (!res.ok) return;
         const data = (await res.json()) as LiveState;
         const notifications = data.notifications.map((n) => ({

@@ -1,3 +1,4 @@
+import { purgeAuthRecords } from '@/server/auth/session-store';
 import { prisma } from '@/lib/prisma';
 import { notify } from '@/server/modules/notify/service';
 import { processOutbox } from '@/server/modules/notify/zalo';
@@ -261,6 +262,7 @@ export async function jobProcessOutbox(): Promise<JobResult> {
 /** Ghi dấu heartbeat vào bảng SystemSetting để giữ Supabase Free luôn hoạt động (không bị pause). */
 export async function jobKeepAlive(): Promise<JobResult> {
   const now = new Date();
+  await purgeAuthRecords(now);
   const key = 'system.keepalive';
   const prev = await prisma.systemSetting.findUnique({ where: { key }, select: { valueJson: true } });
   const prevCount =

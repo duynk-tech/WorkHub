@@ -4,7 +4,8 @@ import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import type { DataScope } from '@prisma/client';
 import { loadUserContext } from './user-context';
-import { readSessionCookie } from './session';
+import { readSessionCookie, touchSession } from './session';
+import { isPrivileged, isSessionExpired } from './session-policy';
 
 export interface AuthContext {
   userId: number;
@@ -38,7 +39,9 @@ const loadSession = cache(async () => {
   if (!loaded) return null;
   if (session.credentialVersion !== sha256(loaded.passwordHash)) return null;
   if (loaded.lockedUntil && loaded.lockedUntil > new Date()) return null;
-  return loaded;
+  if (isSessionExpired(session, isPrivileged(loaded.ctx))) return null;
+  await touchSession(session);
+  return { ...loaded, sessionId: session.id };
 });
 
 /**
@@ -66,6 +69,11 @@ export async function requireAuthForPasswordChange(): Promise<{ ctx: AuthContext
 /** Đang bị bắt đổi mật khẩu: các trang công khai (đăng nhập, ủy quyền) dùng để chuyển đúng chỗ. */
 export async function isPasswordChangePending(): Promise<boolean> {
   return Boolean((await loadSession())?.mustChangePassword);
+}
+
+/** Mã phiên đang dùng (chỉ khi đã đăng nhập hợp lệ). */
+export async function currentSessionId(): Promise<string | null> {
+  return (await loadSession())?.sessionId ?? null;
 }
 
 export function can(ctx: AuthContext | null, code: string): boolean {

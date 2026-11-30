@@ -10,6 +10,7 @@ import { saveEmployeeAs, type EmployeeInput } from './employee-service';
 import {
   PrivilegeError, assertAdminRemains, assertCanGrantRoles, assertCanManageUser, loadActorScope, privilegeMessage, withPrivilegeLock,
 } from '@/server/auth/privilege';
+import { revokeUserSessions } from '@/server/auth/session-store';
 import { writeAudit } from '@/server/lib/audit';
 
 export interface Result { ok: boolean; message: string }
@@ -58,7 +59,7 @@ export async function saveEmployeeAction(id: number | null, raw: unknown): Promi
 const accountSchema = z.object({
   employeeId: z.number().int(),
   username: z.string().min(3, 'Tên đăng nhập tối thiểu 3 ký tự').max(64).regex(/^[a-zA-Z0-9._-]+$/, 'Tên đăng nhập chỉ gồm chữ, số và . _ -'),
-  password: z.string().min(8, 'Mật khẩu tối thiểu 8 ký tự'),
+  password: z.string().min(12, 'Mật khẩu tối thiểu 12 ký tự'),
   roleIds: z.array(z.number().int()).min(1, 'Chọn ít nhất một vai trò'),
   mustChangePassword: z.boolean().default(true),
 });
@@ -116,6 +117,8 @@ export async function updateAccountRolesAction(userId: number, roleIds: number[]
       await tx.userRole.deleteMany({ where: { userId } });
       await tx.userRole.createMany({ data: Array.from(new Set(roleIds)).map((roleId) => ({ userId, roleId })) });
       await assertAdminRemains(tx);
+      // Đổi quyền thì đăng nhập lại; giữ phiên của chính người đang thao tác
+      if (userId !== ctx.userId) await revokeUserSessions(userId, tx);
       await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'UPDATE_ROLES', diff: { before, roleIds } as never }, tx);
     });
   } catch (e) {
@@ -136,6 +139,8 @@ export async function toggleAccountActiveAction(userId: number, isActive: boolea
       await assertCanManageUser(tx, ctx, scope, userId);
       await tx.user.update({ where: { id: userId }, data: { isActive, failedAttempts: 0, lockedUntil: null } });
       await assertAdminRemains(tx);
+      // Thu hồi luôn, để phiên cũ không sống lại khi mở lại tài khoản
+      if (!isActive) await revokeUserSessions(userId, tx);
       await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: isActive ? 'ENABLE' : 'DISABLE' }, tx);
     });
   } catch (e) {
@@ -163,6 +168,7 @@ export async function resetPasswordAction(userId: number, newPassword: string): 
         where: { id: userId },
         data: { passwordHash, mustChangePassword: true, failedAttempts: 0, lockedUntil: null },
       });
+      await revokeUserSessions(userId, tx);
       await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'RESET_PASSWORD' }, tx);
     });
   } catch (e) {

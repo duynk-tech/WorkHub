@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/client-ip';
 import { NextResponse, type NextRequest } from 'next/server';
 import { authenticateMcp, logMcpCall, type McpIdentity } from '@/server/mcp/auth';
 import { MCP_TOOLS, TOOLS_BY_NAME, checkToolAccess, hasToolPermission } from '@/server/mcp/tools';
@@ -135,7 +136,7 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp(req.headers);
   const auth = await authenticateMcp(req.headers.get('authorization'), ip);
   const appUrl = getAppUrl(req);
 

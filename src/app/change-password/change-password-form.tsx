@@ -6,7 +6,7 @@ import { changePasswordAction, type ActionState } from '@/server/modules/auth/ac
 
 const FIELDS = [
   { name: 'currentPassword', label: 'Mật khẩu hiện tại', autoComplete: 'current-password' },
-  { name: 'newPassword', label: 'Mật khẩu mới (ít nhất 8 ký tự, có chữ và số)', autoComplete: 'new-password' },
+  { name: 'newPassword', label: 'Mật khẩu mới (ít nhất 12 ký tự, có chữ và số)', autoComplete: 'new-password' },
   { name: 'confirmPassword', label: 'Nhập lại mật khẩu mới', autoComplete: 'new-password' },
 ];
 

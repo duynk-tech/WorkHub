@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/client-ip';
 import { NextResponse, type NextRequest } from 'next/server';
 import { authenticateMcp, logMcpCall } from '@/server/mcp/auth';
 import { TOOLS_BY_NAME, checkToolAccess } from '@/server/mcp/tools';
@@ -21,7 +22,7 @@ export async function POST(
   context: { params: Promise<{ name: string }> }
 ) {
   const { name } = await context.params;
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp(req.headers);
   const auth = await authenticateMcp(req.headers.get('authorization'), ip);
 
   if (!auth.ok) {
@@ -90,7 +91,7 @@ export async function GET(
   context: { params: Promise<{ name: string }> }
 ) {
   const { name } = await context.params;
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp(req.headers);
   const auth = await authenticateMcp(req.headers.get('authorization'), ip);
 
   if (!auth.ok) {

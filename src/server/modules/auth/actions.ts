@@ -5,19 +5,23 @@ import { sha256 } from '@/lib/crypto';
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, hashPassword, checkPasswordStrength } from '@/server/auth/password';
 import { createSessionCookie, destroySessionCookie } from '@/server/auth/session';
-import { getAuthContext, requireAuthForPasswordChange } from '@/server/auth/context';
+import { revokeUserSessions } from '@/server/auth/session-store';
+import { loginRules, refundAttempt, takeAttempt } from '@/server/auth/throttle';
+import { clientIp, trustedClientIp } from '@/lib/client-ip';
+import { currentSessionId, getAuthContext, requireAuth, requireAuthForPasswordChange } from '@/server/auth/context';
 import { writeAudit } from '@/server/lib/audit';
 
-const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 10;
+/** Băm giả để tài khoản không tồn tại cũng mất thời gian kiểm tra như tài khoản thật. */
+const DUMMY_HASH = '$2b$11$C6UzMDM.H6dfI/f/IKcEeO7ZBnGmF0Kxv7nZr1v8q9yYvG7m3bYxS';
 
 const loginSchema = z.object({
-  username: z.string().min(1, 'Nhập tên đăng nhập'),
-  password: z.string().min(1, 'Nhập mật khẩu'),
+  username: z.string().min(1, 'Nhập tên đăng nhập').max(191, 'Tên đăng nhập quá dài'),
+  password: z.string().min(1, 'Nhập mật khẩu').max(200, 'Mật khẩu quá dài'),
 });
 
 export interface ActionState {
@@ -36,6 +40,10 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 
   const { username, password } = parsed.data;
   const input = username.trim();
+  const hdrs = await headers();
+  const ip = clientIp(hdrs);
+  const userAgent = hdrs.get('user-agent')?.slice(0, 250) ?? null;
+
   const user = await prisma.user.findFirst({
     where: {
       OR: [
@@ -48,34 +56,23 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   });
 
   const genericError = 'Tên đăng nhập hoặc mật khẩu không đúng';
-  if (!user) return { error: genericError };
 
-  if (user.lockedUntil && user.lockedUntil > new Date()) {
-    const mins = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
-    return { error: `Tài khoản đang tạm khóa, thử lại sau ${mins} phút` };
-  }
+  // Tên đăng nhập, mã nhân viên và email của một người dùng chung một bộ đếm. Tài khoản không tồn tại
+  // cũng bị đếm và báo y hệt. Phải trừ lượt TRƯỚC khi kiểm tra mật khẩu.
+  const rules = loginRules(user ? `id:${user.id}` : `name:${input}`, trustedClientIp(hdrs));
+  const attempt = await takeAttempt(rules);
+  if (!attempt.ok) return { error: `Bạn đã thử quá nhiều lần, hãy thử lại sau ${Math.ceil(attempt.retryAfterSec / 60)} phút` };
 
-  const ok = await verifyPassword(password, user.passwordHash);
-  if (!ok) {
-    const attempts = user.failedAttempts + 1;
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        failedAttempts: attempts,
-        lockedUntil: attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MINUTES * 60000) : null,
-      },
-    });
-    if (attempts >= MAX_ATTEMPTS) {
-      return { error: `Sai quá ${MAX_ATTEMPTS} lần, tài khoản bị khóa ${LOCK_MINUTES} phút` };
-    }
+  const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  const locked = Boolean(user?.lockedUntil && user.lockedUntil > new Date());
+  if (!user || !passwordOk || locked) {
+    // Không ghi nội dung người dùng gõ: họ có thể gõ nhầm mật khẩu vào ô tên đăng nhập
+    await writeAudit({ entityType: 'User', entityId: user?.id ?? null, action: 'LOGIN_FAILED', ip, userAgent });
     return { error: genericError };
   }
 
   if (!user.isActive) return { error: 'Tài khoản đã bị vô hiệu hóa' };
   if (user.employee.status === 'RESIGNED') return { error: 'Nhân sự đã nghỉ việc, không thể đăng nhập' };
-
-  const hdrs = await headers();
-  const ip = hdrs.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
 
   await prisma.user.update({
     where: { id: user.id },
@@ -84,9 +81,10 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 
   await writeAudit({
       actorId: user.id, entityType: 'User', entityId: String(user.id), action: 'LOGIN',
-      ip, userAgent: hdrs.get('user-agent')?.slice(0, 250) ?? null,
+      ip, userAgent,
     });
 
+  await refundAttempt(rules);
   await createSessionCookie({ userId: user.id, username: user.username, credentialVersion: sha256(user.passwordHash) });
 
   const next = String(formData.get('next') ?? '/dashboard');
@@ -107,7 +105,7 @@ export async function logoutAction() {
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Nhập mật khẩu hiện tại'),
-  newPassword: z.string().min(8, 'Mật khẩu mới tối thiểu 8 ký tự'),
+  newPassword: z.string().min(12, 'Mật khẩu mới tối thiểu 12 ký tự').max(200, 'Mật khẩu quá dài'),
   confirmPassword: z.string(),
 });
 
@@ -143,6 +141,7 @@ export async function changePasswordAction(_prev: ActionState, formData: FormDat
   });
   if (!updated.count) return { error: 'Mật khẩu vừa được thay đổi ở nơi khác, hãy đăng nhập lại' };
 
+  await revokeUserSessions(user.id);
   await writeAudit({ actorId: user.id, entityType: 'User', entityId: String(user.id), action: 'CHANGE_PASSWORD', diff: { forced: mustChangePassword } });
 
   // Mọi phiên cũ (gồm cả phiên này) mất hiệu lực theo mật khẩu cũ; cấp phiên mới cho thiết bị đang dùng
@@ -150,4 +149,26 @@ export async function changePasswordAction(_prev: ActionState, formData: FormDat
   if (mustChangePassword) redirect('/dashboard');
 
   return { success: 'Đã đổi mật khẩu thành công' };
+}
+
+/** Thu hồi một thiết bị của chính mình. */
+export async function revokeSessionAction(id: string): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireAuth();
+  if (typeof id !== 'string' || id === await currentSessionId()) return { ok: false, message: 'Hãy dùng nút Đăng xuất cho thiết bị này' };
+  const { count } = await prisma.userSession.updateMany({ where: { id, userId: ctx.userId, revokedAt: null }, data: { revokedAt: new Date() } });
+  if (!count) return { ok: false, message: 'Phiên này đã kết thúc' };
+  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: ctx.userId, action: 'REVOKE_SESSION' });
+  revalidatePath('/profile');
+  return { ok: true, message: 'Đã đăng xuất thiết bị' };
+}
+
+/** Đăng xuất mọi thiết bị khác, giữ thiết bị đang dùng. */
+export async function revokeOtherSessionsAction(): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireAuth();
+  const current = await currentSessionId();
+  if (!current) return { ok: false, message: 'Phiên đăng nhập đã kết thúc' };
+  const { count } = await revokeUserSessions(ctx.userId, prisma, current);
+  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: ctx.userId, action: 'REVOKE_OTHER_SESSIONS', diff: { count } });
+  revalidatePath('/profile');
+  return { ok: true, message: count ? `Đã đăng xuất ${count} phiên khác` : 'Không có phiên nào khác' };
 }

@@ -345,8 +345,8 @@ export function AccountScreen({ users, roles, currentUserId, canManage, canReset
           </>
         }
       >
-        <Field label="Mật khẩu mới" required hint="Tối thiểu 8 ký tự, gồm chữ và số">
-          <Input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Ít nhất 8 ký tự, có chữ và số" />
+        <Field label="Mật khẩu mới" required hint="Tối thiểu 12 ký tự, gồm chữ và số">
+          <Input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Ít nhất 12 ký tự, có chữ và số" />
         </Field>
       </Modal>
     </div>

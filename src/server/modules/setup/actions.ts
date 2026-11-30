@@ -1,5 +1,6 @@
 'use server';
 
+import { clientIp } from '@/lib/client-ip';
 import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { sha256 } from '@/lib/crypto';
@@ -94,7 +95,7 @@ export async function runInstallAction(payload: InstallPayload): Promise<Install
     });
 
     const hdrs = await headers();
-    const ip = hdrs.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+    const ip = clientIp(hdrs);
 
     const user = await prisma.user.create({
       data: {
