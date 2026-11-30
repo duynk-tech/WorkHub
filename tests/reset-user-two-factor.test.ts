@@ -62,7 +62,7 @@ describe('quản trị viên gỡ xác thực 2 lớp cho người khác', () =>
     expect(h.codesDelete).toHaveBeenCalledWith({ where: { userId: 7 } });
     expect(h.revoke).toHaveBeenCalledWith(7, expect.anything());
     expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ actorId: 1, entityId: '7', action: 'RESET_2FA' }), expect.anything());
-    expect(h.notify).toHaveBeenCalledWith(expect.objectContaining({ templateCode: 'TWO_FACTOR_RESET', employeeIds: [70], linkPath: '/profile' }));
+    expect(h.notify).toHaveBeenCalledWith(expect.objectContaining({ templateCode: 'TWO_FACTOR_RESET', employeeIds: [70], linkPath: '/profile?tab=security' }));
   });
 
   it('gửi thông báo lỗi vẫn báo gỡ thành công (thao tác đã xong)', async () => {

@@ -219,7 +219,7 @@ export async function resetUserTwoFactorAction(userId: number, actorPassword: st
       templateCode: 'TWO_FACTOR_RESET',
       employeeIds: [target.employeeId],
       vars: { actor: ctx.fullName, username: target.username, time: new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(new Date()) },
-      linkPath: '/profile',
+      linkPath: '/profile?tab=security',
     });
   } catch (e) {
     console.error('[2fa-reset] không gửi được thông báo:', e);

@@ -48,11 +48,11 @@ export async function sendTestNotificationAction(): Promise<Result> {
   const branding = await getAppBranding();
   const title = 'Thông báo thử';
   const body = `Nếu bạn thấy tin này thì kênh thông báo của ${branding.name} đã hoạt động.`;
-  await prisma.inAppNotification.create({ data: { userId: ctx.userId, title, body, linkUrl: '/profile' } });
+  await prisma.inAppNotification.create({ data: { userId: ctx.userId, title, body, linkUrl: '/profile?tab=notifications' } });
 
   const parts = ['trong ứng dụng'];
   if (isPushConfigured()) {
-    const n = await sendPushToUsers([ctx.userId], { title, body, url: '/profile', tag: 'test' });
+    const n = await sendPushToUsers([ctx.userId], { title, body, url: '/profile?tab=notifications', tag: 'test' });
     parts.push(n > 0 ? `đẩy tới ${n} thiết bị` : 'đẩy: chưa có thiết bị nào bật');
   }
   if (isEmailConfigured()) {
@@ -69,4 +69,25 @@ export async function sendTestNotificationAction(): Promise<Result> {
     }
   }
   return { ok: true, message: `Đã gửi ${parts.join(', ')}` };
+}
+
+/** Đánh dấu một thông báo của chính mình là đã đọc. Thông báo của người khác thì bỏ qua. */
+export async function markNotificationReadAction(id: number): Promise<Result> {
+  const ctx = await requireAuth();
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, message: 'Thông báo không hợp lệ' };
+  await prisma.inAppNotification.updateMany({
+    where: { id, userId: ctx.userId, readAt: null },
+    data: { readAt: new Date() },
+  });
+  return { ok: true, message: 'Đã đánh dấu đã đọc' };
+}
+
+/** Đánh dấu mọi thông báo chưa đọc của chính mình là đã đọc. */
+export async function markAllNotificationsReadAction(): Promise<Result & { count: number }> {
+  const ctx = await requireAuth();
+  const { count } = await prisma.inAppNotification.updateMany({
+    where: { userId: ctx.userId, readAt: null },
+    data: { readAt: new Date() },
+  });
+  return { ok: true, count, message: count ? `Đã đánh dấu ${count} thông báo là đã đọc` : 'Không còn thông báo chưa đọc' };
 }

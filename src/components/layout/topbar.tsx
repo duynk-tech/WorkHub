@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
 import {
-  Menu, PanelLeft, Bell, LogOut, User, KeyRound, ChevronDown,
+  Menu, PanelLeft, LogOut, User, KeyRound, ChevronDown,
   Search, ListChecks,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { logoutAction } from '@/server/modules/auth/actions';
-import { fmtRelative } from '@/lib/date';
+import { NotificationBell } from './notification-bell';
 
 export interface TopbarUser {
   fullName: string;
@@ -203,44 +203,12 @@ export function Topbar({
       <div ref={ref} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <ThemeToggle />
 
-        <div style={{ position: 'relative' }}>
-          <button
-            className="btn btn-ghost btn-sm btn-icon"
-            onClick={() => setOpenMenu((m) => (m === 'notif' ? null : 'notif'))}
-            aria-label="Thông báo"
-          >
-            <Bell />
-            {unreadCount > 0 && <span className="topbar-dot" />}
-          </button>
-
-          {openMenu === 'notif' && (
-            <div className="dropdown" style={{ width: 'min(340px, calc(100vw - 24px))' }}>
-              <div className="dropdown-head">
-                <span>Thông báo</span>
-                {unreadCount > 0 && <span className="badge badge-brand">{unreadCount} mới</span>}
-              </div>
-              <div style={{ maxHeight: 360, overflowY: 'auto' }}>
-                {notifications.length === 0 && (
-                  <div className="hint" style={{ padding: '20px 14px', textAlign: 'center' }}>Chưa có thông báo nào</div>
-                )}
-                {notifications.map((n) => (
-                  <Link
-                    key={n.id}
-                    href={n.linkUrl || '#'}
-                    className="dropdown-item"
-                    style={{ alignItems: 'flex-start', background: n.readAt ? undefined : 'var(--brand-soft)' }}
-                  >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 580, color: 'var(--text-strong)', fontSize: 13 }}>{n.title}</div>
-                      <div className="hint truncate-2" style={{ whiteSpace: 'pre-wrap' }}>{n.body}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 3 }}>{fmtRelative(n.createdAt)}</div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <NotificationBell
+          notifications={notifications}
+          unreadCount={unreadCount}
+          open={openMenu === 'notif'}
+          onOpenChange={(o) => setOpenMenu(o ? 'notif' : null)}
+        />
 
         <div style={{ position: 'relative' }}>
           <button className="topbar-user" onClick={() => setOpenMenu((m) => (m === 'user' ? null : 'user'))}>
@@ -263,7 +231,7 @@ export function Topbar({
                 </div>
               </div>
               <Link href="/profile" className="dropdown-item"><User size={15} /> Hồ sơ cá nhân</Link>
-              <Link href="/profile#password" className="dropdown-item"><KeyRound size={15} /> Đổi mật khẩu</Link>
+              <Link href="/profile?tab=security#password" className="dropdown-item"><KeyRound size={15} /> Đổi mật khẩu</Link>
               <form action={logoutAction}>
                 <button type="submit" className="dropdown-item" style={{ width: '100%', color: 'var(--danger)' }}>
                   <LogOut size={15} /> Đăng xuất
