@@ -136,8 +136,8 @@ TZ="Asia/Ho_Chi_Minh"
   // ── 5. Tài khoản quản trị ──
   log.title('5/5 · Tài khoản quản trị');
   const adminUsername = await ask('Tên đăng nhập quản trị', 'admin');
-  let adminPassword = await ask('Mật khẩu quản trị (tối thiểu 8 ký tự)', '');
-  while (adminPassword && adminPassword.length < 8) {
+  let adminPassword = await ask('Mật khẩu quản trị (bắt buộc, tối thiểu 12 ký tự)', '');
+  while (adminPassword.length < 12) {
     log.warn('Mật khẩu quá ngắn');
     adminPassword = await ask('Mật khẩu quản trị', '');
   }
@@ -146,7 +146,7 @@ TZ="Asia/Ho_Chi_Minh"
 
   run('npx tsx prisma/seed/index.ts', {
     SEED_ADMIN_USERNAME: adminUsername,
-    SEED_ADMIN_PASSWORD: adminPassword || 'Admin@123',
+    SEED_ADMIN_PASSWORD: adminPassword,
     SEED_ADMIN_NAME: adminName,
     SEED_ADMIN_EMAIL: adminEmail,
   });
@@ -160,7 +160,7 @@ ${c.green}${c.bold}╔═══════════════════�
                    npm run build && npm start   ${c.dim}(chạy thật)${c.reset}
 
   ${c.bold}Truy cập:${c.reset}       ${appUrl}
-  ${c.bold}Đăng nhập:${c.reset}      ${adminUsername} / ${adminPassword || 'Admin@123'}
+  ${c.bold}Đăng nhập:${c.reset}      ${adminUsername} ${c.dim}(mật khẩu bạn vừa đặt, phải đổi ở lần đăng nhập đầu)${c.reset}
 
   ${c.dim}Sau khi đăng nhập, vào Cấu hình → Zalo Bot để kết nối bot,
   và Cấu hình → Tích hợp & MCP để cấp API key cho trợ lý AI.${c.reset}
@@ -175,22 +175,10 @@ async function migrateAndSeed() {
   run('npx prisma generate');
 
   log.info('Áp dụng migration…');
-  try {
-    run('npx prisma migrate deploy');
-  } catch {
-    log.warn('migrate deploy thất bại — thử đồng bộ schema trực tiếp (db push)');
-    run('npx prisma db push --accept-data-loss');
-  }
+  // Lỗi thì dừng để người cài xử lý; không tự đồng bộ kiểu chấp nhận mất dữ liệu
+  run('npx prisma migrate deploy');
   log.ok('Cấu trúc database đã sẵn sàng');
-
-  const withDemo = await askYesNo('Nạp dữ liệu demo (cây phòng ban, 14 nhân sự, công việc mẫu)?', false);
-  if (withDemo) {
-    run('npx tsx prisma/seed/index.ts --demo', { SEED_DEMO_PASSWORD: 'Workhub@123' });
-    log.ok('Đã nạp dữ liệu demo — mật khẩu tài khoản demo: Workhub@123');
-  } else {
-    run('npx tsx prisma/seed/index.ts');
-  }
-  log.ok('Đã nạp quyền, vai trò, loại nghỉ phép, ca làm việc, quy trình duyệt mặc định');
+  // Dữ liệu khởi tạo được nạp ở bước 5, cùng lúc với tài khoản quản trị
 }
 
 main().catch((e) => {

@@ -10,7 +10,7 @@ import type { AuthContext } from './context';
  */
 const SCOPE_RANK: Record<DataScope, number> = { ALL: 4, DEPT_TREE: 3, DEPT: 2, CUSTOM: 2, SELF: 1 };
 
-export async function loadUserContext(userId: number): Promise<{ ctx: AuthContext; passwordHash: string; lockedUntil: Date | null } | null> {
+export async function loadUserContext(userId: number): Promise<{ ctx: AuthContext; passwordHash: string; lockedUntil: Date | null; mustChangePassword: boolean } | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -48,6 +48,7 @@ export async function loadUserContext(userId: number): Promise<{ ctx: AuthContex
   return {
     passwordHash: user.passwordHash,
     lockedUntil: user.lockedUntil,
+    mustChangePassword: user.mustChangePassword,
     ctx: {
       userId: user.id,
       username: user.username,

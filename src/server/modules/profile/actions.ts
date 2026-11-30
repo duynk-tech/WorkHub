@@ -163,7 +163,7 @@ export async function updateContactInfoAction(data: {
     if (email && email.trim() !== '') {
       const existing = await prisma.employee.findFirst({
         where: {
-          email: email.trim(),
+          email: { equals: email.trim(), mode: 'insensitive' },
           id: { not: ctx.employeeId },
         },
       });

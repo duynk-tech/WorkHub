@@ -1,6 +1,6 @@
 import { googleReady } from '@/server/auth/google/service';
 import { redirect } from 'next/navigation';
-import { getAuthContext } from '@/server/auth/context';
+import { getAuthContext, isPasswordChangePending } from '@/server/auth/context';
 import { prisma } from '@/lib/prisma';
 import { LoginForm } from './login-form';
 import { getAppBranding } from '@/server/modules/settings/branding';
@@ -10,6 +10,7 @@ export const metadata = { title: 'Đăng nhập' };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; sso?: string }> }) {
   const ctx = await getAuthContext();
   if (ctx) redirect('/dashboard');
+  if (await isPasswordChangePending()) redirect('/change-password');
 
   const { next, sso } = await searchParams;
 

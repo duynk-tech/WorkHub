@@ -399,6 +399,7 @@ export function TaskDetail({
               ) : (
                 <div className="stack" style={{ gap: 8 }}>
                   {task.attachments.map((att: any) => {
+                    const attachmentUrl = `/api/tasks/${task.id}/attachments/${att.id}`;
                     const isImage = att.mimeType?.startsWith('image/');
                     return (
                       <div
@@ -412,7 +413,7 @@ export function TaskDetail({
                         }}
                       >
                         <a
-                          href={att.filePath}
+                          href={attachmentUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="row"
@@ -420,7 +421,7 @@ export function TaskDetail({
                         >
                           {isImage ? (
                             <img
-                              src={att.filePath}
+                              src={attachmentUrl}
                               alt={att.fileName}
                               style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border-subtle)', flexShrink: 0 }}
                             />
@@ -445,7 +446,7 @@ export function TaskDetail({
                         </a>
                         <div className="row" style={{ gap: 4, flexShrink: 0 }}>
                           <a
-                            href={att.filePath}
+                            href={attachmentUrl}
                             target="_blank"
                             rel="noreferrer"
                             className="btn btn-ghost btn-sm btn-icon"

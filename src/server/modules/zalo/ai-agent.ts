@@ -42,7 +42,7 @@ export async function buildAuthContextForEmployee(employeeId: number): Promise<A
     },
   });
 
-  if (!user || !user.isActive || user.employee.status === 'RESIGNED' ||
+  if (!user || !user.isActive || user.mustChangePassword || user.employee.status === 'RESIGNED' ||
       (user.lockedUntil && user.lockedUntil > new Date())) return null;
 
   const permissions = new Set<string>();

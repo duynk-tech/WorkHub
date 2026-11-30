@@ -1,3 +1,4 @@
+import { isDemoSeedAllowed } from '../../../../prisma/seed/guard';
 import { googleCallbackUrl } from '@/server/auth/google/service';
 import { notFound } from 'next/navigation';
 import { requireAuth, can } from '@/server/auth/context';
@@ -38,6 +39,7 @@ export default async function SettingsPage({
 
   return (
     <SettingsScreen
+      demoSeedEnabled={isDemoSeedAllowed()}
       initialTab={initialTab}
       isVercel={Boolean(process.env.VERCEL)}
       googleCallbackUrl={googleCallbackUrl()}

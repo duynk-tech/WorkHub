@@ -29,8 +29,8 @@ export interface AuthContext {
   isAdmin: boolean;
 }
 
-/** Đọc context của người đăng nhập. cache() → mỗi request chỉ truy vấn DB một lần. */
-export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
+/** Phiên hợp lệ, kể cả khi người dùng còn phải đổi mật khẩu. cache() → mỗi request chỉ truy vấn DB một lần. */
+const loadSession = cache(async () => {
   const session = await readSessionCookie();
   if (!session) return null;
 
@@ -38,13 +38,34 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
   if (!loaded) return null;
   if (session.credentialVersion !== sha256(loaded.passwordHash)) return null;
   if (loaded.lockedUntil && loaded.lockedUntil > new Date()) return null;
-  return loaded.ctx;
+  return loaded;
+});
+
+/**
+ * Người đăng nhập được phép dùng hệ thống. Ai còn phải đổi mật khẩu thì coi như chưa đăng nhập,
+ * nên mọi trang, API và action đều bị chặn mà không phải tự kiểm tra từng nơi.
+ */
+export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
+  const loaded = await loadSession();
+  return loaded && !loaded.mustChangePassword ? loaded.ctx : null;
 });
 
 export async function requireAuth(): Promise<AuthContext> {
   const ctx = await getAuthContext();
-  if (!ctx) redirect('/login');
+  if (!ctx) redirect((await loadSession())?.mustChangePassword ? '/change-password' : '/login');
   return ctx;
+}
+
+/** CHỈ dùng cho trang và action đổi mật khẩu: cho qua cả người đang bị bắt đổi. */
+export async function requireAuthForPasswordChange(): Promise<{ ctx: AuthContext; mustChangePassword: boolean }> {
+  const loaded = await loadSession();
+  if (!loaded) redirect('/login');
+  return { ctx: loaded.ctx, mustChangePassword: loaded.mustChangePassword };
+}
+
+/** Đang bị bắt đổi mật khẩu: các trang công khai (đăng nhập, ủy quyền) dùng để chuyển đúng chỗ. */
+export async function isPasswordChangePending(): Promise<boolean> {
+  return Boolean((await loadSession())?.mustChangePassword);
 }
 
 export function can(ctx: AuthContext | null, code: string): boolean {

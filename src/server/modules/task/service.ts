@@ -250,7 +250,11 @@ export async function getTaskDetail(ctx: AuthContext, id: number) {
         take: TASK_DETAIL_LIMIT,
         include: { author: { select: { id: true, fullName: true, avatarUrl: true } } },
       },
-      attachments: { orderBy: { createdAt: 'desc' }, take: TASK_DETAIL_LIMIT },
+      // Không gửi filePath ra trình duyệt: tệp chỉ mở qua route có kiểm tra quyền
+      attachments: {
+        orderBy: { createdAt: 'desc' }, take: TASK_DETAIL_LIMIT,
+        select: { id: true, taskId: true, fileName: true, mimeType: true, sizeBytes: true, uploadedById: true, createdAt: true },
+      },
       activities: { orderBy: { createdAt: 'desc' }, take: 30 },
       timeLogs: {
         orderBy: { workDate: 'desc' },

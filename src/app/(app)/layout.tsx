@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { getAuthContext, can } from '@/server/auth/context';
+import { requireAuth, can } from '@/server/auth/context';
 import { NAV_SECTIONS } from '@/lib/nav';
 import { AppShell } from '@/components/layout/app-shell';
 import { loadShellLive } from '@/server/modules/notify/live';
@@ -9,8 +8,7 @@ import { getDisabledReportKeys } from '@/server/modules/report/config';
 import { getDisabledMenuHrefs } from '@/server/modules/settings/menus';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const ctx = await getAuthContext();
-  if (!ctx) redirect('/login');
+  const ctx = await requireAuth();
 
   // Lọc menu theo quyền, bỏ nhóm rỗng
   const sections = NAV_SECTIONS

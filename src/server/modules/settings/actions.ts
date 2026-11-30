@@ -14,6 +14,9 @@ import { settingsPolicy, SECRET_SETTING_KEYS } from './policy';
 import { setSetting, getSetting, invalidateSettingsCache } from './service';
 import { getAppBranding } from './branding';
 import { runFullDemoSeed, cleanBusinessData } from '../../../../prisma/seed/index';
+import { isDemoSeedAllowed } from '../../../../prisma/seed/guard';
+import { verifyOwnPassword } from '@/server/auth/reauth';
+import { DESTRUCTIVE_PHRASES, type DestructiveConfirm, type DestructiveKind } from '@/lib/destructive';
 import { assertDemoSeedSchema } from '../../../../prisma/seed/schema-guard';
 import {
   getBotInfo,
@@ -587,83 +590,58 @@ export async function testAiAgentAction(
 }
 
 /**
- * Server action làm sạch dữ liệu cũ và nạp lại toàn bộ dữ liệu mẫu (Seed Demo)
- * Chỉ tài khoản ADMIN hoặc có quyền FEATURE_SETTING_GENERAL mới được phép chạy.
+ * Cổng chung cho thao tác xoá dữ liệu: ADMIN + gõ đúng câu xác nhận + nhập lại mật khẩu.
+ * Ghi nhật ký trước khi chạy và sau khi xong, nên thao tác dở dang vẫn có dấu vết.
  */
-export async function resetDemoDataAction(options?: { clean?: boolean }): Promise<Result> {
+async function runDestructive(kind: DestructiveKind, confirm: DestructiveConfirm, run: (ctx: Awaited<ReturnType<typeof requireAuth>>) => Promise<{ message: string; detail?: object }>): Promise<Result> {
   const ctx = await requirePermission('FEATURE_SETTING_GENERAL');
+  if (!ctx.isAdmin) return { ok: false, message: 'Chỉ quản trị viên được thực hiện thao tác này' };
+  if (confirm?.phrase !== DESTRUCTIVE_PHRASES[kind]) return { ok: false, message: 'Câu xác nhận chưa đúng' };
 
+  const audit = (action: string, detail: object = {}) => writeAudit({
+    actorId: ctx.userId, entityType: 'SystemDatabase', entityId: kind, action,
+    diff: { username: ctx.username, ...detail },
+  });
+  if (!(await verifyOwnPassword(ctx, confirm.password))) {
+    await audit('DESTRUCTIVE_DENIED');
+    return { ok: false, message: 'Mật khẩu không đúng. Sai 5 lần tài khoản sẽ bị khoá 10 phút' };
+  }
+
+  // Không ghi được nhật ký thì không chạy
+  await audit('DESTRUCTIVE_STARTED');
   try {
-    const shouldClean = options?.clean ?? true;
-    await runFullDemoSeed(prisma, { clean: shouldClean });
-
-    await writeAudit({
-        actorId: ctx.userId,
-        entityType: 'SystemDatabase',
-        entityId: 'DEMO_SEED',
-        action: 'UPDATE',
-        diff: { clean: shouldClean, timestamp: new Date().toISOString() } as never,
-      });
-
-    // Revalidate toàn bộ các đường dẫn chính
+    const result = await run(ctx);
+    await audit('DESTRUCTIVE_COMPLETED', result.detail).catch((e) => console.error('[destructive audit]', e));
     revalidatePath('/', 'layout');
-    revalidatePath('/dashboard');
-    revalidatePath('/tasks');
-    revalidatePath('/equipment');
-    revalidatePath('/spare-parts');
-    revalidatePath('/sales');
-    revalidatePath('/tickets');
-    revalidatePath('/documents');
-    revalidatePath('/customers');
-    revalidatePath('/employees');
-    revalidatePath('/departments');
-    revalidatePath('/attendance');
-    revalidatePath('/leaves');
-    revalidatePath('/approvals');
-    revalidatePath('/reports');
-    revalidatePath('/settings');
-
-    return {
-      ok: true,
-      message: shouldClean
-        ? 'Đã làm sạch dữ liệu cũ và nạp lại dữ liệu mẫu Demo thành công!'
-        : 'Đã nạp bổ sung dữ liệu mẫu Demo thành công!',
-    };
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Nạp dữ liệu mẫu thất bại';
-    console.error('Lỗi khi nạp dữ liệu mẫu:', error);
-    return { ok: false, message: `Thao tác thất bại: ${msg}` };
+    return { ok: true, message: result.message };
+  } catch (error) {
+    console.error(`[destructive ${kind}]`, error);
+    await audit('DESTRUCTIVE_FAILED').catch((e) => console.error('[destructive audit]', e));
+    return { ok: false, message: 'Thao tác thất bại. Dữ liệu có thể đã thay đổi một phần, hãy kiểm tra trước khi thử lại' };
   }
 }
 
-/** Xóa dữ liệu nghiệp vụ mà không nạp lại seed; chỉ giữ tài khoản admin đang thực hiện và dữ liệu nền cần cho đăng nhập. */
-export async function clearAllBusinessDataAction(): Promise<Result> {
-  const ctx = await requirePermission('FEATURE_SETTING_GENERAL');
-  if (!ctx.isAdmin) return { ok: false, message: 'Chỉ quản trị viên được xóa toàn bộ dữ liệu' };
+/** Nạp dữ liệu mẫu. Chỉ chạy trên môi trường thử đã chủ động bật ALLOW_DEMO_SEED. */
+export async function resetDemoDataAction(options: { clean: boolean }, confirm: DestructiveConfirm): Promise<Result> {
+  const clean = options?.clean === true;
+  if (!isDemoSeedAllowed()) return { ok: false, message: 'Nạp dữ liệu mẫu đã bị tắt trên môi trường này' };
+  return runDestructive(clean ? 'DEMO_CLEAN' : 'DEMO_ADD', confirm, async () => {
+    await runFullDemoSeed(prisma, { clean });
+    return { message: clean ? 'Đã làm sạch dữ liệu cũ và nạp lại dữ liệu mẫu' : 'Đã nạp bổ sung dữ liệu mẫu', detail: { clean } };
+  });
+}
 
-  try {
+/** Xóa dữ liệu nghiệp vụ; giữ tài khoản admin đang thực hiện, dữ liệu nền cần cho đăng nhập và nhật ký. */
+export async function clearAllBusinessDataAction(confirm: DestructiveConfirm): Promise<Result> {
+  return runDestructive('CLEAR_ALL', confirm, async (ctx) => {
     await cleanBusinessData(prisma, ctx.employeeId);
-
-    revalidatePath('/', 'layout');
-    for (const path of [
-      '/dashboard', '/tasks', '/equipment', '/spare-parts', '/sales', '/tickets',
-      '/documents', '/customers', '/employees', '/departments', '/attendance',
-      '/leaves', '/approvals', '/reports', '/settings',
-    ]) revalidatePath(path);
-
-    return { ok: true, message: 'Đã xóa dữ liệu nghiệp vụ. Tài khoản admin và dữ liệu nền đăng nhập được giữ lại; không nạp seed mới.' };
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Xóa dữ liệu thất bại';
-    console.error('Lỗi khi xóa toàn bộ dữ liệu nghiệp vụ:', error);
-    return { ok: false, message: `Xóa dữ liệu thất bại: ${msg}` };
-  }
+    return { message: 'Đã xóa dữ liệu nghiệp vụ. Tài khoản của bạn, dữ liệu nền và nhật ký được giữ lại.' };
+  });
 }
 
 /** Xóa chứng từ bán/mua và giữ nguyên dữ liệu danh mục cùng số tồn kho. */
-export async function clearSalesAndPurchaseDocumentsAction(): Promise<Result> {
-  const ctx = await requirePermission('FEATURE_SETTING_GENERAL');
-
-  try {
+export async function clearSalesAndPurchaseDocumentsAction(confirm: DestructiveConfirm): Promise<Result> {
+  return runDestructive('CLEAR_SALES', confirm, async () => {
     const deleted = await prisma.$transaction(async (tx) => {
       const orders = await tx.customerOrder.findMany({ select: { id: true } });
       const orderIds = orders.map((order) => order.id);
@@ -707,24 +685,9 @@ export async function clearSalesAndPurchaseDocumentsAction(): Promise<Result> {
       };
     });
 
-    await writeAudit({
-        actorId: ctx.userId,
-        entityType: 'SystemDatabase',
-        entityId: 'CLEAR_SALES_AND_PURCHASE_DOCUMENTS',
-        action: 'DELETE',
-        diff: { ...deleted, timestamp: new Date().toISOString() } as never,
-      });
-
-    for (const path of ['/sales', '/customers', '/quotations', '/reports', '/spare-parts', '/settings']) {
-      revalidatePath(path);
-    }
     return {
-      ok: true,
       message: `Đã xóa ${deleted.orders} đơn bán, ${deleted.quotations} báo giá, ${deleted.purchaseOrders} PO, ${deleted.payments} phiếu thu khách, ${deleted.supplierPayments} phiếu thanh toán NCC và ${deleted.returns} phiếu trả hàng. Khách hàng, máy móc, phụ tùng, tồn kho và lịch sử kho được giữ lại.`,
+      detail: deleted,
     };
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Không thể xóa chứng từ bán/mua';
-    console.error('Lỗi khi xóa chứng từ bán/mua:', error);
-    return { ok: false, message: `Xóa dữ liệu thất bại: ${msg}` };
-  }
+  });
 }

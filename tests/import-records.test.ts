@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
     customer: { findMany: vi.fn() }, auditLog: { create: vi.fn() },
   },
   scope: vi.fn(), saveCustomer: vi.fn(), createTask: vi.fn(), notify: vi.fn(),
-  createEmployee: vi.fn(), updateEmployee: vi.fn(), createAccount: vi.fn(), audit: vi.fn(),
+  saveEmployee: vi.fn(), createAccount: vi.fn(), audit: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/prisma', () => ({ prisma: h.prisma }));
@@ -18,7 +18,7 @@ vi.mock('@/server/modules/customer/service', () => ({ saveCustomer: h.saveCustom
 vi.mock('@/server/modules/spare-parts/service', () => ({ saveSparePart: vi.fn() }));
 vi.mock('@/server/modules/task/create', () => ({ createTaskRecord: h.createTask }));
 vi.mock('@/server/modules/notify/service', () => ({ notify: h.notify }));
-vi.mock('@/server/modules/org/employee-service', () => ({ createEmployee: h.createEmployee, updateEmployee: h.updateEmployee }));
+vi.mock('@/server/modules/org/employee-service', () => ({ saveEmployeeAs: h.saveEmployee }));
 vi.mock('@/server/modules/org/employee-actions', () => ({ createAccountAction: h.createAccount }));
 vi.mock('@/server/modules/asset/actions', () => ({ saveAssetAction: vi.fn(), assignAssetAction: vi.fn() }));
 
@@ -162,7 +162,7 @@ describe('Nhân viên', () => {
 
   it('mật khẩu tạm chỉ nằm trong kết quả trả về, không vào nhật ký', async () => {
     h.prisma.role.findMany.mockResolvedValue(roles);
-    h.createEmployee.mockResolvedValue({ id: 50 });
+    h.saveEmployee.mockResolvedValue({ id: 50 });
     h.createAccount.mockResolvedValue({ ok: true, message: '' });
     const c = ctx('FEATURE_ACCOUNT_MANAGE');
     const { valid } = await resolveImport('employees', c, parse(EMPLOYEE_IMPORT, row).valid, 'update');
@@ -181,7 +181,7 @@ describe('Nhân viên', () => {
     });
     const { valid } = await resolveImport('employees', ctx(), parse(EMPLOYEE_IMPORT, { code: 'NV50', fullName: 'Mới' }).valid, 'update');
     await commitImport(ctx(), 'employees', valid, 'update');
-    expect(h.updateEmployee).toHaveBeenCalledWith(50, expect.objectContaining({
+    expect(h.saveEmployee).toHaveBeenCalledWith(expect.anything(), 50, expect.objectContaining({
       fullName: 'Mới', email: 'b@x.vn', departmentId: 3, managerId: 5, workShiftId: 6, employmentType: 'CONTRACT', status: 'ON_LEAVE', joinDate: '2020-01-02',
     }));
   });

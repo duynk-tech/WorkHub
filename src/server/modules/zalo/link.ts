@@ -34,7 +34,7 @@ export async function consumeLinkCode(code: string, zaloUserId: string) {
   });
 
   if (!record) return { ok: false as const, message: 'Mã liên kết không đúng. Hãy lấy mã mới trong mục Hồ sơ cá nhân.' };
-  if (!record.user.isActive || record.user.employee.status === 'RESIGNED' ||
+  if (!record.user.isActive || record.user.mustChangePassword || record.user.employee.status === 'RESIGNED' ||
       (record.user.lockedUntil && record.user.lockedUntil > new Date())) {
     return { ok: false as const, message: 'Tài khoản không được phép liên kết' };
   }
@@ -76,7 +76,7 @@ export async function findEmployeeByZaloId(zaloUserId: string) {
       department: { select: { id: true, name: true, path: true } },
     },
   });
-  if (!employee?.user?.isActive || employee.status === 'RESIGNED' ||
+  if (!employee?.user?.isActive || employee.user.mustChangePassword || employee.status === 'RESIGNED' ||
       (employee.user.lockedUntil && employee.user.lockedUntil > new Date())) return null;
   return employee;
 }

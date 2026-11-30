@@ -10,6 +10,7 @@ import {
   Button, Card, CardBody, CardHeader, CardTitle, Badge, Field, Input, Select, Switch,
   PageHeader, Alert, Divider, EmptyState, Checkbox,
 } from '@/components/ui';
+import { DestructiveDialog } from '@/components/domain/destructive-dialog';
 import { HolidayManager } from '@/components/domain/holiday-manager';
 import { Modal, ConfirmDialog } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
@@ -169,7 +170,7 @@ function ImageUploadInput({
 }
 
 export function SettingsScreen({
-  settings, holidays, shifts, leaveTypes, sparePartPricing, webhookUrl, permissions, googleCallbackUrl,
+  demoSeedEnabled = false, settings, holidays, shifts, leaveTypes, sparePartPricing, webhookUrl, permissions, googleCallbackUrl,
   initialTab = 'general',
   isVercel = false,
 }: {
@@ -177,6 +178,7 @@ export function SettingsScreen({
   isVercel?: boolean;
   googleCallbackUrl: string;
   settings: Record<string, any>;
+  demoSeedEnabled?: boolean;
   holidays: any[];
   shifts: any[];
   leaveTypes: any[];
@@ -236,10 +238,8 @@ export function SettingsScreen({
   const [confirmClearSalesOpen, setConfirmClearSalesOpen] = useState(false);
   const [confirmClearAllDataOpen, setConfirmClearAllDataOpen] = useState(false);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
-  const [resettingData, setResettingData] = useState(false);
   const [confirmMigrationOpen, setConfirmMigrationOpen] = useState(false);
   const [migratingSchema, setMigratingSchema] = useState(false);
-  const [clearingAllData, setClearingAllData] = useState(false);
 
   const [webhookInputUrl, setWebhookInputUrl] = useState(webhookUrl);
   const [webhookInfo, setWebhookInfo] = useState<any | null>(null);
@@ -956,15 +956,15 @@ export function SettingsScreen({
           )}
 
           {/* Card Quản trị Dữ liệu mẫu (Demo Data Seed & Clean) */}
-          {tab === 'data' && (<Card>
+          {tab === 'data' && permissions.isAdmin && (<Card>
             <CardHeader>
               <div>
                 <CardTitle style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Database size={18} style={{ color: 'var(--brand)' }} />
-                  Dữ liệu mẫu
+                  Dọn dữ liệu
                 </CardTitle>
                 <div className="card-subtitle">
-                  Khởi tạo hoặc làm mới dữ liệu mẫu để trải nghiệm hệ thống.
+                  Các thao tác này không thể hoàn tác. Hãy tạo bản sao lưu và thử khôi phục trước khi thực hiện.
                 </div>
               </div>
             </CardHeader>
@@ -983,7 +983,7 @@ export function SettingsScreen({
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontSize: 12.5 }}>
                     <AlertTriangle size={15} style={{ color: 'var(--warning, #f59e0b)' }} />
                     <span>
-                      Tùy chọn <b>Làm sạch & Nạp lại</b> sẽ xóa toàn bộ dữ liệu phát sinh cũ và khởi tạo bộ demo mới tinh (tài khoản admin và cài đặt vẫn được giữ nguyên).
+                      Cần gõ câu xác nhận và nhập lại mật khẩu. Mọi lần thực hiện đều được ghi vào nhật ký.
                     </span>
                   </div>
 
@@ -994,7 +994,7 @@ export function SettingsScreen({
                           <Button
                             type="button"
                             variant="secondary"
-                            disabled={resettingData || migratingSchema || clearingAllData || pending}
+                            disabled={migratingSchema || pending}
                             onClick={() => setConfirmMigrationOpen(true)}
                           >
                             <Database size={14} /> Triển khai migration
@@ -1003,17 +1003,19 @@ export function SettingsScreen({
                         <Button
                           type="button"
                           variant="danger"
-                          disabled={resettingData || migratingSchema || clearingAllData || pending}
+                          disabled={migratingSchema || pending}
                           onClick={() => setConfirmClearAllDataOpen(true)}
                         >
                           <Trash2 size={14} /> Xóa toàn bộ dữ liệu
                         </Button>
                       </>
                     )}
+                    {demoSeedEnabled && (
+                      <>
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={resettingData || migratingSchema || pending}
+                      disabled={migratingSchema || pending}
                       onClick={() => setConfirmResetModal({ open: true, clean: false })}
                     >
                       <RefreshCw size={14} /> Nạp bổ sung (Giữ dữ liệu cũ)
@@ -1021,15 +1023,17 @@ export function SettingsScreen({
                     <Button
                       type="button"
                       variant="danger"
-                      disabled={resettingData || migratingSchema || pending}
+                      disabled={migratingSchema || pending}
                       onClick={() => setConfirmResetModal({ open: true, clean: true })}
                     >
                       <Trash2 size={14} /> Làm sạch & Nạp seed mới
                     </Button>
+                      </>
+                    )}
                     <Button
                       type="button"
                       variant="danger"
-                      disabled={resettingData || migratingSchema || pending}
+                      disabled={migratingSchema || pending}
                       onClick={() => setConfirmClearSalesOpen(true)}
                     >
                       <Trash2 size={14} /> Xóa bán hàng, báo giá & PO
@@ -1849,40 +1853,18 @@ export function SettingsScreen({
         message={<>Xóa ngày lễ <b>{confirmDeleteHoliday?.name}</b>?</>}
       />
 
-      <ConfirmDialog
+      <DestructiveDialog
+        kind={confirmResetModal?.clean ? 'DEMO_CLEAN' : 'DEMO_ADD'}
         open={Boolean(confirmResetModal?.open)}
         onClose={() => setConfirmResetModal(null)}
-        onConfirm={() => {
-          const isClean = Boolean(confirmResetModal?.clean);
-          setResettingData(true);
-          startTransition(async () => {
-            try {
-              const res = await resetDemoDataAction({ clean: isClean });
-              if (res.ok) {
-                toast.success(res.message);
-                setConfirmResetModal(null);
-                router.refresh();
-              } else {
-                toast.error(res.message);
-              }
-            } catch (err: unknown) {
-              const msg = err instanceof Error ? err.message : 'Có lỗi xảy ra khi nạp dữ liệu';
-              toast.error(msg);
-            } finally {
-              setResettingData(false);
-            }
-          });
-        }}
-        loading={resettingData || pending}
-        danger={Boolean(confirmResetModal?.clean)}
+        run={(c) => resetDemoDataAction({ clean: Boolean(confirmResetModal?.clean) }, c)}
         title={confirmResetModal?.clean ? 'Làm sạch và nạp lại toàn bộ dữ liệu mẫu' : 'Nạp bổ sung dữ liệu mẫu'}
         confirmText={confirmResetModal?.clean ? 'Xác nhận xóa & nạp seed' : 'Bắt đầu nạp seed'}
-        cancelText="Đóng"
         message={
           confirmResetModal?.clean ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ color: 'var(--danger)', fontWeight: 600 }}>
-                ⚠️ CẢNH BÁO: Dữ liệu phát sinh sẽ bị xóa hoàn toàn!
+                Dữ liệu phát sinh sẽ bị xóa hoàn toàn.
               </div>
               <div>
                 Hệ thống sẽ làm sạch toàn bộ khách hàng, thiết bị F&B, linh kiện kho, phiếu thu/chi, đơn hàng, công việc, chấm công và các yêu cầu nghỉ phép hiện tại.
@@ -1907,34 +1889,13 @@ export function SettingsScreen({
         }
       />
 
-      <ConfirmDialog
+      <DestructiveDialog
+        kind="CLEAR_SALES"
         open={confirmClearSalesOpen}
         onClose={() => setConfirmClearSalesOpen(false)}
-        onConfirm={() => {
-          setResettingData(true);
-          startTransition(async () => {
-            try {
-              const res = await clearSalesAndPurchaseDocumentsAction();
-              if (res.ok) {
-                toast.success(res.message);
-                setConfirmClearSalesOpen(false);
-                router.refresh();
-              } else {
-                toast.error(res.message);
-              }
-            } catch (err: unknown) {
-              const msg = err instanceof Error ? err.message : 'Có lỗi xảy ra khi xóa chứng từ bán hàng';
-              toast.error(msg);
-            } finally {
-              setResettingData(false);
-            }
-          });
-        }}
-        loading={resettingData || pending}
-        danger
+        run={clearSalesAndPurchaseDocumentsAction}
         title="Xóa chứng từ bán hàng, báo giá và PO"
         confirmText="Xóa chứng từ"
-        cancelText="Giữ lại"
         message={(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ color: 'var(--danger)', fontWeight: 600 }}>
@@ -1983,33 +1944,13 @@ export function SettingsScreen({
         )}
       />
 
-      <ConfirmDialog
+      <DestructiveDialog
+        kind="CLEAR_ALL"
         open={confirmClearAllDataOpen}
         onClose={() => setConfirmClearAllDataOpen(false)}
-        onConfirm={() => {
-          setClearingAllData(true);
-          startTransition(async () => {
-            try {
-              const res = await clearAllBusinessDataAction();
-              if (res.ok) {
-                toast.success(res.message);
-                setConfirmClearAllDataOpen(false);
-                router.refresh();
-              } else {
-                toast.error(res.message);
-              }
-            } catch (error) {
-              toast.error(error instanceof Error ? error.message : 'Không thể xóa dữ liệu');
-            } finally {
-              setClearingAllData(false);
-            }
-          });
-        }}
-        loading={clearingAllData || pending}
-        danger
+        run={clearAllBusinessDataAction}
         title="Xóa toàn bộ dữ liệu nghiệp vụ"
         confirmText="Xóa toàn bộ dữ liệu"
-        cancelText="Hủy"
         message={(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ color: 'var(--danger)', fontWeight: 600 }}>

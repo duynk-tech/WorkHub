@@ -6,7 +6,10 @@ import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
 import { canTouchEmployee } from '@/server/auth/scope';
 import { hashPassword, checkPasswordStrength } from '@/server/auth/password';
-import { createEmployee, updateEmployee, type EmployeeInput } from './employee-service';
+import { saveEmployeeAs, type EmployeeInput } from './employee-service';
+import {
+  PrivilegeError, assertAdminRemains, assertCanGrantRoles, assertCanManageUser, loadActorScope, privilegeMessage, withPrivilegeLock,
+} from '@/server/auth/privilege';
 import { writeAudit } from '@/server/lib/audit';
 
 export interface Result { ok: boolean; message: string }
@@ -39,7 +42,7 @@ export async function saveEmployeeAction(id: number | null, raw: unknown): Promi
 
   try {
     const input = parsed.data as EmployeeInput;
-    const result = id ? await updateEmployee(id, input) : await createEmployee(input);
+    const result = await saveEmployeeAs(ctx, id, input);
     await writeAudit({
         actorId: ctx.userId, entityType: 'Employee', entityId: String(result.id),
         action: id ? 'UPDATE' : 'CREATE', diff: input as never,
@@ -69,21 +72,26 @@ export async function createAccountAction(raw: unknown): Promise<Result> {
   const strength = checkPasswordStrength(password);
   if (!strength.ok) return { ok: false, message: strength.message! };
 
-  const [existingUser, existingEmployeeUser] = await Promise.all([
-    prisma.user.findUnique({ where: { username } }),
-    prisma.user.findUnique({ where: { employeeId } }),
-  ]);
-  if (existingUser) return { ok: false, message: `Tên đăng nhập "${username}" đã tồn tại` };
-  if (existingEmployeeUser) return { ok: false, message: 'Nhân sự này đã có tài khoản' };
-
-  const user = await prisma.user.create({
-    data: {
-      employeeId, username, passwordHash: await hashPassword(password), mustChangePassword,
-      roles: { create: roleIds.map((roleId) => ({ roleId })) },
-    },
-  });
-
-  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(user.id), action: 'CREATE_ACCOUNT', diff: { username, roleIds } as never });
+  const passwordHash = await hashPassword(password);
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      await assertCanGrantRoles(tx, ctx, scope, employeeId, roleIds);
+      if (await tx.user.findFirst({ where: { username: { equals: username, mode: 'insensitive' } }, select: { id: true } })) {
+        throw new PrivilegeError(`Tên đăng nhập "${username}" đã tồn tại`);
+      }
+      if (await tx.user.findUnique({ where: { employeeId }, select: { id: true } })) throw new PrivilegeError('Nhân sự này đã có tài khoản');
+      const user = await tx.user.create({
+        data: {
+          employeeId, username, passwordHash, mustChangePassword,
+          roles: { create: Array.from(new Set(roleIds)).map((roleId) => ({ roleId })) },
+        },
+      });
+      await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(user.id), action: 'CREATE_ACCOUNT', diff: { username, roleIds } as never }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không tạo được tài khoản, vui lòng thử lại') };
+  }
 
   revalidatePath('/employees');
   revalidatePath('/settings/accounts');
@@ -94,20 +102,25 @@ export async function updateAccountRolesAction(userId: number, roleIds: number[]
   const ctx = await requirePermission('FEATURE_ACCOUNT_MANAGE');
   if (roleIds.length === 0) return { ok: false, message: 'Tài khoản phải có ít nhất một vai trò' };
 
-  // Không cho phép tự gỡ vai trò ADMIN của chính mình
-  if (userId === ctx.userId) {
-    const adminRole = await prisma.role.findUnique({ where: { code: 'ADMIN' } });
-    if (adminRole && ctx.isAdmin && !roleIds.includes(adminRole.id)) {
-      return { ok: false, message: 'Không thể tự gỡ vai trò quản trị của chính bạn' };
-    }
+  if (userId === ctx.userId && !ctx.isAdmin) return { ok: false, message: 'Bạn không được tự đổi vai trò của mình' };
+
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      const target = await assertCanManageUser(tx, ctx, scope, userId);
+      const granted = await assertCanGrantRoles(tx, ctx, scope, target.employeeId, roleIds);
+      if (userId === ctx.userId && !granted.some((r) => r.code === 'ADMIN')) {
+        throw new PrivilegeError('Không thể tự gỡ vai trò quản trị của chính bạn');
+      }
+      const before = target.roles.map((r) => r.roleId);
+      await tx.userRole.deleteMany({ where: { userId } });
+      await tx.userRole.createMany({ data: Array.from(new Set(roleIds)).map((roleId) => ({ userId, roleId })) });
+      await assertAdminRemains(tx);
+      await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'UPDATE_ROLES', diff: { before, roleIds } as never }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không cập nhật được vai trò, vui lòng thử lại') };
   }
-
-  await prisma.$transaction([
-    prisma.userRole.deleteMany({ where: { userId } }),
-    prisma.userRole.createMany({ data: roleIds.map((roleId) => ({ userId, roleId })) }),
-  ]);
-
-  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'UPDATE_ROLES', diff: { roleIds } as never });
 
   revalidatePath('/settings/accounts');
   return { ok: true, message: 'Đã cập nhật vai trò' };
@@ -117,8 +130,17 @@ export async function toggleAccountActiveAction(userId: number, isActive: boolea
   const ctx = await requirePermission('FEATURE_ACCOUNT_MANAGE');
   if (userId === ctx.userId && !isActive) return { ok: false, message: 'Không thể tự vô hiệu hóa tài khoản của bạn' };
 
-  await prisma.user.update({ where: { id: userId }, data: { isActive, failedAttempts: 0, lockedUntil: null } });
-  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: isActive ? 'ENABLE' : 'DISABLE' });
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      await assertCanManageUser(tx, ctx, scope, userId);
+      await tx.user.update({ where: { id: userId }, data: { isActive, failedAttempts: 0, lockedUntil: null } });
+      await assertAdminRemains(tx);
+      await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: isActive ? 'ENABLE' : 'DISABLE' }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không cập nhật được tài khoản, vui lòng thử lại') };
+  }
 
   revalidatePath('/settings/accounts');
   return { ok: true, message: isActive ? 'Đã kích hoạt tài khoản' : 'Đã vô hiệu hóa tài khoản' };
@@ -129,12 +151,23 @@ export async function resetPasswordAction(userId: number, newPassword: string): 
   const strength = checkPasswordStrength(newPassword);
   if (!strength.ok) return { ok: false, message: strength.message! };
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { passwordHash: await hashPassword(newPassword), mustChangePassword: true, failedAttempts: 0, lockedUntil: null },
-  });
+  // Đổi mật khẩu của mình phải qua trang Hồ sơ, nơi bắt nhập mật khẩu hiện tại
+  if (userId === ctx.userId) return { ok: false, message: 'Hãy đổi mật khẩu của bạn trong trang Hồ sơ' };
 
-  await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'RESET_PASSWORD' });
+  const passwordHash = await hashPassword(newPassword);
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      await assertCanManageUser(tx, ctx, scope, userId);
+      await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash, mustChangePassword: true, failedAttempts: 0, lockedUntil: null },
+      });
+      await writeAudit({ actorId: ctx.userId, entityType: 'User', entityId: String(userId), action: 'RESET_PASSWORD' }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không đặt lại được mật khẩu, vui lòng thử lại') };
+  }
 
   revalidatePath('/settings/accounts');
   return { ok: true, message: 'Đã đặt lại mật khẩu, người dùng phải đổi ở lần đăng nhập tới' };

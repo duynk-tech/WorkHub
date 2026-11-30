@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, hashPassword, checkPasswordStrength } from '@/server/auth/password';
 import { createSessionCookie, destroySessionCookie } from '@/server/auth/session';
-import { getAuthContext, requireAuth } from '@/server/auth/context';
+import { getAuthContext, requireAuthForPasswordChange } from '@/server/auth/context';
 import { writeAudit } from '@/server/lib/audit';
 
 const MAX_ATTEMPTS = 5;
@@ -112,7 +112,7 @@ const changePasswordSchema = z.object({
 });
 
 export async function changePasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const ctx = await requireAuth();
+  const { ctx, mustChangePassword } = await requireAuthForPasswordChange();
   const parsed = changePasswordSchema.safeParse({
     currentPassword: String(formData.get('currentPassword') ?? ''),
     newPassword: String(formData.get('newPassword') ?? ''),
@@ -133,12 +133,21 @@ export async function changePasswordAction(_prev: ActionState, formData: FormDat
     return { error: 'Mật khẩu hiện tại không đúng' };
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { passwordHash: await hashPassword(newPassword), mustChangePassword: false },
-  });
+  if (newPassword === currentPassword) return { error: 'Mật khẩu mới phải khác mật khẩu hiện tại' };
 
-  await writeAudit({ actorId: user.id, entityType: 'User', entityId: String(user.id), action: 'CHANGE_PASSWORD' });
+  const passwordHash = await hashPassword(newPassword);
+  // Chỉ ghi khi mật khẩu chưa bị đổi ở nơi khác (vd. quản trị viên vừa đặt lại)
+  const updated = await prisma.user.updateMany({
+    where: { id: user.id, passwordHash: user.passwordHash },
+    data: { passwordHash, mustChangePassword: false },
+  });
+  if (!updated.count) return { error: 'Mật khẩu vừa được thay đổi ở nơi khác, hãy đăng nhập lại' };
+
+  await writeAudit({ actorId: user.id, entityType: 'User', entityId: String(user.id), action: 'CHANGE_PASSWORD', diff: { forced: mustChangePassword } });
+
+  // Mọi phiên cũ (gồm cả phiên này) mất hiệu lực theo mật khẩu cũ; cấp phiên mới cho thiết bị đang dùng
+  await createSessionCookie({ userId: user.id, username: user.username, credentialVersion: sha256(passwordHash) });
+  if (mustChangePassword) redirect('/dashboard');
 
   return { success: 'Đã đổi mật khẩu thành công' };
 }

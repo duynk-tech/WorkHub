@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { taskState, taskStatusSchema } from '@/lib/task-state';
 import { transitionTask, assertCompletion, assertChecklistEditable, syncChecklistProgress } from './mutations';
 import { createTaskRecord } from './create';
+import { deletePrivateFile, isPrivateRef } from '@/lib/private-storage';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, can } from '@/server/auth/context';
@@ -361,6 +362,7 @@ export async function deleteTaskAttachmentAction(attachmentId: number): Promise<
     const { ctx } = await assertCanEdit(att.taskId);
 
     await prisma.taskAttachment.delete({ where: { id: attachmentId } });
+    if (isPrivateRef(att.filePath)) await deletePrivateFile(att.filePath).catch((e) => console.error('[attachment delete]', e));
     await logActivity(att.taskId, ctx.employeeId, 'ATTACHMENT', att.fileName, null, 'đã xóa');
 
     revalidatePath(`/tasks/${att.taskId}`);

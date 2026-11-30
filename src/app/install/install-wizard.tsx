@@ -174,7 +174,7 @@ export function InstallWizard({
                     <Checkbox checked={form.withDemo} onChange={(e) => setForm((f) => ({ ...f, withDemo: e.target.checked }))} />
                     <div>
                       <div style={{ fontWeight: 540 }}>Nạp dữ liệu demo</div>
-                      <div className="hint">Cây phòng ban 3 cấp, 14 nhân sự mẫu và một số công việc để dùng thử (mật khẩu: Workhub@123)</div>
+                      <div className="hint">Cây phòng ban 3 cấp, 14 nhân sự mẫu và một số công việc để dùng thử. Muốn đăng nhập bằng tài khoản mẫu, hãy đặt lại mật khẩu trong màn Tài khoản</div>
                     </div>
                   </label>
 

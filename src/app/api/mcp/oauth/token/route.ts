@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sha256 } from '@/lib/crypto';
-import { consumeAuthCode, verifyPkce, issueOAuthToken } from '@/lib/mcp-oauth';
+import { OAUTH_SCOPE, consumeAuthCode, verifyPkce, issueOAuthToken } from '@/lib/mcp-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,11 +40,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!code) {
+    if (!code || !clientId || !redirectUri || !codeVerifier) {
       return NextResponse.json(
         {
           error: 'invalid_request',
-          error_description: 'Thiếu tham số code',
+          error_description: 'Cần đủ code, client_id, redirect_uri và code_verifier',
         },
         { status: 400 },
       );
@@ -62,46 +62,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Kiểm tra redirect_uri khớp với lúc đăng ký
-    if (redirectUri && authData.redirectUri && redirectUri !== authData.redirectUri) {
+    // Mã đã bị tiêu huỷ ở trên, nên sai bất kỳ điều nào dưới đây thì phải xin mã mới
+    if (
+      authData.clientId !== clientId ||
+      authData.redirectUri !== redirectUri ||
+      authData.scope !== OAUTH_SCOPE ||
+      !verifyPkce(codeVerifier, authData.codeChallenge, authData.codeChallengeMethod)
+    ) {
       return NextResponse.json(
-        {
-          error: 'invalid_grant',
-          error_description: 'redirect_uri không khớp với lúc ủy quyền',
-        },
+        { error: 'invalid_grant', error_description: 'Thông tin đổi mã không khớp với lúc ủy quyền' },
         { status: 400 },
       );
     }
 
-    // Kiểm tra PKCE (Proof Key for Code Exchange)
-    if (authData.codeChallenge) {
-      if (!codeVerifier) {
-        return NextResponse.json(
-          {
-            error: 'invalid_grant',
-            error_description: 'Thiếu code_verifier cho PKCE',
-          },
-          { status: 400 },
-        );
-      }
-
-      const isValidPkce = verifyPkce(codeVerifier, authData.codeChallenge, authData.codeChallengeMethod);
-      if (!isValidPkce) {
-        return NextResponse.json(
-          {
-            error: 'invalid_grant',
-            error_description: 'PKCE code_verifier không hợp lệ',
-          },
-          { status: 400 },
-        );
-      }
-    }
-
     const user = await prisma.user.findUnique({
       where: { id: authData.userId },
-      select: { isActive: true, passwordHash: true, lockedUntil: true, employee: { select: { status: true } } },
+      select: { isActive: true, mustChangePassword: true, passwordHash: true, lockedUntil: true, employee: { select: { status: true } } },
     });
-    if (!user || !user.isActive || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) {
+    if (!user || !user.isActive || user.mustChangePassword || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) {
       return NextResponse.json(
         { error: 'invalid_grant', error_description: 'Tài khoản người dùng đã bị khóa hoặc vô hiệu hóa' },
         { status: 400 },
@@ -128,11 +106,12 @@ export async function POST(req: NextRequest) {
         },
       },
     );
-  } catch (err: any) {
+  } catch (err) {
+    console.error('[oauth token]', err);
     return NextResponse.json(
       {
         error: 'server_error',
-        error_description: err?.message || 'Lỗi xử lý đổi token',
+        error_description: 'Lỗi xử lý đổi token',
       },
       { status: 500 },
     );

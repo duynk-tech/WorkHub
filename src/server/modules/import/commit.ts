@@ -7,7 +7,7 @@ import { saveCustomer } from '@/server/modules/customer/service';
 import { saveSparePart } from '@/server/modules/spare-parts/service';
 import { createTaskRecord } from '@/server/modules/task/create';
 import { notify } from '@/server/modules/notify/service';
-import { createEmployee, updateEmployee, type EmployeeInput } from '@/server/modules/org/employee-service';
+import { saveEmployeeAs, type EmployeeInput } from '@/server/modules/org/employee-service';
 import { createAccountAction } from '@/server/modules/org/employee-actions';
 import { assignAssetAction, saveAssetAction } from '@/server/modules/asset/actions';
 import type { AssetImportRow, CustomerImportRow, EmployeeImportRow, ImportKind, SparePartImportRow, TaskImportRow } from './definitions';
@@ -171,13 +171,13 @@ async function commitEmployees(ctx: AuthContext, rows: ResolvedRow[], mode: Dupl
     let id = existingId;
     if (id) {
       const cur = await prisma.employee.findUniqueOrThrow({ where: { id } });
-      await updateEmployee(id, {
+      await saveEmployeeAs(ctx, id, {
         code: cur.code, fullName: cur.fullName, email: cur.email, phone: cur.phone, departmentId: cur.departmentId, positionId: cur.positionId,
         managerId: cur.managerId, workShiftId: cur.workShiftId, employmentType: cur.employmentType, status: cur.status, gender: cur.gender,
         dateOfBirth: day(cur.dateOfBirth), joinDate: day(cur.joinDate), note: cur.note, ...filled,
       });
     } else {
-      id = (await createEmployee({
+      id = (await saveEmployeeAs(ctx, null, {
         code: d.code, fullName: d.fullName, departmentId: null, positionId: null, managerId: null, workShiftId: null,
         employmentType: 'FULL_TIME', status: 'ACTIVE', ...filled,
       })).id;

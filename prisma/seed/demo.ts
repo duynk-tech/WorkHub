@@ -112,7 +112,7 @@ export async function seedDemoEmployees(
     const user = existingUser
       ? existingUser
       : await prisma.user.create({
-          data: { employeeId: empId, username: p.username, passwordHash, isActive: true, mustChangePassword: false },
+          data: { employeeId: empId, username: p.username, passwordHash, isActive: true, mustChangePassword: true },
         });
 
     if (role) {

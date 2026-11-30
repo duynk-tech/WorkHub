@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { assertCanPlaceDepartment, loadActorScope } from '@/server/auth/privilege';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
 import {
@@ -25,6 +26,10 @@ const schema = z.object({
 export type DepartmentFormInput = z.input<typeof schema>;
 export interface Result { ok: boolean; message: string }
 
+async function currentParentId(id: number) {
+  return (await prisma.department.findUnique({ where: { id }, select: { parentId: true } }))?.parentId ?? null;
+}
+
 export async function saveDepartmentAction(id: number | null, raw: DepartmentFormInput): Promise<Result> {
   const ctx = await requirePermission('FEATURE_DEPARTMENT_MANAGE');
   const parsed = schema.safeParse(raw);
@@ -39,6 +44,7 @@ export async function saveDepartmentAction(id: number | null, raw: DepartmentFor
   };
 
   try {
+    assertCanPlaceDepartment(await loadActorScope(ctx), id, input.parentId ?? null, id ? await currentParentId(id) : undefined);
     const result = id ? await updateDepartment(id, input) : await createDepartment(input);
     await writeAudit({
         actorId: ctx.userId, entityType: 'Department', entityId: String(id ?? (result as { id?: number })?.id ?? ''),
@@ -54,6 +60,7 @@ export async function saveDepartmentAction(id: number | null, raw: DepartmentFor
 export async function deleteDepartmentAction(id: number): Promise<Result> {
   const ctx = await requirePermission('FEATURE_DEPARTMENT_MANAGE');
   try {
+    assertCanPlaceDepartment(await loadActorScope(ctx), id, null, null);
     await deleteDepartment(id);
     await writeAudit({ actorId: ctx.userId, entityType: 'Department', entityId: String(id), action: 'DELETE' });
     revalidatePath('/departments');

@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
 import { writeAudit } from '@/server/lib/audit';
+import {
+  PrivilegeError, assertCanEditExistingRole, assertCanSaveRole, loadActorScope, privilegeMessage, withPrivilegeLock,
+} from '@/server/auth/privilege';
 
 export interface Result { ok: boolean; message: string }
 
@@ -37,7 +40,10 @@ export async function saveRoleAction(id: number | null, raw: unknown): Promise<R
     }
   }
 
-  await prisma.$transaction(async (tx) => {
+  const scope = await loadActorScope(ctx);
+  try {
+  await withPrivilegeLock(async (tx) => {
+    await assertCanSaveRole(tx, ctx, scope, id, { code, dataScope, permissions, departmentIds: deptIds });
     const role = id
       ? await tx.role.update({ where: { id }, data: { code, name, description: description || null, dataScope, sortOrder } })
       : await tx.role.create({ data: { code, name, description: description || null, dataScope, sortOrder, isSystem: false } });
@@ -61,9 +67,12 @@ export async function saveRoleAction(id: number | null, raw: unknown): Promise<R
     await writeAudit({
         actorId: ctx.userId, entityType: 'Role', entityId: String(role.id),
         action: id ? 'UPDATE' : 'CREATE',
-        diff: { code, name, dataScope, permissionCount: permissions.length } as never,
+        diff: { code, name, dataScope, permissions, deptIds } as never,
       }, tx);
   });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không lưu được vai trò, vui lòng thử lại') };
+  }
 
   revalidatePath('/settings/roles');
   return { ok: true, message: id ? 'Đã cập nhật vai trò' : 'Đã tạo vai trò mới' };
@@ -71,13 +80,20 @@ export async function saveRoleAction(id: number | null, raw: unknown): Promise<R
 
 export async function deleteRoleAction(id: number): Promise<Result> {
   const ctx = await requirePermission('FEATURE_ROLE_MANAGE');
-  const role = await prisma.role.findUnique({ where: { id }, include: { _count: { select: { users: true } } } });
-  if (!role) return { ok: false, message: 'Không tìm thấy vai trò' };
-  if (role.isSystem) return { ok: false, message: 'Không thể xóa vai trò hệ thống' };
-  if (role._count.users > 0) return { ok: false, message: `Vai trò đang được gán cho ${role._count.users} tài khoản` };
-
-  await prisma.role.delete({ where: { id } });
-  await writeAudit({ actorId: ctx.userId, entityType: 'Role', entityId: String(id), action: 'DELETE' });
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      const role = await tx.role.findUnique({ where: { id }, include: { _count: { select: { users: true } } } });
+      if (!role) throw new PrivilegeError('Không tìm thấy vai trò');
+      if (role.isSystem) throw new PrivilegeError('Không thể xóa vai trò hệ thống');
+      if (role._count.users > 0) throw new PrivilegeError(`Vai trò đang được gán cho ${role._count.users} tài khoản`);
+      await assertCanEditExistingRole(tx, ctx, scope, id);
+      await tx.role.delete({ where: { id } });
+      await writeAudit({ actorId: ctx.userId, entityType: 'Role', entityId: String(id), action: 'DELETE', diff: { code: role.code } }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không xóa được vai trò, vui lòng thử lại') };
+  }
 
   revalidatePath('/settings/roles');
   return { ok: true, message: 'Đã xóa vai trò' };

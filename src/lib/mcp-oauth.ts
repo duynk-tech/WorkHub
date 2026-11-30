@@ -109,33 +109,68 @@ export async function createAuthCode(data: {
   return code;
 }
 
-/** Đổi và tiêu hủy Authorization Code (single-use) */
+/**
+ * Đổi và tiêu hủy Authorization Code. Xoá trước rồi mới dùng: DELETE … RETURNING là một lệnh
+ * nguyên tử nên hai yêu cầu đồng thời chỉ có một yêu cầu nhận được dữ liệu.
+ */
 export async function consumeAuthCode(code: string): Promise<AuthCodeData | null> {
-  const key = `oauth.code.${code}`;
-  const setting = await prisma.systemSetting.findUnique({ where: { key } });
-  if (!setting?.valueJson) return null;
-
-  // Xóa ngay lập tức để bảo đảm chỉ dùng 1 lần
-  await prisma.systemSetting.delete({ where: { key } }).catch(() => {});
-
-  const data = setting.valueJson as unknown as AuthCodeData;
-  if (data.expiresAt < Date.now()) {
-    return null; // Mã đã hết hạn
-  }
-
-  return data;
+  if (!/^mcp_code_[0-9a-f]{48}$/.test(code)) return null;
+  const rows = await prisma.$queryRaw<{ valueJson: unknown }[]>`
+    DELETE FROM "SystemSetting" WHERE "key" = ${`oauth.code.${code}`} RETURNING "valueJson"`;
+  const data = rows[0]?.valueJson as AuthCodeData | undefined;
+  return data && data.expiresAt >= Date.now() ? data : null;
 }
 
-/** Kiểm tra PKCE (Proof Key for Code Exchange) */
+/** PKCE chỉ nhận S256 (OAuth 2.1). `plain` không bảo vệ được mã khi bị lộ. */
 export function verifyPkce(codeVerifier: string, codeChallenge: string, method = 'S256'): boolean {
-  if (method === 'plain') {
-    return codeVerifier === codeChallenge;
-  }
-  // Mặc định S256 theo OAuth 2.1
-  const hash = crypto.createHash('sha256').update(codeVerifier).digest();
-  const computed = base64url(hash);
-  return computed === codeChallenge;
+  if (method !== 'S256' || !/^[A-Za-z0-9._~-]{43,128}$/.test(codeVerifier) || !isCodeChallenge(codeChallenge)) return false;
+  const computed = crypto.createHash('sha256').update(codeVerifier).digest();
+  const expected = Buffer.from(codeChallenge, 'base64url');
+  return computed.length === expected.length && crypto.timingSafeEqual(computed, expected);
 }
+
+const isCodeChallenge = (v: string) => /^[A-Za-z0-9_-]{43}$/.test(v);
+
+/** Phạm vi duy nhất được cấp. Không nhận tên công cụ tự điền trên đường dẫn. */
+export const OAUTH_SCOPE = 'mcp';
+
+/** Địa chỉ nhận mã: HTTPS, hoặc loopback cho ứng dụng chạy trên máy; không có fragment hay user:pass. */
+export function isSafeRedirectUri(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 2000 || /[\s\\#]/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return false;
+    if (url.protocol === 'https:') return true;
+    return url.protocol === 'http:' && ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export interface AuthorizeRequest {
+  clientId: string; redirectUri: string; responseType: string;
+  scope: string; state: string; codeChallenge: string; codeChallengeMethod: string;
+}
+
+/**
+ * Kiểm tra yêu cầu ủy quyền. Dùng ở cả trang đồng ý và lúc cấp mã (các ô ẩn của form sửa được).
+ * Ứng dụng phải đã đăng ký và redirect_uri phải trùng từng ký tự với địa chỉ đã đăng ký.
+ */
+export async function validateAuthorizeRequest(r: AuthorizeRequest): Promise<{ ok: true; client: OAuthClientData } | { ok: false; error: string }> {
+  const client = /^mcp_client_[0-9a-f]{32}$/.test(r.clientId) ? await getOAuthClient(r.clientId) : null;
+  if (!client) return { ok: false, error: 'Ứng dụng chưa đăng ký với hệ thống.' };
+  if (!isSafeRedirectUri(r.redirectUri) || !Array.isArray(client.redirectUris) || !client.redirectUris.includes(r.redirectUri)) {
+    return { ok: false, error: 'Địa chỉ nhận kết quả không khớp với ứng dụng đã đăng ký.' };
+  }
+  if (r.responseType !== 'code') return { ok: false, error: 'Kiểu phản hồi không được hỗ trợ.' };
+  if (r.scope !== OAUTH_SCOPE) return { ok: false, error: 'Phạm vi quyền không hợp lệ.' };
+  if (r.codeChallengeMethod !== 'S256' || !isCodeChallenge(r.codeChallenge)) return { ok: false, error: 'Ứng dụng chưa dùng PKCE S256.' };
+  if (r.state.length > 2000) return { ok: false, error: 'Tham số state quá dài.' };
+  return { ok: true, client };
+}
+
+/** Tăng số này để vô hiệu mọi token OAuth đã cấp. Bản 2: token cũ được cấp khi chưa kiểm tra ứng dụng. */
+const TOKEN_VERSION = 2;
 
 /** Phát hành Access Token có chữ ký HMAC-SHA256 (30 ngày) */
 export function issueOAuthToken(
@@ -145,6 +180,7 @@ export function issueOAuthToken(
   credentialVersion?: string,
 ): string {
   const payload: Record<string, unknown> = {
+    v: TOKEN_VERSION,
     uid: userId,
     cid: clientId,
     scp: scope,
@@ -182,7 +218,7 @@ export function verifyOAuthToken(
 
   try {
     const payload = JSON.parse(base64urlDecode(payloadB64));
-    if (!payload.uid || !payload.exp) return null;
+    if (payload.v !== TOKEN_VERSION || !payload.uid || !payload.exp) return null;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null; // Hết hạn
 
     return {

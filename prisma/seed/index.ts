@@ -12,6 +12,7 @@ import { seedDemoFnbEquipment } from './fnb-equipment';
 import { seedBusiness6Months } from './business-6months';
 import { cleanBusinessData } from './clean';
 import { assertDemoSeedSchema } from './schema-guard';
+import { assertDemoSeedAllowed, requiredSeedPassword } from './guard';
 import { hashPassword } from '../../src/server/auth/password';
 
 export { cleanBusinessData };
@@ -23,6 +24,10 @@ const prisma = new PrismaClient();
  * Có thể truyền tùy chọn clean = true để dọn sạch dữ liệu cũ trước khi nạp lại.
  */
 export async function runFullDemoSeed(db: PrismaClient = prisma, options?: { clean?: boolean }) {
+  // Kiểm tra hết trước khi xoá bất cứ thứ gì
+  assertDemoSeedAllowed();
+  const demoPassword = requiredSeedPassword('SEED_DEMO_PASSWORD');
+  requiredSeedPassword('SEED_ADMIN_PASSWORD');
   await assertDemoSeedSchema(db);
 
   if (options?.clean) {
@@ -53,7 +58,7 @@ export async function runFullDemoSeed(db: PrismaClient = prisma, options?: { cle
 
   const depts = await seedDemoOrg(db);
   console.log('→ Phòng ban demo       :', depts.size);
-  const employees = await seedDemoEmployees(db, depts, process.env.SEED_DEMO_PASSWORD || 'Workhub@123');
+  const employees = await seedDemoEmployees(db, depts, demoPassword);
   console.log('→ Nhân sự demo         :', employees.size);
   console.log('→ Công việc demo       :', await seedDemoTasks(db, employees));
   console.log('→ Thiết bị demo        :', await seedDemoAssets(db, employees));
@@ -64,7 +69,7 @@ export async function runFullDemoSeed(db: PrismaClient = prisma, options?: { cle
 
   const adminEmployee = await ensureAdmin(db);
   if (adminEmployee) {
-    const refreshedEmployees = await seedDemoEmployees(db, await seedDemoOrg(db), process.env.SEED_DEMO_PASSWORD || 'Workhub@123');
+    const refreshedEmployees = await seedDemoEmployees(db, await seedDemoOrg(db), demoPassword);
     await seedDemoAdminApprovals(db, adminEmployee.id, refreshedEmployees);
   }
 
@@ -77,7 +82,6 @@ export async function ensureAdmin(db: PrismaClient = prisma) {
   if (!adminRole) return null;
 
   const username = process.env.SEED_ADMIN_USERNAME || 'admin';
-  const password = process.env.SEED_ADMIN_PASSWORD || 'Workhub@123';
   const fullName = process.env.SEED_ADMIN_NAME || 'Quản trị hệ thống';
 
   let employee = await db.employee.findUnique({ where: { code: 'ADMIN' } });
@@ -93,8 +97,9 @@ export async function ensureAdmin(db: PrismaClient = prisma) {
       data: {
         employeeId: employee.id,
         username,
-        passwordHash: await hashPassword(password),
-        mustChangePassword: !process.env.SEED_ADMIN_PASSWORD,
+        // Chỉ cần mật khẩu khi thật sự tạo tài khoản; tài khoản đã có thì giữ nguyên
+        passwordHash: await hashPassword(requiredSeedPassword('SEED_ADMIN_PASSWORD')),
+        mustChangePassword: true,
       },
     });
   }
@@ -111,7 +116,7 @@ export async function ensureAdmin(db: PrismaClient = prisma) {
     create: { employeeId: employee.id, year: new Date().getFullYear() },
   });
 
-  console.log(`→ Tài khoản quản trị   : ${username} / ${password}`);
+  console.log(`→ Tài khoản quản trị   : ${user.username}`);
   return employee;
 }
 

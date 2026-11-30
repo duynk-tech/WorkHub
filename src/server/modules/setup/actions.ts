@@ -1,5 +1,6 @@
 'use server';
 
+import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { sha256 } from '@/lib/crypto';
 
@@ -72,9 +73,10 @@ export async function runInstallAction(payload: InstallPayload): Promise<Install
     await prisma.leaveType.updateMany({ where: { workflowDefinitionId: null }, data: { workflowDefinitionId: workflow.id } });
 
     if (payload.withDemo) {
+      // Mật khẩu ngẫu nhiên không ai biết: muốn dùng tài khoản mẫu thì quản trị viên đặt lại mật khẩu
       const demo = await import('../../../../prisma/seed/demo');
       const depts = await demo.seedDemoOrg(prisma);
-      const employees = await demo.seedDemoEmployees(prisma, depts, 'Workhub@123');
+      const employees = await demo.seedDemoEmployees(prisma, depts, randomBytes(24).toString('base64url'));
       await demo.seedDemoTasks(prisma, employees);
     }
 

@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { assertAdminRemains, assertCanSaveEmployee, loadActorScope, withPrivilegeLock } from '@/server/auth/privilege';
 import type { AuthContext } from '@/server/auth/context';
 import { visibleEmployeeIds } from '@/server/auth/scope';
 
@@ -87,15 +88,15 @@ export interface EmployeeInput {
   note?: string | null;
 }
 
-export async function createEmployee(input: EmployeeInput) {
-  const dup = await prisma.employee.findUnique({ where: { code: input.code } });
+export async function createEmployee(input: EmployeeInput, db: Prisma.TransactionClient = prisma) {
+  const dup = await db.employee.findUnique({ where: { code: input.code } });
   if (dup) throw new Error(`Mã nhân sự "${input.code}" đã tồn tại`);
   if (input.email) {
-    const dupEmail = await prisma.employee.findUnique({ where: { email: input.email } });
+    const dupEmail = await db.employee.findUnique({ where: { email: input.email } });
     if (dupEmail) throw new Error(`Email "${input.email}" đã được dùng`);
   }
 
-  const employee = await prisma.employee.create({
+  const employee = await db.employee.create({
     data: {
       code: input.code, fullName: input.fullName, email: input.email || null, phone: input.phone || null,
       departmentId: input.departmentId, positionId: input.positionId, managerId: input.managerId,
@@ -109,18 +110,18 @@ export async function createEmployee(input: EmployeeInput) {
 
   // Mở quỹ phép năm hiện tại theo cấu hình mặc định
   const year = new Date().getFullYear();
-  const setting = await prisma.systemSetting.findUnique({ where: { key: 'leave.annualDefaultDays' } });
+  const setting = await db.systemSetting.findUnique({ where: { key: 'leave.annualDefaultDays' } });
   const standardDays = Number(setting?.valueJson ?? 12);
-  await prisma.leaveBalance.create({ data: { employeeId: employee.id, year, standardDays } });
+  await db.leaveBalance.create({ data: { employeeId: employee.id, year, standardDays } });
 
   return employee;
 }
 
-export async function updateEmployee(id: number, input: EmployeeInput) {
-  const current = await prisma.employee.findUnique({ where: { id } });
+export async function updateEmployee(id: number, input: EmployeeInput, db: Prisma.TransactionClient = prisma) {
+  const current = await db.employee.findUnique({ where: { id } });
   if (!current) throw new Error('Không tìm thấy nhân sự');
 
-  const dup = await prisma.employee.findFirst({ where: { code: input.code, id: { not: id } } });
+  const dup = await db.employee.findFirst({ where: { code: input.code, id: { not: id } } });
   if (dup) throw new Error(`Mã nhân sự "${input.code}" đã được dùng`);
 
   if (input.managerId === id) throw new Error('Nhân sự không thể là quản lý của chính mình');
@@ -131,14 +132,14 @@ export async function updateEmployee(id: number, input: EmployeeInput) {
     while (cursor) {
       if (seen.has(cursor)) throw new Error('Cấu hình quản lý tạo thành vòng lặp');
       seen.add(cursor);
-      const next: { managerId: number | null } | null = await prisma.employee.findUnique({
+      const next: { managerId: number | null } | null = await db.employee.findUnique({
         where: { id: cursor }, select: { managerId: true },
       });
       cursor = next?.managerId ?? null;
     }
   }
 
-  return prisma.employee.update({
+  return db.employee.update({
     where: { id },
     data: {
       code: input.code, fullName: input.fullName, email: input.email || null, phone: input.phone || null,
@@ -149,6 +150,20 @@ export async function updateEmployee(id: number, input: EmployeeInput) {
       joinDate: input.joinDate ? new Date(input.joinDate) : null,
       note: input.note || null,
     },
+  });
+}
+
+/**
+ * Lưu hồ sơ thay mặt người dùng: kiểm tra luật phân quyền và ghi trong một transaction có khoá.
+ * Form và nhập Excel đều đi qua đây.
+ */
+export async function saveEmployeeAs(ctx: AuthContext, id: number | null, input: EmployeeInput) {
+  const scope = await loadActorScope(ctx);
+  return withPrivilegeLock(async (tx) => {
+    await assertCanSaveEmployee(tx, ctx, scope, id, input);
+    const saved = id ? await updateEmployee(id, input, tx) : await createEmployee(input, tx);
+    if (id) await assertAdminRemains(tx);
+    return saved;
   });
 }
 

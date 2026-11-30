@@ -366,7 +366,7 @@ export function EmployeeScreen({
             <Input value={accountForm.username} onChange={(e) => setAccountForm((f) => ({ ...f, username: e.target.value.toLowerCase() }))} />
           </Field>
           <Field label="Mật khẩu ban đầu" required hint="Tối thiểu 8 ký tự, gồm chữ và số">
-            <Input type="text" value={accountForm.password} onChange={(e) => setAccountForm((f) => ({ ...f, password: e.target.value }))} placeholder="vd: Workhub@123" />
+            <Input type="text" value={accountForm.password} onChange={(e) => setAccountForm((f) => ({ ...f, password: e.target.value }))} placeholder="Ít nhất 8 ký tự, có chữ và số" />
           </Field>
           <Field label="Vai trò" required hint="Quyết định menu hiển thị và phạm vi dữ liệu">
             <div style={{ display: 'grid', gap: 7 }}>

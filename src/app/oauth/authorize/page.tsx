@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
-import { getAuthContext } from '@/server/auth/context';
-import { getOAuthClient } from '@/lib/mcp-oauth';
+import { getAuthContext, isPasswordChangePending } from '@/server/auth/context';
+import { validateAuthorizeRequest } from '@/lib/mcp-oauth';
 import { approveOAuthConsent } from './actions';
 import { ShieldCheck, Bot, Sparkles, Check, ArrowRight, X } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { StatusScreen } from '@/components/ui/status-screen';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { getAppBranding } from '@/server/modules/settings/branding';
 
@@ -14,42 +15,45 @@ export const metadata = {
 export default async function OAuthAuthorizePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
+  const raw = await searchParams;
+  // Tham số lặp lại (mảng) coi như không hợp lệ
+  const sp = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === 'string' ? v : undefined]));
   const clientId = sp.client_id || '';
   const redirectUri = sp.redirect_uri || '';
   const scope = sp.scope || 'mcp';
   const state = sp.state || '';
   const codeChallenge = sp.code_challenge || '';
-  const codeChallengeMethod = sp.code_challenge_method || 'S256';
-  const responseType = sp.response_type || 'code';
+  const codeChallengeMethod = sp.code_challenge_method || '';
+  const responseType = sp.response_type || '';
 
-  // Nếu thiếu redirectUri
-  if (!redirectUri) {
+  // Sai thông tin thì chỉ báo lỗi tại đây, tuyệt đối không chuyển hướng tới địa chỉ trên đường dẫn
+  const checked = await validateAuthorizeRequest({ clientId, redirectUri, responseType, scope, state, codeChallenge, codeChallengeMethod });
+  if (!checked.ok) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-        <div style={{ maxWidth: 450, width: '100%', background: 'var(--surface-card)', padding: 24, borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-base)', textAlign: 'center' }}>
-          <h2 style={{ color: 'var(--danger)', marginBottom: 8 }}>Lỗi tham số OAuth</h2>
-          <p className="hint">Thiếu tham số bắt buộc <code>redirect_uri</code>.</p>
-        </div>
-      </div>
+      <StatusScreen
+        alert
+        tone="danger"
+        icon={<ShieldCheck size={20} />}
+        title="Không thể kết nối ứng dụng"
+        description={`${checked.error} Nếu bạn nhận được liên kết này từ người lạ, hãy bỏ qua. Ứng dụng đã kết nối trước đây cần được kết nối lại từ đầu.`}
+      />
     );
   }
+  const redirectHost = new URL(redirectUri).host;
 
   // Kiểm tra đăng nhập
   const ctx = await getAuthContext();
   if (!ctx) {
+    if (await isPasswordChangePending()) redirect('/change-password');
     const currentUrl = `/oauth/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&state=${encodeURIComponent(state)}&code_challenge=${encodeURIComponent(codeChallenge)}&code_challenge_method=${encodeURIComponent(codeChallengeMethod)}&response_type=${encodeURIComponent(responseType)}`;
     redirect(`/login?next=${encodeURIComponent(currentUrl)}`);
   }
 
   // Lấy thông tin client và branding
-  const [client, branding] = await Promise.all([
-    getOAuthClient(clientId),
-    getAppBranding(),
-  ]);
-  const clientName = client?.clientName || 'ChatGPT / AI Assistant';
+  const branding = await getAppBranding();
+  const clientName = checked.client.clientName;
 
   // URL hủy ủy quyền
   const cancelUrl = new URL(redirectUri);
@@ -124,6 +128,12 @@ export default async function OAuthAuthorizePage({
 
         {/* Content */}
         <div style={{ padding: 24 }} className="stack">
+          <div className="alert alert-warning">
+            <div style={{ overflowWrap: 'anywhere' }}>
+              <b>Ứng dụng chưa được xác minh.</b> Tên hiển thị do ứng dụng tự đặt. Mã truy cập sẽ được gửi tới <b>{redirectHost}</b>.
+              Chỉ tiếp tục nếu bạn vừa tự thực hiện kết nối này.
+            </div>
+          </div>
           {/* User badge info */}
           <div
             style={{
@@ -179,7 +189,7 @@ export default async function OAuthAuthorizePage({
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: 'var(--text-muted)' }}>
                 <Check size={15} style={{ color: 'var(--success)', marginTop: 2, flexShrink: 0 }} />
-                <span>Bảo mật: Token tự động hết hạn và có thể thu hồi bất cứ lúc nào trong Cấu hình</span>
+                <span>Quyền truy cập hết hạn sau 30 ngày, hoặc ngay khi bạn đổi mật khẩu</span>
               </li>
             </ul>
           </div>

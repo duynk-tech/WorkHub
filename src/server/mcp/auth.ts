@@ -39,7 +39,7 @@ export async function authenticateMcp(authHeader: string | null, ip?: string | n
       },
     });
 
-    if (!user || !user.isActive || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) {
+    if (!user || !user.isActive || user.mustChangePassword || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) {
       return { ok: false, error: 'Tài khoản người dùng đã bị vô hiệu hóa' };
     }
     if (tokenData.credentialVersion && tokenData.credentialVersion !== sha256(user.passwordHash).slice(0, 16)) {
@@ -114,7 +114,7 @@ export async function authenticateMcp(authHeader: string | null, ip?: string | n
   }
 
   const user = client.actAsUser;
-  if (!user.isActive || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) return { ok: false, error: 'Tài khoản đại diện đã bị vô hiệu hóa' };
+  if (!user.isActive || user.mustChangePassword || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) return { ok: false, error: 'Tài khoản đại diện đã bị vô hiệu hóa' };
 
   const permissions = new Set<string>();
   const customDeptIds = new Set<number>();

@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/server/auth/password';
+import { assertDemoSeedAllowed, requiredSeedPassword } from '../prisma/seed/guard';
+
+assertDemoSeedAllowed();
 import { seedPermissions, seedRoles, seedPositions, seedWorkShifts, seedLeaveTypes, seedHolidays, seedSystemSettings, seedNotificationTemplates, seedDefaultWorkflow } from '../prisma/seed/core';
 import { seedDemoOrg, seedDemoEmployees, seedDemoTasks, seedDemoAttendance, seedDemoLeaves, seedDemoAdminApprovals } from '../prisma/seed/demo';
 import { seedDemoFnbEquipment } from '../prisma/seed/fnb-equipment';
@@ -214,7 +217,7 @@ async function seedHrDemo() {
   const workflow = await seedDefaultWorkflow(prisma);
   await prisma.leaveType.updateMany({ where: { workflowDefinitionId: null }, data: { workflowDefinitionId: workflow.id } });
   const depts = await seedDemoOrg(prisma);
-  const employees = await seedDemoEmployees(prisma, depts, process.env.SEED_DEMO_PASSWORD || 'Workhub@123');
+  const employees = await seedDemoEmployees(prisma, depts, requiredSeedPassword('SEED_DEMO_PASSWORD'));
   await seedDemoTasks(prisma, employees); await seedDemoAttendance(prisma, employees); await seedDemoLeaves(prisma, employees);
   await seedDemoFnbEquipment(prisma, employees.get('NV005'));
   await prisma.leaveRequest.deleteMany({ where: { code: { startsWith: 'LR-' }, reason: { contains: 'demo' } } });
@@ -223,7 +226,7 @@ async function seedHrDemo() {
   let adminUser = adminEmp ? await prisma.user.findUnique({ where: { employeeId: adminEmp.id } }) : null;
   if (!adminEmp && adminRole) {
     const employee = await prisma.employee.create({ data: { code: 'ADMIN', fullName: process.env.SEED_ADMIN_NAME || 'Quản trị hệ thống', email: process.env.SEED_ADMIN_EMAIL || 'admin@workhub.local', status: 'ACTIVE' } });
-    adminUser = await prisma.user.create({ data: { employeeId: employee.id, username: process.env.SEED_ADMIN_USERNAME || 'admin', passwordHash: await hashPassword(process.env.SEED_ADMIN_PASSWORD || 'Workhub@123'), mustChangePassword: !process.env.SEED_ADMIN_PASSWORD } });
+    adminUser = await prisma.user.create({ data: { employeeId: employee.id, username: process.env.SEED_ADMIN_USERNAME || 'admin', passwordHash: await hashPassword(requiredSeedPassword('SEED_ADMIN_PASSWORD')), mustChangePassword: true } });
     await prisma.userRole.create({ data: { userId: adminUser.id, roleId: adminRole.id } });
   }
   if (adminEmp) await seedDemoAdminApprovals(prisma, adminEmp.id, employees);

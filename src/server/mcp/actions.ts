@@ -5,8 +5,18 @@ import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/server/auth/context';
 import { generateApiKey, hmacSha256 } from '@/lib/crypto';
 import { writeAudit } from '@/server/lib/audit';
+import type { Prisma } from '@prisma/client';
+import type { AuthContext } from '@/server/auth/context';
+import { PrivilegeError, assertCanManageUser, loadActorScope, privilegeMessage, withPrivilegeLock, type ActorScope } from '@/server/auth/privilege';
 
 export interface Result { ok: boolean; message: string }
+
+/** Khoá API chạy với quyền của người được đại diện, nên chỉ đại diện cho mình hoặc người mình được quản lý. */
+async function assertCanActAs(tx: Prisma.TransactionClient, ctx: AuthContext, scope: ActorScope, userId: number) {
+  if (userId === ctx.userId) return;
+  const user = await assertCanManageUser(tx, ctx, scope, userId);
+  if (!user.isActive || user.employee.status === 'RESIGNED') throw new PrivilegeError('Tài khoản đại diện đang bị khoá hoặc đã nghỉ việc');
+}
 
 export async function createMcpClientAction(data: {
   name: string; actAsUserId: number; readOnly: boolean;
@@ -16,24 +26,31 @@ export async function createMcpClientAction(data: {
   if (!data.name.trim()) return { ok: false, message: 'Nhập tên client' };
 
   const { key, prefix, hash } = generateApiKey();
-  const client = await prisma.mcpClient.create({
-    data: {
-      name: data.name.trim(),
-      keyPrefix: prefix,
-      keyHash: hash,
-      scopesJson: data.scopes as never,
-      actAsUserId: data.actAsUserId,
-      readOnly: data.readOnly,
-      rateLimitPerMin: data.rateLimitPerMin,
-      allowedIps: data.allowedIps.trim() || null,
-      expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
-    },
-  });
-
-  await writeAudit({
-      actorId: ctx.userId, entityType: 'McpClient', entityId: String(client.id), action: 'CREATE',
-      diff: { name: data.name, readOnly: data.readOnly, actAsUserId: data.actAsUserId } as never,
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      await assertCanActAs(tx, ctx, scope, data.actAsUserId);
+      const client = await tx.mcpClient.create({
+        data: {
+          name: data.name.trim(),
+          keyPrefix: prefix,
+          keyHash: hash,
+          scopesJson: data.scopes as never,
+          actAsUserId: data.actAsUserId,
+          readOnly: data.readOnly,
+          rateLimitPerMin: data.rateLimitPerMin,
+          allowedIps: data.allowedIps.trim() || null,
+          expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
+        },
+      });
+      await writeAudit({
+        actorId: ctx.userId, entityType: 'McpClient', entityId: String(client.id), action: 'CREATE',
+        diff: { name: data.name, readOnly: data.readOnly, actAsUserId: data.actAsUserId } as never,
+      }, tx);
     });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không tạo được khoá API, vui lòng thử lại') };
+  }
 
   revalidatePath('/settings/integrations');
   return { ok: true, message: 'Đã tạo MCP client — hãy sao chép API key ngay, khóa chỉ hiện một lần', apiKey: key };
@@ -41,8 +58,19 @@ export async function createMcpClientAction(data: {
 
 export async function toggleMcpClientAction(id: number, isActive: boolean): Promise<Result> {
   const ctx = await requirePermission('FEATURE_MCP_MANAGE');
-  await prisma.mcpClient.update({ where: { id }, data: { isActive } });
-  await writeAudit({ actorId: ctx.userId, entityType: 'McpClient', entityId: String(id), action: isActive ? 'ENABLE' : 'DISABLE' });
+  const scope = await loadActorScope(ctx);
+  try {
+    await withPrivilegeLock(async (tx) => {
+      const client = await tx.mcpClient.findUnique({ where: { id }, select: { actAsUserId: true } });
+      if (!client) throw new PrivilegeError('Không tìm thấy khoá API');
+      // Thu hồi luôn được phép; bật lại thì kiểm tra như khi tạo mới
+      if (isActive) await assertCanActAs(tx, ctx, scope, client.actAsUserId);
+      await tx.mcpClient.update({ where: { id }, data: { isActive } });
+      await writeAudit({ actorId: ctx.userId, entityType: 'McpClient', entityId: String(id), action: isActive ? 'ENABLE' : 'DISABLE' }, tx);
+    });
+  } catch (e) {
+    return { ok: false, message: privilegeMessage(e, 'Không cập nhật được khoá API, vui lòng thử lại') };
+  }
   revalidatePath('/settings/integrations');
   return { ok: true, message: isActive ? 'Đã kích hoạt client' : 'Đã thu hồi quyền truy cập của client' };
 }
