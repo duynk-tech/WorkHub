@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { carCorners, stepCar, type CarInput, type CarState } from '@/lib/space-3d-car';
 import { M, box, cyl } from './props/kit';
 import { registerEmissive, sharedMat } from './materials';
+import { mergeStaticGroup } from './merge';
 
 /**
  * Ô tô lái được trong khuôn viên showroom (kiểu game thế giới mở): đứng cạnh xe bấm F để vào ghế lái,
@@ -11,7 +12,7 @@ import { registerEmissive, sharedMat } from './materials';
 export const CAR_W = 1.82;
 export const CAR_L = 4.5;
 
-interface CarRig {
+export interface CarRig {
   root: THREE.Group;
   /** Thân xe (chúi/nghiêng theo gia tốc — lốp đứng yên trên mặt đất) */
   body: THREE.Group;
@@ -19,7 +20,7 @@ interface CarRig {
   brake: THREE.MeshStandardMaterial;
 }
 
-function buildCar(color: string): CarRig {
+export function buildCar(color: string): CarRig {
   const root = new THREE.Group();
   const body = new THREE.Group();
   const paint = sharedMat(`car:paint:${color}`, () => {
@@ -93,6 +94,17 @@ function buildCar(color: string): CarRig {
   root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
   });
+  // Gộp mesh tĩnh theo vật liệu: thân xe ~60 mesh → ~8 lượt vẽ; mỗi bánh 7 mesh → 3 (bánh vẫn quay/bẻ lái)
+  root.remove(body);
+  const bodyM = mergeStaticGroup(body);
+  root.add(bodyM);
+  for (const w of wheels) {
+    const parent = w.spin.parent!;
+    parent.remove(w.spin);
+    const ms = mergeStaticGroup(w.spin);
+    parent.add(ms);
+    w.spin = ms;
+  }
   // Vệt sáng đèn pha trên mặt đường (chỉ hiện ban đêm — độ mờ theo ngày/đêm, không tốn đèn thật)
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7), headPoolMat());
   pool.rotation.x = -Math.PI / 2;
@@ -104,7 +116,7 @@ function buildCar(color: string): CarRig {
   ao.rotation.x = -Math.PI / 2;
   ao.position.y = 0.012;
   root.add(ao);
-  return { root, body, wheels, brake };
+  return { root, body: bodyM, wheels, brake };
 }
 
 function radialTex(key: string, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, w = 128, h = 256): THREE.Texture {

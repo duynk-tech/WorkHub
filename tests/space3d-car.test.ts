@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR_MAX_FWD, stepCar, type CarState } from '@/lib/space-3d-car';
-import { campusFree, campusLayout, campusRoute, campusWalk } from '@/lib/space-3d-tour';
+import { cafeCarFree, cafeStreets, campusFree, campusLayout, campusRoute, campusWalk } from '@/lib/space-3d-tour';
 
 const run = (s: CarState, input: { throttle: number; steer: number; handbrake: boolean }, secs: number) => {
   let st = s;
@@ -69,4 +69,40 @@ describe('đi bộ & lái xe khắp khuôn viên showroom', () => {
       expect(campusFree(c, l.x + 0.4, l.z + 0.4)).toBe(true);
     }
   });
+  it('mạng đường ngoài: lái được trên mọi tuyến đường, ao hồ chặn, cây không mọc giữa đường', () => {
+    for (const r of c.roads) {
+      expect(campusFree(c, r.x, r.z)).toBe(true);
+      for (const t of c.trees) expect(Math.abs(t.x - r.x) < r.hw && Math.abs(t.z - r.z) < r.hd).toBe(false);
+    }
+    for (const p of c.ponds) {
+      expect(campusFree(c, p.x, p.z)).toBe(false);
+      expect(campusFree(c, p.x + p.rx + 2.5, p.z)).toBe(true);
+    }
+    // Bãi đỗ vẫn trống, đủ chỗ ra vào
+    for (const p of c.parking) expect(campusFree(c, p.x, p.z, 0.9)).toBe(true);
+  });
 });
+
+describe('bản đồ mở rộng & đường quanh quán cà phê', () => {
+  const c = campusLayout(36, 32);
+  it('tuyến xe tự động nằm trên mặt đường trống, nhà phố không lấn đường', () => {
+    for (const t of c.traffic) {
+      // Đoạn quốc lộ chạy quá cuối đường (ẩn) không xét
+      for (const p of t.pts) if (p.x > c.bounds.x0 && p.x < c.bounds.x1) expect(campusFree(c, p.x, p.z)).toBe(true);
+    }
+    for (const h of c.houses) for (const r of c.roads) expect(Math.abs(h.x - r.x) < h.hw + r.hw && Math.abs(h.z - r.z) < h.hd + r.hd).toBe(false);
+    expect(c.houses.length).toBeGreaterThan(20);
+  });
+  it('quán cà phê: ô tô đỗ trên làn đỗ, chạy được từ phố vào đường nội bộ tới điểm sang Showroom', () => {
+    const q = cafeStreets(30, 24);
+    for (const p of q.parking) expect(cafeCarFree(q, p.x, p.z)).toBe(true);
+    // Ngã ba: tim phố → miệng ngã ba → đường nội bộ → quá điểm sang Showroom
+    expect(cafeCarFree(q, q.side.x, q.front.z)).toBe(true);
+    expect(cafeCarFree(q, q.side.x + 3.5, q.front.z - q.front.hd - 1)).toBe(true);
+    expect(cafeCarFree(q, q.side.x, q.exitZ - 2)).toBe(true);
+    // Không lái vào trong quán
+    expect(cafeCarFree(q, 0, 0)).toBe(false);
+    for (const t of q.traffic) for (const p of t.pts) if (Math.abs(p.x) < 40 && p.z > q.side.zEnd) expect(cafeCarFree(q, p.x, p.z)).toBe(true);
+  });
+});
+

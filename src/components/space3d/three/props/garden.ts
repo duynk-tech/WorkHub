@@ -1898,27 +1898,30 @@ export function buildLogoStandee(o: SpaceObject): THREE.Group {
  * Hàng cây lớn (bàng, sa kê, me tây) quanh quán: thân + cành ống cong, tán gồm nhiều chùm thẻ lá đung đưa theo gió.
  * Mọi tán lá trong hàng gom vào 1 InstancedMesh (1 draw call) — thay cho cây khối đa giác.
  */
-export function buildTreeRow(points: { x: number; z: number; scale: number }[], seed = 7): THREE.Group {
+/** `density` < 1: bớt chùm lá (cây xa / máy yếu) — dáng cây giữ nguyên */
+export function buildTreeRow(points: { x: number; z: number; scale: number }[], seed = 7, density = 1): THREE.Group {
   const g = new THREE.Group();
   const r = seeded(seed);
   const bark = sharedMat('g:treeBark', () => new THREE.MeshStandardMaterial({ color: '#5b4a3a', roughness: 0.95 }));
   const list: Card[] = [];
+  // Cây xa: thân & cành ít đa giác hơn
+  const lite = density < 1;
   for (const p of points) {
     const s = p.scale;
     const H = 4.2 * s;
     // Thân hơi nghiêng & cong
     const lean = new THREE.Vector3((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5);
     const top = new THREE.Vector3(p.x + lean.x, H * 0.62, p.z + lean.z);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(p.x, 0, p.z), new THREE.Vector3(p.x + lean.x * 0.4, H * 0.3, p.z + lean.z * 0.4), top]), 8, 0.16 * s, 7, false), bark));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(p.x, 0, p.z), new THREE.Vector3(p.x + lean.x * 0.4, H * 0.3, p.z + lean.z * 0.4), top]), lite ? 4 : 8, 0.16 * s, lite ? 5 : 7, false), bark));
     // Cành chính tỏa ra → mỗi cành mang 1 chùm lá
     const branches = 5 + Math.floor(r() * 3);
     for (let b = 0; b < branches; b++) {
       const a = (b / branches) * Math.PI * 2 + r() * 0.6;
       const len = (1.4 + r() * 1.2) * s;
       const tip = new THREE.Vector3(top.x + Math.cos(a) * len, top.y + (0.5 + r() * 1.3) * s, top.z + Math.sin(a) * len);
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([top, top.clone().lerp(tip, 0.5).add(new THREE.Vector3(0, 0.3 * s, 0)), tip]), 5, 0.06 * s, 5, false), bark));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([top, top.clone().lerp(tip, 0.5).add(new THREE.Vector3(0, 0.3 * s, 0)), tip]), lite ? 2 : 5, 0.06 * s, lite ? 3 : 5, false), bark));
       const rad = (1.0 + r() * 0.6) * s;
-      for (let k = 0; k < 24; k++) {
+      for (let k = 0; k < Math.round(24 * density); k++) {
         const u = r() * Math.PI * 2;
         const v = Math.acos(2 * r() - 1);
         list.push({
@@ -1926,13 +1929,13 @@ export function buildTreeRow(points: { x: number; z: number; scale: number }[], 
           yaw: r() * Math.PI * 2,
           pitch: -0.3 - r() * 1.2,
           roll: r() - 0.5,
-          sx: (1.1 + r() * 0.7) * s,
-          sy: (1.1 + r() * 0.7) * s,
+          sx: (1.1 + r() * 0.7) * s * (density < 1 ? 1.25 : 1),
+          sy: (1.1 + r() * 0.7) * s * (density < 1 ? 1.25 : 1),
         });
       }
     }
     // Chùm lá đỉnh
-    for (let k = 0; k < 30; k++) {
+    for (let k = 0; k < Math.round(30 * density); k++) {
       const u = r() * Math.PI * 2;
       const rr = r() * 1.6 * s;
       list.push({ pos: new THREE.Vector3(top.x + Math.cos(u) * rr, top.y + (1.4 + r() * 1.2) * s, top.z + Math.sin(u) * rr), yaw: r() * 6.28, pitch: -0.5 - r(), roll: r() - 0.5, sx: 1.3 * s, sy: 1.3 * s });
@@ -2073,78 +2076,122 @@ function scooterWheel(r: number, z: number, disc: boolean): THREE.Group {
   return w;
 }
 
-/** Xe tay ga đậu (kiểu xe phổ thông VN): thân bầu, sàn để chân, yếm trước, yên có gù, mâm 5 chấu, gương, đèn. Mặt trước +Z. */
+/**
+ * Xe tay ga dáng mảnh phổ thông VN (kiểu "xe ga 110cc đô thị"): bánh lớn 16", thân thon, sàn để chân phẳng,
+ * yếm trước hẹp cao có xi-nhan, đèn pha chữ V trên ốp đầu tay lái, yên dài phẳng, tay dắt sau mạ bạc,
+ * dải ốp đen dưới thân (2 tông màu). Không logo. Mặt trước +Z.
+ */
 export function buildMotorbike(o: SpaceObject): THREE.Group {
   const g = new THREE.Group();
-  const k = o.depthM / 1.85; // thiết kế cho xe dài 1.85m
+  const k = o.depthM / 1.87; // thiết kế cho xe dài 1.87m
   const body = new THREE.Group();
-  const paint = sharedMat(`moto:paint:${o.color ?? '#dc2626'}`, () =>
-    new THREE.MeshPhysicalMaterial({ color: o.color ?? '#dc2626', roughness: 0.28, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  const color = o.color ?? '#dc2626';
+  const paint = sharedMat(`moto:paint:${color}`, () =>
+    new THREE.MeshPhysicalMaterial({ color, roughness: 0.26, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 }),
   );
   const plastic = M.paint('#1b1c1f', 0.55);
+  const silver = M.metal('#c7ccd3', 0.28);
   const chrome = M.chrome();
-  const R = 0.23;
-  const zF = 0.6;
-  const zR = -0.62;
+  const R = 0.29; // bánh 16"
+  const zF = 0.64;
+  const zR = -0.6;
   body.add(scooterWheel(R, zF, true), scooterWheel(R, zR, false));
-  // Thân sau (ốp hông + đuôi) — vuốt cong lên đuôi
+  // Thân sau thon, đuôi vuốt nhọn hếch lên
   const rear = scooterPart(
-    [[-0.84, 0.6], [-0.8, 0.7], [-0.7, 0.76], [0.0, 0.74], [0.1, 0.6], [0.08, 0.42], [-0.3, 0.38], [-0.6, 0.42], [-0.78, 0.5]],
-    0.32,
+    [[-0.92, 0.73], [-0.84, 0.79], [-0.4, 0.77], [0.02, 0.75], [0.1, 0.64], [0.08, 0.5], [-0.25, 0.48], [-0.58, 0.53], [-0.82, 0.63]],
+    0.29,
     paint,
+    0.03,
   );
-  // Yên có gù, may viền
-  const seat = scooterPart([[-0.74, 0.76], [-0.66, 0.86], [-0.42, 0.88], [-0.32, 0.84], [-0.06, 0.86], [0.04, 0.78], [0.0, 0.74], [-0.7, 0.75]], 0.27, M.leather('#18181b'), 0.03);
-  // Sàn để chân + ốp gầm
-  const floor = scooterPart([[0.06, 0.4], [0.38, 0.4], [0.4, 0.33], [0.04, 0.32]], 0.3, plastic, 0.02);
-  // Yếm trước: mặt nghiêng từ sàn lên ốp đầu
-  const shield = scooterPart([[0.34, 0.36], [0.5, 0.36], [0.64, 0.6], [0.69, 0.9], [0.62, 1.0], [0.5, 0.98], [0.42, 0.72], [0.34, 0.44]], 0.36, paint);
-  body.add(rear, seat, floor, shield);
-  // Dè trước ôm bánh
-  const fenderMat = sharedMat(`moto:fender:${o.color ?? '#dc2626'}`, () =>
-    new THREE.MeshPhysicalMaterial({ color: o.color ?? '#dc2626', roughness: 0.28, metalness: 0.15, clearcoat: 1, side: THREE.DoubleSide }),
+  // Dải ốp đen dưới thân (2 tông) + ốp gầm bạc
+  const band = scooterPart([[-0.62, 0.53], [-0.25, 0.47], [0.08, 0.49], [0.08, 0.43], [-0.25, 0.41], [-0.6, 0.47]], 0.3, plastic, 0.015);
+  const under = scooterPart([[-0.35, 0.42], [0.05, 0.42], [0.06, 0.36], [-0.3, 0.36]], 0.22, silver, 0.015);
+  // Yên dài phẳng, gù nhẹ chỗ người sau
+  const seat = scooterPart([[-0.8, 0.78], [-0.72, 0.86], [-0.4, 0.875], [-0.3, 0.845], [0.0, 0.85], [0.07, 0.78], [-0.78, 0.77]], 0.26, M.leather('#141416'), 0.03);
+  // Sàn để chân phẳng, dài (đặc trưng xe ga dáng mảnh)
+  const floor = scooterPart([[0.06, 0.41], [0.44, 0.41], [0.46, 0.35], [0.05, 0.35]], 0.3, plastic, 0.015);
+  const floorEdge = scooterPart([[0.06, 0.36], [0.46, 0.36], [0.46, 0.33], [0.06, 0.33]], 0.31, paint, 0.01);
+  // Yếm trước hẹp & cao; ốp trong màu đen
+  const shield = scooterPart([[0.4, 0.38], [0.53, 0.38], [0.67, 0.62], [0.73, 0.9], [0.67, 0.99], [0.57, 0.99], [0.47, 0.73], [0.4, 0.46]], 0.3, paint, 0.03);
+  const inner = scooterPart([[0.38, 0.41], [0.46, 0.41], [0.55, 0.95], [0.48, 0.95]], 0.26, plastic, 0.015);
+  body.add(rear, band, under, seat, floor, floorEdge, shield, inner);
+  // Đường gân giữa yếm (mạ bạc)
+  const rib = box(0.012, 0.36, 0.02, silver, 0, 0.74, 0.705);
+  rib.rotation.x = -0.32;
+  body.add(rib);
+  // Xi-nhan hổ phách 2 bên yếm
+  const amber = M.glow('#ffb020', 0.4, 1.4);
+  for (const sx of [-1, 1]) {
+    const ts = box(0.05, 0.035, 0.05, amber, sx * 0.12, 0.9, 0.7, 0.01);
+    ts.rotation.x = -0.3;
+    body.add(ts);
+  }
+  // Dè trước ôm sát bánh
+  const fenderMat = sharedMat(`moto:fender:${color}`, () =>
+    new THREE.MeshPhysicalMaterial({ color, roughness: 0.26, metalness: 0.2, clearcoat: 1, side: THREE.DoubleSide }),
   );
-  const fender = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.12, 16, 1, true, -0.2, 1.9), fenderMat);
+  const fender = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.025, R + 0.025, 0.1, 18, 1, true, -0.35, 2.2), fenderMat);
   fender.rotation.z = Math.PI / 2;
   fender.position.set(0, R, zF);
   body.add(fender);
-  // Phuộc trước nghiêng
+  // Phuộc trước nghiêng (ống trên đen, ống dưới bạc)
   for (const sx of [-1, 1]) {
-    const fork = cyl(0.022, 0.026, 0.62, M.metal('#9ca3af', 0.3), sx * 0.075, 0.5, 0.56, 10);
-    fork.rotation.x = 0.33;
-    body.add(fork);
+    const up = cyl(0.026, 0.026, 0.3, plastic, sx * 0.07, 0.78, 0.62, 10);
+    up.rotation.x = 0.36;
+    const lo = cyl(0.021, 0.021, 0.36, silver, sx * 0.07, 0.48, 0.66, 10);
+    lo.rotation.x = 0.36;
+    body.add(up, lo);
   }
-  // Cụm máy + gắp sau + ống pô có ốp chống nóng
-  body.add(box(0.14, 0.17, 0.46, M.paint('#3a3d42', 0.5), 0.09, 0.27, -0.42, 0.03));
-  const pipe = cyl(0.045, 0.05, 0.5, M.metal('#8b9098', 0.35), -0.15, 0.3, -0.5, 14);
-  pipe.rotation.x = Math.PI / 2 - 0.12;
-  const shieldP = cyl(0.052, 0.052, 0.3, M.paint('#26282c', 0.5), -0.165, 0.315, -0.52, 12);
-  shieldP.rotation.x = Math.PI / 2 - 0.12;
+  // Cụm máy + gắp sau + pô bạc có ốp đen
+  body.add(box(0.14, 0.16, 0.46, M.paint('#3a3d42', 0.5), 0.09, 0.32, -0.4, 0.03));
+  const pipe = cyl(0.042, 0.048, 0.48, silver, -0.15, 0.34, -0.5, 14);
+  pipe.rotation.x = Math.PI / 2 - 0.15;
+  const shieldP = cyl(0.05, 0.05, 0.26, M.paint('#26282c', 0.5), -0.165, 0.355, -0.5, 12);
+  shieldP.rotation.x = Math.PI / 2 - 0.15;
   body.add(pipe, shieldP);
-  // Đầu xe: ốp đầu, tay lái + tay nắm, gương, đèn pha
-  body.add(box(0.36, 0.11, 0.2, paint, 0, 1.03, 0.52, 0.05));
-  const bar = cyl(0.014, 0.014, 0.66, chrome, 0, 1.05, 0.48, 8);
+  // Ốp đầu tay lái sơn cùng màu, đèn pha LED chữ V ở mặt trước ốp đầu
+  body.add(box(0.4, 0.1, 0.24, paint, 0, 1.04, 0.56, 0.05));
+  body.add(box(0.22, 0.06, 0.18, plastic, 0, 1.1, 0.5, 0.03)); // cụm đồng hồ
+  const head = M.glow('#fffbe6', 0.6, 2.2);
+  for (const sx of [-1, 1]) {
+    const v = box(0.11, 0.035, 0.03, head, sx * 0.055, 1.025, 0.685, 0.012);
+    v.rotation.z = sx * 0.38;
+    body.add(v);
+  }
+  const bar = cyl(0.013, 0.013, 0.64, chrome, 0, 1.07, 0.5, 8);
   bar.rotation.z = Math.PI / 2;
   body.add(bar);
   for (const sx of [-1, 1]) {
-    const grip = cyl(0.02, 0.02, 0.12, plastic, sx * 0.29, 1.05, 0.48, 10);
+    const grip = cyl(0.019, 0.019, 0.12, plastic, sx * 0.28, 1.07, 0.5, 10);
     grip.rotation.z = Math.PI / 2;
     body.add(grip);
-    const stem = cyl(0.006, 0.006, 0.2, chrome, sx * 0.22, 1.15, 0.47, 6);
+    const stem = cyl(0.006, 0.006, 0.2, plastic, sx * 0.2, 1.17, 0.49, 6);
     stem.rotation.z = -sx * 0.25;
     body.add(stem);
-    const mirror = cyl(0.045, 0.045, 0.014, plastic, sx * 0.25, 1.25, 0.46, 16);
+    const mirror = cyl(0.042, 0.042, 0.014, plastic, sx * 0.23, 1.27, 0.48, 16);
     mirror.rotation.x = Math.PI / 2;
-    mirror.scale.set(1.25, 1, 0.8);
+    mirror.scale.set(1.3, 1, 0.75);
     body.add(mirror);
   }
-  body.add(box(0.17, 0.06, 0.03, M.glow('#fffbe6', 0.5, 1.8), 0, 0.92, 0.68, 0.015)); // đèn pha
-  body.add(box(0.14, 0.035, 0.03, M.glow('#ff3b30', 0.5, 1.6), 0, 0.68, -0.84, 0.012)); // đèn hậu
-  const plate = box(0.17, 0.11, 0.008, M.paint('#f4f4f5', 0.5), 0, 0.5, -0.82);
+  // Tay dắt sau mạ bạc ôm đuôi yên
+  for (const sx of [-1, 1]) {
+    const rail = cyl(0.012, 0.012, 0.32, silver, sx * 0.15, 0.82, -0.66, 8);
+    rail.rotation.x = Math.PI / 2 - 0.12;
+    body.add(rail);
+  }
+  const railBack = cyl(0.012, 0.012, 0.3, silver, 0, 0.8, -0.82, 8);
+  railBack.rotation.z = Math.PI / 2;
+  body.add(railBack);
+  // Đèn hậu vuốt nhọn theo đuôi + xi-nhan sau
+  const tail = box(0.16, 0.04, 0.05, M.glow('#ff3b30', 0.5, 1.6), 0, 0.73, -0.9, 0.012);
+  tail.rotation.x = 0.35;
+  body.add(tail);
+  for (const sx of [-1, 1]) body.add(box(0.035, 0.03, 0.04, amber, sx * 0.1, 0.66, -0.86, 0.008));
+  const plate = box(0.17, 0.11, 0.008, M.paint('#f4f4f5', 0.5), 0, 0.52, -0.84);
   plate.rotation.x = 0.25;
   body.add(plate);
   // Chân chống nghiêng
-  const stand = cyl(0.012, 0.012, 0.26, M.metal('#4b5563', 0.4), -0.17, 0.12, -0.05, 6);
+  const stand = cyl(0.012, 0.012, 0.3, M.metal('#4b5563', 0.4), -0.17, 0.14, -0.05, 6);
   stand.rotation.z = 0.5;
   body.add(stand);
   body.scale.setScalar(k);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pathLengths, samplePath, showroomRing, tourPath, type ShowroomRing } from '@/lib/space-3d-tour';
+import { cafeStreets, pathLengths, samplePath, showroomRing, tourPath, type CafeStreets, type ShowroomRing } from '@/lib/space-3d-tour';
 import { M, box, cyl } from './props/kit';
 import { sharedMat } from './materials';
 import { createChibiAvatar, poseSit, type AnimatedAvatar } from './avatars';
@@ -62,7 +62,157 @@ function buildCart(): THREE.Group {
   return g;
 }
 
-export class TourCart {
+/** Giao diện chung của xe điện chở khách (xe tham quan showroom / xe đưa đón trước quán cà phê) */
+export interface RideCart {
+  readonly group: THREE.Group;
+  riding: boolean;
+  readonly atStop: boolean;
+  readonly departIn: number;
+  /** Xe đưa đón đã chở khách đi khuất (→ chuyển cảnh) */
+  readonly awayReached: boolean;
+  distanceTo(x: number, z: number): number;
+  seatWorld(): { x: number; z: number; y: number; rotY: number };
+  alightPoint(): { x: number; z: number };
+  update(dt: number, now: number): { dx: number; dz: number };
+}
+
+function cartDriver(): AnimatedAvatar {
+  return createChibiAvatar({
+    name: 'Anh Bình · Tài xế xe điện',
+    config: { outfitStyle: 'polo', outfitColor: '#1e3a8a', pantsColor: '#1f2937', bottomStyle: 'pants', hairStyle: 'short', hairColor: '#111111', skinTone: '#d9a77f', hasGlasses: false },
+    isStaff: true,
+    npc: true,
+  });
+}
+
+function poseDriver(d: AnimatedAvatar) {
+  poseSit(d, 0.74);
+  d.leftArm.rotation.x = -0.9;
+  d.rightArm.rotation.x = -0.9;
+  d.leftElbow.rotation.x = -0.5;
+  d.rightElbow.rotation.x = -0.5;
+}
+
+/**
+ * Xe điện đưa đón quán cà phê ⇄ Showroom, chạy đúng làn phải trên đường quanh quán: từ showroom xuống đường nội bộ,
+ * rẽ vào làn sát quán, đỗ ở trạm trước cổng ~20s, chạy tiếp, quay đầu ở cuối phố, theo làn bên kia về lại đường nội bộ
+ * lên showroom. Khách ngồi trên xe khi xe lên đường nội bộ → sang khu Showroom. Chạy cục bộ ở mỗi máy.
+ */
+export class CafeShuttle implements RideCart {
+  readonly group = new THREE.Group();
+  riding = false;
+  private pts: { x: number; z: number }[];
+  private lens: number[];
+  private total: number;
+  private s = 0;
+  private speed = 0;
+  private waitLeft = 0;
+  private waited = false;
+  private started = false;
+  private driver: AnimatedAvatar;
+  private readonly st: CafeStreets;
+  private readonly hideX: number;
+
+  constructor(widthM: number, _depthM: number, private readonly stopX: () => number) {
+    this.st = cafeStreets(widthM, _depthM);
+    const F = this.st.front.z;
+    const R = this.st.side.x;
+    const zEnd = this.st.side.zEnd;
+    const L = widthM / 2 + 28;
+    this.hideX = -widthM / 2 - 24;
+    this.pts = [
+      { x: R - 1.45, z: zEnd },
+      { x: R - 1.45, z: F - 1.75 },
+      { x: -L, z: F - 1.75 },
+      { x: -L, z: F + 1.75 },
+      { x: R + 1.45, z: F + 1.75 },
+      { x: R + 1.45, z: zEnd },
+      { x: R - 1.45, z: zEnd },
+    ];
+    this.lens = pathLengths(this.pts);
+    this.total = this.lens[this.lens.length - 1];
+    this.group.add(buildCart());
+    this.driver = cartDriver();
+    this.driver.group.position.set(-0.3, 0, 0.72);
+    this.group.add(this.driver.group);
+    this.place(true);
+  }
+
+  /** Quãng đường tới trạm (trên đoạn rẽ vào làn sát quán) */
+  private get stopS() {
+    return this.lens[1] + (this.pts[1].x - this.stopX());
+  }
+  get atStop() {
+    return this.waitLeft > 0;
+  }
+  get departIn() {
+    return Math.ceil(this.waitLeft);
+  }
+  get awayReached() {
+    return this.riding && this.s > this.lens[4] && this.group.position.z < this.st.exitZ;
+  }
+  distanceTo(x: number, z: number) {
+    return Math.hypot(this.group.position.x - x, this.group.position.z - z);
+  }
+  seatWorld() {
+    const p = new THREE.Vector3(0.3, 0, -0.32).applyMatrix4(this.group.matrixWorld);
+    return { x: p.x, z: p.z, y: 0.74, rotY: this.group.rotation.y };
+  }
+  /** Xuống xe: vỉa hè phía quán cạnh trạm */
+  alightPoint() {
+    return { x: this.stopX(), z: this.st.front.z - this.st.front.hd - 1.2 };
+  }
+  private place(snap = false) {
+    const p = samplePath(this.pts, this.lens, this.s);
+    this.group.position.set(p.x, 0, p.z);
+    const d = Math.atan2(Math.sin(p.rotY - this.group.rotation.y), Math.cos(p.rotY - this.group.rotation.y));
+    this.group.rotation.y = snap ? p.rotY : this.group.rotation.y + d * 0.25;
+    // Đoạn quay đầu cuối phố / đầu đường nội bộ (khuất) thì ẩn — trừ khi đang chở khách (khách không ngồi lơ lửng)
+    this.group.visible = this.riding || (p.x > this.hideX && p.z > this.st.side.zEnd + 6);
+    this.group.updateMatrixWorld(true);
+  }
+  update(dt: number, now: number) {
+    void now;
+    const bx = this.group.position.x;
+    const bz = this.group.position.z;
+    if (!this.started) {
+      // Khung hình đầu: xe đang đỗ sẵn ở trạm
+      this.started = true;
+      this.s = this.stopS;
+      this.waitLeft = 12;
+      this.waited = true;
+      this.place(true);
+    }
+    if (this.waitLeft > 0) {
+      this.waitLeft -= dt;
+      this.speed = 0;
+    } else {
+      const ahead = samplePath(this.pts, this.lens, this.s + 4);
+      const here = samplePath(this.pts, this.lens, this.s);
+      const turn = Math.abs(Math.atan2(Math.sin(ahead.rotY - here.rotY), Math.cos(ahead.rotY - here.rotY)));
+      let target = CRUISE * 1.2 * (turn > 0.2 ? 0.5 : 1);
+      const toStop = this.stopS - this.s;
+      if (!this.waited && toStop > 0) target = Math.min(target, Math.max(0.6, toStop * 0.55));
+      this.speed += (target - this.speed) * Math.min(1, dt * 1.5);
+      const step = this.speed * dt;
+      if (!this.waited && toStop > 0 && step >= toStop) {
+        this.s = this.stopS;
+        this.waited = true;
+        this.waitLeft = WAIT_S;
+        this.speed = 0;
+      } else this.s += step;
+      if (this.s >= this.total) {
+        this.s -= this.total;
+        this.waited = false;
+      }
+    }
+    this.place();
+    poseDriver(this.driver);
+    return { dx: this.group.position.x - bx, dz: this.group.position.z - bz };
+  }
+}
+
+export class TourCart implements RideCart {
   readonly group = new THREE.Group();
   readonly ring: ShowroomRing;
   private pts: { x: number; z: number }[];
@@ -74,6 +224,7 @@ export class TourCart {
   private waitLeft = WAIT_S;
   private driver: AnimatedAvatar;
   riding = false;
+  readonly awayReached = false;
 
   constructor(widthM: number, depthM: number) {
     this.ring = showroomRing(widthM, depthM);
@@ -81,12 +232,7 @@ export class TourCart {
     this.lens = pathLengths(this.pts);
     this.total = this.lens[this.lens.length - 1];
     this.group.add(buildCart());
-    this.driver = createChibiAvatar({
-      name: 'Anh Bình · Tài xế xe điện',
-      config: { outfitStyle: 'polo', outfitColor: '#1e3a8a', pantsColor: '#1f2937', bottomStyle: 'pants', hairStyle: 'short', hairColor: '#111111', skinTone: '#d9a77f', hasGlasses: false },
-      isStaff: true,
-      npc: true,
-    });
+    this.driver = cartDriver();
     this.driver.group.position.set(-0.3, 0, 0.72);
     this.group.add(this.driver.group);
     const p0 = samplePath(this.pts, this.lens, 0);
@@ -152,11 +298,7 @@ export class TourCart {
     }
     this.place();
     // Tài xế ngồi cầm lái
-    poseSit(this.driver, 0.74);
-    this.driver.leftArm.rotation.x = -0.9;
-    this.driver.rightArm.rotation.x = -0.9;
-    this.driver.leftElbow.rotation.x = -0.5;
-    this.driver.rightElbow.rotation.x = -0.5;
+    poseDriver(this.driver);
     void now;
     return { dx: this.group.position.x - bx, dz: this.group.position.z - bz };
   }

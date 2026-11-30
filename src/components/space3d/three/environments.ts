@@ -4,13 +4,15 @@ import { M, box, cyl } from './props/kit';
 import { buildFenceGreenery, buildTreeRow } from './props/garden';
 import { brickBumpTex, brickTex, labelTex } from './props/textures';
 import { portalFor } from './portals';
+import { addStreetLamp, drawRoadStrips } from './roads';
+import { cafeStreets } from '@/lib/space-3d-tour';
 
 /**
  * Môi trường kiến trúc cho Quán cà phê & Văn phòng (Showroom/Kho dùng hall.ts).
  * Mặt trước (lối vào) ở phía +Z. Trả về group + đèn nội thất ấm (không đổ bóng, rẻ).
  */
 
-function outdoor(w: number, d: number, env: THREE.Group, lowPolyTrees = true) {
+function outdoor(w: number, d: number, env: THREE.Group, lowPolyTrees = true, road = true) {
   const lawn = new THREE.Mesh(
     new THREE.PlaneGeometry(600, 600),
     sharedMat('lawn', () => new THREE.MeshStandardMaterial({ map: createGrassTexture(), roughness: 0.95 })),
@@ -23,10 +25,12 @@ function outdoor(w: number, d: number, env: THREE.Group, lowPolyTrees = true) {
   const walk = box(w + 10, 0.06, d + 10, M.paint('#cfd4da', 0.85), 0, -0.042, 0);
   walk.castShadow = false;
   env.add(walk);
-  const road = box(w + 60, 0.02, 7, M.paint('#3a3d42', 0.9), 0, -0.04, d / 2 + 9);
-  road.castShadow = false;
-  env.add(road);
-  for (let x = -w / 2 - 20; x < w / 2 + 20; x += 4) env.add(box(2, 0.022, 0.15, M.paint('#f8fafc', 0.6), x, -0.028, d / 2 + 9));
+  if (road) {
+    const street = box(w + 60, 0.02, 7, M.paint('#3a3d42', 0.9), 0, -0.04, d / 2 + 9);
+    street.castShadow = false;
+    env.add(street);
+    for (let x = -w / 2 - 20; x < w / 2 + 20; x += 4) env.add(box(2, 0.022, 0.15, M.paint('#f8fafc', 0.6), x, -0.028, d / 2 + 9));
+  }
   const trees: [number, number, number][] = [
     [-w / 2 - 4, d / 2 + 4, 1.2], [w / 2 + 4, d / 2 + 4, 1.3], [-w / 2 - 5, -d / 4, 1.25], [w / 2 + 5, -d / 4, 1.15], [0, -d / 2 - 6, 1.4],
   ];
@@ -77,7 +81,40 @@ export function createCafeEnvironment(widthM: number, depthM: number, companyNam
   const lights: THREE.Light[] = [];
   const w = widthM;
   const d = depthM;
-  outdoor(w, d, env, false); // quán vườn dùng hàng cây lá thật bên dưới
+  outdoor(w, d, env, false, false); // quán vườn dùng hàng cây lá thật bên dưới; đường vẽ riêng (nối sang Showroom)
+  // ĐƯỜNG QUANH QUÁN: phố trước quán + đường hông phải chạy dọc mặt tiền showroom (đường nội bộ nối 2 khu), bó vỉa, đèn đường
+  const streets = cafeStreets(w, d);
+  drawRoadStrips(env, streets.roads);
+  {
+    const curb = M.paint('#d1d5db', 0.8);
+    const fr = streets.roads[0];
+    const sd = streets.roads[1];
+    // Bó vỉa phố trước (2 bên, chừa miệng đường hông)
+    env.add(box(fr.hw * 2, 0.12, 0.22, curb, 0, 0.02, fr.z + fr.hd + 0.11));
+    const sx0 = sd.x - sd.hw;
+    const sx1 = sd.x + sd.hw;
+    env.add(box(sx0 + fr.hw, 0.12, 0.22, curb, (-fr.hw + sx0) / 2, 0.02, fr.z - fr.hd - 0.11));
+    env.add(box(fr.hw - sx1, 0.12, 0.22, curb, (sx1 + fr.hw) / 2, 0.02, fr.z - fr.hd - 0.11));
+    // Bó vỉa đường hông: dừng trước miệng ngã ba loe
+    const mouth = streets.roads[3];
+    const top = mouth.z - mouth.hd;
+    for (const x of [sx0 - 0.11, sx1 + 0.11]) env.add(box(0.22, 0.12, top - (sd.z - sd.hd), curb, x, 0.02, (top + sd.z - sd.hd) / 2));
+    const pole = M.paint('#374151', 0.5);
+    const lampMat = sharedMat('srStreetLamp', () => {
+      const m = new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#ffe9b0', emissiveIntensity: 0.4 });
+      registerEmissive({ mat: m, day: 0.3, night: 2.6, mode: 'emissive' });
+      return m;
+    });
+    for (const l of streets.lamps) addStreetLamp(env, pole, lampMat, l.x, l.z, l.faceX, l.faceZ);
+    // Biển chỉ đường sang Showroom ở ngã ba
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 0.6),
+      lightboxMat(labelTex([{ text: '↑ SHOWROOM TIM CORP', size: 60, color: '#ffffff', weight: 800, y: 90 }, { text: 'Đường nội bộ · 200m', size: 34, color: '#bfdbfe', weight: 600, y: 150 }], '#1e3a8a', 900, 200)),
+    );
+    sign.position.set(sx1 + 0.9, 2.6, fr.z - fr.hd - 1.2);
+    sign.rotation.y = Math.PI / 2;
+    env.add(cyl(0.05, 0.05, 2.9, pole, sx1 + 0.85, 1.45, fr.z - fr.hd - 1.2, 8), sign);
+  }
   // Nền bê tông mài loang nhẹ
   const yard = sharedMat(`gardenYard:${w}x${d}`, () => {
     const c = document.createElement('canvas');
@@ -150,12 +187,8 @@ export function createCafeEnvironment(widthM: number, depthM: number, companyNam
   // Hàng cây cao rợp bóng bao quanh (bàng, sa kê, me tây) — tán lá thật, đung đưa theo gió
   const treePts: { x: number; z: number; scale: number }[] = [];
   for (let x = -w / 2 - 1.5; x <= w / 2 + 1.5; x += 4.6) treePts.push({ x, z: -d / 2 - 2.4, scale: 1.25 + Math.abs(Math.sin(x)) * 0.35 });
-  for (const sgn of [-1, 1])
-    for (let z = -d / 2 + 1; z <= d / 2 - 2; z += 5) {
-      // Bên phải trước lối sang Showroom: bỏ cây để nhìn thấy mặt tiền showroom
-      if (sgn > 0 && z > portal.z - 8) continue;
-      treePts.push({ x: sgn * (w / 2 + 2.4), z, scale: 1.15 + Math.abs(Math.cos(z)) * 0.35 });
-    }
+  // Hàng cây chỉ bên trái quán: bên phải là đường nội bộ sang Showroom
+  for (let z = -d / 2 + 1; z <= d / 2 - 2; z += 5) treePts.push({ x: -(w / 2 + 2.4), z, scale: 1.15 + Math.abs(Math.cos(z)) * 0.35 });
   // Dây leo bám hàng rào + chậu đất nung chân rào
   env.add(
     buildFenceGreenery(
@@ -171,6 +204,12 @@ export function createCafeEnvironment(widthM: number, depthM: number, companyNam
   );
   // 2 cây lớn rợp hai bên cổng (như ảnh thật: cổng nằm dưới tán cây)
   for (const sgn of [-1, 1]) treePts.push({ x: sgn * (gap / 2 + 2.6), z: d / 2 + 1.6, scale: 1.45 });
+  // Hàng cây bên kia phố (sau làn đỗ xe & đèn) + dọc đường nội bộ đoạn sau nhà xưởng showroom
+  for (let x = -w / 2 - 26; x <= w / 2 + 26; x += 7) {
+    if (Math.abs(x - streets.side.x) < 5) continue;
+    treePts.push({ x: x + Math.sin(x) * 0.8, z: streets.front.z + streets.front.hd + 6.2, scale: 1.2 + Math.abs(Math.sin(x * 0.6)) * 0.3 });
+  }
+  for (let z = streets.side.zEnd + 4; z < portal.z - 30; z += 7) treePts.push({ x: streets.side.x + streets.side.hw + 3, z, scale: 1.2 });
   env.add(buildTreeRow(treePts, Math.round(w * 13 + d)));
   // Ánh vàng ấm dưới tán (đêm nổi bật nhờ dây đèn phát sáng)
   for (const [x, z] of [[0, -d * 0.15], [-w * 0.25, d * 0.1], [w * 0.25, -d * 0.3]] as [number, number][]) warmLight(env, lights, x, 3.4, z, 3.2, '#ffcf8a', 13);

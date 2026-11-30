@@ -1710,7 +1710,7 @@ export function Space3DExperience({ data }: { data: SpacePayload }) {
               <span style={{ fontSize: 26, fontWeight: 800, fontVariantNumeric: 'tabular-nums', minWidth: 46, textAlign: 'right' }}>{carHint.kmh}</span>
               <span style={{ color: '#94a3b8', marginLeft: -8 }}>km/h</span>
               <span style={{ lineHeight: 1.6 }}>
-                <b>W</b> ga · <b>S</b> phanh/lùi · <b>A/D</b> lái · <b>Space</b> phanh tay · <b>H</b> còi
+                <b>W</b> ga · <b>S</b> phanh/lùi · <b>A/D</b> lái · <b>Space</b> phanh tay
               </span>
             </div>
           )}
@@ -1731,13 +1731,19 @@ export function Space3DExperience({ data }: { data: SpacePayload }) {
       {!editMode && cartHint && !carHint && (
         <div style={{ position: 'fixed', left: '50%', bottom: 92, transform: 'translateX(-50%)', zIndex: 27, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
           <div style={{ ...glassStyle, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, lineHeight: 1.6, textAlign: 'center' }}>
-            {cartHint.state === 'near'
-              ? `🚐 Xe điện tham quan đang đỗ — khởi hành sau ${cartHint.departIn}s`
-              : cartHint.state === 'wait'
-                ? '🚐 Xe đang chạy vòng khuôn viên — chờ xe về trạm để lên'
-                : cartHint.state === 'riding'
-                  ? '🚐 Đang tham quan khuôn viên nhà xưởng… (xuống xe khi về trạm)'
-                  : '🚐 Đã về trạm — xuống xe hoặc ngồi tiếp vòng sau'}
+            {isCafe
+              ? cartHint.state === 'near' || cartHint.state === 'arrived'
+                ? `🚐 Xe điện đưa đón sang Showroom — khởi hành sau ${cartHint.departIn}s`
+                : cartHint.state === 'wait'
+                  ? '🚐 Xe điện đang chạy — chờ xe ghé trạm trước quán'
+                  : '🚐 Đang sang khu Showroom…'
+              : cartHint.state === 'near'
+                ? `🚐 Xe điện tham quan đang đỗ — khởi hành sau ${cartHint.departIn}s`
+                : cartHint.state === 'wait'
+                  ? '🚐 Xe đang chạy vòng khuôn viên — chờ xe về trạm để lên'
+                  : cartHint.state === 'riding'
+                    ? '🚐 Đang tham quan khuôn viên nhà xưởng… (xuống xe khi về trạm)'
+                    : '🚐 Đã về trạm — xuống xe hoặc ngồi tiếp vòng sau'}
           </div>
           {(cartHint.state === 'near' || cartHint.state === 'arrived') && (
             <button

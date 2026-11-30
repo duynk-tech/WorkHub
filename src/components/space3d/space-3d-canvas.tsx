@@ -42,13 +42,14 @@ import {
 import { createExhibitionHallEnvironment } from './three/hall';
 import { rebuildInstancing } from './three/instancing';
 import { NpcSystem } from './three/npc';
-import { TourCart } from './three/tour-cart';
+import { CafeShuttle, TourCart, type RideCart } from './three/tour-cart';
 import { CarDriver } from './three/car-drive';
-import { createEngineSound, type EngineSound } from './space-sound';
+import { Traffic } from './three/traffic';
 import { kmh } from '@/lib/space-3d-car';
-import { campusCarFree, campusLayout, campusRoute, campusWalk } from '@/lib/space-3d-tour';
+import { cafeCarFree, cafeStreets, campusCarFree, campusLayout, campusPassable, campusRoute, campusWalk } from '@/lib/space-3d-tour';
+import { findPath } from '@/lib/space-3d-path';
 import { ForkliftDriver, type ForkHint, type ForkliftEntry, type PalletEntry, type RackBay } from './three/forklift-drive';
-import { cafeFrontYard, showroomFrontYard, constrainWalk, crossesFence, gateWaypoint, walkableTarget, type FrontYard } from '@/lib/space-3d-yard';
+import { cafeFrontYard, showroomFrontYard, constrainWalk, crossesFence, gateWaypoint, walkableTarget, yardPassable, type FrontYard } from '@/lib/space-3d-yard';
 import { Birds, FallingLeaves, SteamSystem, buildGroundLeaves } from './three/ambient';
 import { localToWorld } from '@/lib/space-3d-npc';
 import { EMOTE_DURATION_MS, talkDurationMs, type SpaceEmote } from '@/lib/space-3d-chat';
@@ -311,6 +312,12 @@ function seatApproach(seatObj: SpaceStructure, seat: Seat, objects: SpaceStructu
     if (!pointBlocked(ax, az, others)) return p;
   }
   return first!;
+}
+
+/** Xoay nhân vật mượt về hướng `want` (rad) — tốc độ `rate` (1/s) */
+function turnToward(o: THREE.Object3D, want: number, dt: number, rate: number) {
+  const d = Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y));
+  o.rotation.y += d * (1 - Math.exp(-dt * rate));
 }
 
 function resolveBodyCollisions(pos: THREE.Vector3, avatars: THREE.Object3D[], objects: SpaceStructure[] | null): boolean {
@@ -744,12 +751,25 @@ export function Space3DCanvas({
     freezeStaticDescendants(hallEnv);
     scene.add(hallEnv);
     // Showroom: xe điện chở khách tham quan vòng khuôn viên
-    const tour = sceneKind === 'SHOWROOM' ? new TourCart(widthM, depthM) : null;
+    // Xe điện: vòng tham quan khuôn viên showroom / xe đưa đón trên đường trước quán cà phê (chở sang Showroom)
+    const tour: RideCart | null =
+      sceneKind === 'SHOWROOM'
+        ? new TourCart(widthM, depthM)
+        : sceneKind === 'CAFE'
+          ? new CafeShuttle(widthM, depthM, () => {
+              const y = getYard();
+              return y ? (y.gateX0 + y.gateX1) / 2 : 0;
+            })
+          : null;
     if (tour) scene.add(tour.group);
     // Showroom: khuôn viên đi bộ khắp nơi + ô tô lái được ở bãi đỗ hông trái
     const campus = sceneKind === 'SHOWROOM' ? campusLayout(widthM, depthM) : null;
-    const cars = campus ? new CarDriver(campus.parking) : null;
-    let engine: EngineSound | null = null;
+    // Quán cà phê: phố trước quán + đường nội bộ nối sang Showroom (ô tô lái được, xe chạy tự động)
+    const cafeSt = sceneKind === 'CAFE' ? cafeStreets(widthM, depthM) : null;
+    const cars = campus ? new CarDriver(campus.parking) : cafeSt ? new CarDriver(cafeSt.parking) : null;
+    // Xe chạy tự động trên các tuyến đường khuôn viên / bản đồ mở rộng / phố quanh quán
+    const traffic = campus ? new Traffic(campus.traffic) : cafeSt ? new Traffic(cafeSt.traffic) : null;
+    if (traffic) scene.add(traffic.group);
     if (cars) scene.add(cars.group);
     // Kiến trúc tĩnh → tính ma trận 1 lần rồi bỏ qua mỗi khung hình (trừ khi có bộ phận chuyển động)
     let envMoving = false;
@@ -1035,6 +1055,44 @@ export function Space3DCanvas({
     };
     /** Các chặng tiếp theo sau khi tới điểm đang đi (đi vòng qua cổng khi bấm ra ngoài / vào trong) */
     let walkQueue: THREE.Vector3[] = [];
+    /** Tốc độ đi click-to-walk hiện tại (tăng/giảm tốc mượt) */
+    let clickSpeed = 0;
+    /**
+     * Tìm đường đi bộ tới (tx, tz): vòng quanh quầy kệ/đồ đạc, qua đúng cửa (phòng Lab, cửa chính, cổng sân).
+     * `ignoreId` = vật thể đích (vd. ghế đang tới ngồi) không tính là vật cản. Trả về [] nếu không có đường.
+     */
+    const routeTo = (fx: number, fz: number, tx: number, tz: number, ignoreId?: string): { x: number; z: number }[] => {
+      const obstacles = liveStructures().filter((o) => !PASS_THROUGH.has(o.kind) && (o.posY ?? 0) <= 0.3 && o.id !== ignoreId);
+      const yard = getYard();
+      // Khuôn viên rộng: chỉ dựng lưới quanh 2 điểm (+18m) cho nhanh
+      const M = 18;
+      const bounds = campus
+        ? {
+            x0: Math.max(campus.bounds.x0, Math.min(fx, tx) - M),
+            x1: Math.min(campus.bounds.x1, Math.max(fx, tx) + M),
+            z0: Math.max(campus.bounds.z0, Math.min(fz, tz) - M),
+            z1: Math.min(campus.bounds.z1, Math.max(fz, tz) + M),
+          }
+        : yard
+          ? { x0: Math.min(-widthM / 2, yard.xMin), x1: Math.max(widthM / 2, yard.xMax), z0: -depthM / 2, z1: yard.zMax }
+          : { x0: -widthM / 2, x1: widthM / 2, z0: -depthM / 2, z1: depthM / 2 };
+      const passable = campus ? (x: number, z: number) => campusPassable(campus, x, z) : (x: number, z: number) => yardPassable(yard, widthM, depthM, x, z);
+      try {
+        return findPath(obstacles, { x: fx, z: fz }, { x: tx, z: tz }, { bounds, cell: campus ? 0.35 : 0.3, radius: BODY_RADIUS + 0.04, passable });
+      } catch {
+        return [];
+      }
+    };
+    /** Bắt đầu đi theo lộ trình (điểm cuối = vòng đích) */
+    const followRoute = (route: { x: number; z: number }[]) => {
+      if (!sceneObjRef.current || !route.length) return false;
+      const last = route[route.length - 1];
+      sceneObjRef.current.walkTarget = new THREE.Vector3(route[0].x, 0, route[0].z);
+      walkQueue = route.slice(1).map((p) => new THREE.Vector3(p.x, 0, p.z));
+      walkRing.position.set(last.x, 0.03, last.z);
+      walkRing.visible = true;
+      return true;
+    };
 
     const keys = new Set<string>();
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1313,9 +1371,13 @@ export function Space3DCanvas({
           standUp();
           pendingSeat = null;
           setCandidate(null);
-          sceneObjRef.current.walkTarget = new THREE.Vector3(standX, 0, standZ);
-          walkRing.position.set(standX, 0.03, standZ);
-          walkRing.visible = true;
+          const bp = sceneObjRef.current.player.group.position;
+          if (!followRoute(routeTo(bp.x, bp.z, standX, standZ))) {
+            walkQueue = [];
+            sceneObjRef.current.walkTarget = new THREE.Vector3(standX, 0, standZ);
+            walkRing.position.set(standX, 0.03, standZ);
+            walkRing.visible = true;
+          }
           stateRef.current.onSelectBooth?.(boothId);
           return;
         }
@@ -1327,16 +1389,15 @@ export function Space3DCanvas({
         const hp = raycaster.ray.intersectPlane(floorPlane, hitPoint);
         if (hp) {
           const pl = sceneObjRef.current.player.group.position;
-          const route = campusRoute(campus, pl.x, pl.z, hp.x, hp.z);
-          if (route.length) {
+          // Bấm vào chỗ không đứng được (trong xưởng lân cận…) → bỏ qua như trước
+          const coarse = campusRoute(campus, pl.x, pl.z, hp.x, hp.z);
+          if (coarse.length) {
             standUp();
             pendingSeat = null;
             setCandidate(null);
-            const last = route[route.length - 1];
-            sceneObjRef.current.walkTarget = new THREE.Vector3(route[0].x, 0, route[0].z);
-            walkQueue = route.slice(1).map((p) => new THREE.Vector3(p.x, 0, p.z));
-            walkRing.position.set(last.x, 0.03, last.z);
-            walkRing.visible = true;
+            const tgt = coarse[coarse.length - 1];
+            const path = routeTo(pl.x, pl.z, tgt.x, tgt.z);
+            followRoute(path.length ? path : coarse);
           }
           return;
         }
@@ -1352,6 +1413,7 @@ export function Space3DCanvas({
         pendingSeat = null;
         setCandidate(null);
         const pl = sceneObjRef.current.player.group.position;
+        if (followRoute(routeTo(pl.x, pl.z, tgt.x, tgt.z))) return;
         walkQueue = [];
         let first = new THREE.Vector3(tgt.x, 0, tgt.z);
         if (yard && crossesFence(yard, pl.x, pl.z, tgt.x, tgt.z)) {
@@ -1461,9 +1523,13 @@ export function Space3DCanvas({
         setCandidate(null);
         return;
       }
-      sceneObjRef.current.walkTarget = seatCandidate.approach.clone();
-      walkRing.position.set(seatCandidate.approach.x, 0.03, seatCandidate.approach.z);
-      walkRing.visible = true;
+      const ap = seatCandidate.approach;
+      if (!followRoute(routeTo(pl.group.position.x, pl.group.position.z, ap.x, ap.z))) {
+        walkQueue = [];
+        sceneObjRef.current.walkTarget = ap.clone();
+        walkRing.position.set(ap.x, 0.03, ap.z);
+        walkRing.visible = true;
+      }
       pendingSeat = seatCandidate.seat;
       setCandidate(null);
     };
@@ -1522,8 +1588,6 @@ export function Space3DCanvas({
         if (playerPosRef) playerPosRef.current.sit = 0;
         renderer.shadowMap.needsUpdate = true;
         camRig.easeDistance(5.6);
-        engine?.stop();
-        engine = null;
         return;
       }
       const c = cars.nearest(pl.group.position.x, pl.group.position.z);
@@ -1536,8 +1600,6 @@ export function Space3DCanvas({
       cars.enter(c);
       // Camera lùi xa hơn khi lái (rig giữ khoảng cách ưu tiên)
       camRig.easeDistance(8.5);
-      engine?.stop();
-      engine = createEngineSound();
     };
     /** Showroom: lên xe điện (đang đỗ ở trạm, đứng ≤ 3.5m) / xuống xe tại trạm */
     const toggleCart = () => {
@@ -1645,8 +1707,22 @@ export function Space3DCanvas({
         }
       }
     };
-    (sceneObjRef.current as unknown as { seatApi?: { sit: () => void; stand: () => void; dutySit: () => boolean; sitNearest: () => boolean } }).seatApi = {
+    (sceneObjRef.current as unknown as { seatApi?: { sit: () => void; stand: () => void; dutySit: () => boolean; sitNearest: () => boolean; walkTo: (x: number, z: number) => number; placeCar: (x: number, z: number, rotY: number) => boolean } }).seatApi = {
       dutySit,
+      /** Kiểm thử (?debug=1): dời ô tô đang lái tới (x, z, hướng) */
+      placeCar: (x: number, z: number, rotY: number) => {
+        const c = cars?.active;
+        if (!c) return false;
+        c.state = { ...c.state, x, z, rotY, speed: 0 };
+        return true;
+      },
+      /** Kiểm thử (?debug=1): đi bộ tìm đường tới (x, z) như khi bấm — trả về số chặng */
+      walkTo: (x: number, z: number) => {
+        const pl = sceneObjRef.current?.player ?? player;
+        const r = routeTo(pl.group.position.x, pl.group.position.z, x, z);
+        followRoute(r);
+        return r.length;
+      },
       sit: sitOnCandidate,
       /** Ngồi ngay vào chỗ ngồi gần nhất (≤ 2m) — dùng cho kiểm thử tự động (?debug=1) */
       sitNearest: () => {
@@ -1925,6 +2001,7 @@ export function Space3DCanvas({
 
       let isMoving = false;
       let actualDx = 0;
+      let moveSpeed = 4.4;
       let actualDz = 0;
 
       // A. Điều khiển bằng phím WASD / Mũi tên
@@ -1936,6 +2013,20 @@ export function Space3DCanvas({
 
       const currentPlayer = sceneObjRef.current?.player ?? player;
       const cartDelta = tour ? tour.update(dt, totalTime) : null;
+      if (traffic) {
+        const pp = (sceneObjRef.current?.player ?? player).group.position;
+        const ac = cars?.active;
+        const bl = ac ? [{ x: ac.state.x, z: ac.state.z, r: 2.4 }] : [{ x: pp.x, z: pp.z, r: 0.5 }];
+        // Xe điện đưa đón dùng chung phố → xe tự động nhường
+        if (cafeSt && tour) bl.push({ x: tour.group.position.x, z: tour.group.position.z, r: 2.2 });
+        traffic.update(dt, bl);
+      }
+      // Xe đưa đón trước quán đã chở mình đi khuất → sang khu Showroom
+      if (tour?.awayReached) {
+        tour.riding = false;
+        if (playerPosRef) playerPosRef.current.sit = 0;
+        onPortalRef.current?.('SHOWROOM');
+      }
       const carOn = Boolean(cars?.active);
       const riding = Boolean(tour?.riding) || carOn;
       const driveSys = !riding && sceneObjRef.current?.drive.active ? sceneObjRef.current.drive : null;
@@ -1944,7 +2035,7 @@ export function Space3DCanvas({
         pendingSeat = null;
         if (seatCandidate) setCandidate(null);
       }
-      if (carOn && cars && campus) {
+      if (carOn && cars && (campus || cafeSt)) {
         // Lái ô tô: W ga · S phanh/lùi · A/D lái · Space phanh tay; camera bám đuôi, lùi xa hơn khi chạy nhanh
         if (sceneObjRef.current?.walkTarget) {
           sceneObjRef.current.walkTarget = null;
@@ -1953,8 +2044,11 @@ export function Space3DCanvas({
         const throttle = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
         const steerIn = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
         const res = cars.update(dt, { throttle, steer: steerIn, handbrake: keys.has('Space') }, (x, z) => {
-          if (!campusCarFree(campus, x, z)) return false;
-          return !tour || tour.distanceTo(x, z) > 2.1;
+          const dbg = sceneObjRef.current as unknown as { carBlock?: string };
+          if (campus ? !campusCarFree(campus, x, z) : !cafeCarFree(cafeSt!, x, z)) return ((dbg.carBlock = 'road'), false);
+          if (traffic?.hits(x, z)) return ((dbg.carBlock = 'traffic'), false);
+          if (tour && tour.distanceTo(x, z) <= 2.1) return ((dbg.carBlock = 'cart'), false);
+          return true;
         });
         if (res) {
           currentPlayer.group.position.x = res.seat.x;
@@ -1979,10 +2073,13 @@ export function Space3DCanvas({
             if (frameCount % 8 === 0) renderer.shadowMap.needsUpdate = true;
           }
           if (frameCount % 10 === 0) stateRef.current.onCarHint?.('driving', kmh(res.speed));
-          if (engine) {
-            engine.update(res.speed, throttle, cars.skidding);
-            engine.horn(keys.has('KeyH'));
-            if (res.hit) engine.thud(Math.abs(res.speed) * 4);
+          // Quán cà phê: lái lên đường nội bộ quá mặt tiền showroom → sang khu Showroom
+          if (cafeSt && cars.active && res.seat.x > widthM / 2 && res.seat.z < cafeSt.exitZ) {
+            cars.active.state.speed = 0;
+            cars.exit();
+            if (playerPosRef) playerPosRef.current.sit = 0;
+            stateRef.current.onCarHint?.(null);
+            onPortalRef.current?.('SHOWROOM');
           }
         }
       } else if (riding && tour && cartDelta) {
@@ -2093,7 +2190,9 @@ export function Space3DCanvas({
         forward.normalize();
         right.crossVectors(forward, THREE.Object3D.DEFAULT_UP).normalize();
 
-        const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9.5 : 5.4;
+        const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 8.5 : 4.6;
+        moveSpeed = speed;
+        clickSpeed = 0;
         const dx = (forward.x * move.z + right.x * move.x) * speed * dt;
         const dz = (forward.z * move.z + right.z * move.x) * speed * dt;
         const nxt = walkStep(currentPlayer.group.position.x, currentPlayer.group.position.z, currentPlayer.group.position.x + dx, currentPlayer.group.position.z + dz);
@@ -2103,7 +2202,7 @@ export function Space3DCanvas({
         actualDz = nextZ - currentPlayer.group.position.z;
         currentPlayer.group.position.x = nextX;
         currentPlayer.group.position.z = nextZ;
-        currentPlayer.group.rotation.y = Math.atan2(actualDx, actualDz);
+        if (Math.abs(actualDx) + Math.abs(actualDz) > 1e-5) turnToward(currentPlayer.group, Math.atan2(actualDx, actualDz), dt, 16);
         isMoving = true;
       } else if (!introLock && sceneObjRef.current?.walkTarget) {
         // B. Tự động đi bộ tới điểm Click-to-Walk / Gian hàng
@@ -2117,13 +2216,30 @@ export function Space3DCanvas({
         } else if (dist < 0.25) {
           sceneObjRef.current.walkTarget = null;
           walkRing.visible = false;
+          clickSpeed = 0;
           if (pendingSeat) {
             // Tới trước ghế → xoay lưng về ghế và ngồi xuống
             setSitting(pendingSeat);
             pendingSeat = null;
           }
         } else {
-          const step = Math.min(dist, 6.2 * dt);
+          // Đi bộ tự nhiên: tăng tốc từ từ khi bắt đầu, xa thì rảo bước, gần tới nơi thì chậm lại;
+          // xoay người mượt theo hướng đi (không quay ngoắt)
+          let remain = dist;
+          let prevPt = target;
+          for (const q of walkQueue) {
+            remain += Math.hypot(q.x - prevPt.x, q.z - prevPt.z);
+            prevPt = q;
+          }
+          const cruise = remain > 10 ? 4.4 : 3.2;
+          const want = Math.min(cruise, 0.9 + Math.sqrt(2 * 3.2 * Math.max(0, remain - 0.2)));
+          clickSpeed += (want > clickSpeed ? Math.min(want - clickSpeed, 6 * dt) : Math.max(want - clickSpeed, -9 * dt));
+          // Chặng có góc gắt → chậm lại khi đang quay người
+          const heading = Math.atan2(diffX, diffZ);
+          const turnErr = Math.abs(Math.atan2(Math.sin(heading - currentPlayer.group.rotation.y), Math.cos(heading - currentPlayer.group.rotation.y)));
+          const spd = clickSpeed * (turnErr > 1.2 ? 0.45 : turnErr > 0.6 ? 0.75 : 1);
+          moveSpeed = spd;
+          const step = Math.min(dist, Math.max(0.4, spd) * dt);
           const px0 = currentPlayer.group.position.x;
           const pz0 = currentPlayer.group.position.z;
           const nxt = walkStep(px0, pz0, px0 + (diffX / dist) * step, pz0 + (diffZ / dist) * step);
@@ -2131,7 +2247,7 @@ export function Space3DCanvas({
           actualDz = nxt.z - pz0;
           currentPlayer.group.position.x = nxt.x;
           currentPlayer.group.position.z = nxt.z;
-          currentPlayer.group.rotation.y = Math.atan2(actualDx, actualDz);
+          turnToward(currentPlayer.group, heading, dt, 10);
           isMoving = true;
         }
       }
@@ -2196,7 +2312,9 @@ export function Space3DCanvas({
         }
 
         // Đầm công sở bước ngắn & nhanh hơn để chân luôn nằm trong váy
-        walkTime += dt * (currentPlayer.stride < 1 ? 13 : 10);
+        // Nhịp bước theo tốc độ thật → chân không "trượt" trên sàn
+        const cadence = Math.max(0.55, Math.min(1.6, moveSpeed / 4.4));
+        walkTime += dt * (currentPlayer.stride < 1 ? 13 : 10) * cadence;
         poseWalk(currentPlayer, walkTime);
       } else if (!sitting && !rising && !driveSys && !riding) {
         relaxPose(currentPlayer);
@@ -2680,8 +2798,6 @@ export function Space3DCanvas({
 
     return () => {
       cancelAnimationFrame(rafId);
-      engine?.stop();
-      engine = null;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('space3d:forklift-toggle', onForkliftToggle);
       window.removeEventListener('keyup', onKeyUp);

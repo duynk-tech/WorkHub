@@ -19,7 +19,8 @@ describe('sân trước quán cà phê', () => {
   it('ngoài sân trước đi dọc vỉa hè rộng hơn mặt quán, có giới hạn; không xuyên gốc cây', () => {
     const p = constrainWalk(y, W, D, 14, D / 2 + 3, 20, D / 2 + 3);
     expect(p.x).toBeCloseTo(W / 2 + 3, 5);
-    expect(constrainWalk(y, W, D, 0, D / 2 + 11, 0, D / 2 + 20).z).toBeCloseTo(D / 2 + 12, 5);
+    // Sân trước kéo tới hết phố trước quán & làn đỗ ô tô bên kia đường
+    expect(constrainWalk(y, W, D, 0, D / 2 + 11, 0, D / 2 + 20).z).toBeCloseTo(D / 2 + 16, 5);
     const t = y.trees[0];
     const q = constrainWalk(y, W, D, t.x + 1, t.z, t.x + 0.1, t.z);
     expect(Math.hypot(q.x - t.x, q.z - t.z)).toBeGreaterThanOrEqual(t.r - 1e-6);

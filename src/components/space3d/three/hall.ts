@@ -3,6 +3,7 @@ import type { SpaceKind, SpaceStructure } from '@/lib/space-3d-types';
 import { labelTex } from './props/textures';
 import { buildTreeRow } from './props/garden';
 import { corrugatedTex } from './environments';
+import { drawRoadStrips } from './roads';
 import { campusLayout, showroomRing } from '@/lib/space-3d-tour';
 import { M as K, box, cyl } from './props/kit';
 import {
@@ -698,7 +699,28 @@ export function createExhibitionHallEnvironment(
     for (const x of [ring.x0, ring.x1]) env.add(box(0.22, 0.12, ring.z1 - ring.z0 + RW + 0.5, curb, x + off, 0.02, (ring.z0 + ring.z1) / 2));
   }
   // Hàng cây hai bên đường + đèn đường mỗi ~14m
-  env.add(buildTreeRow(campus.trees, Math.round(widthM * 7 + depthM)));
+  {
+    // Cây gần nhà xưởng: đủ lá; cây ngoài xa (đường vành đai, quanh hồ): bớt lá, lá to hơn → rẻ mà vẫn rậm
+    const nearZone = (t: { x: number; z: number }) => Math.abs(t.x) < ring.x1 + 9 && Math.abs(t.z) < ring.z1 + 9;
+    env.add(buildTreeRow(campus.trees.filter(nearZone), Math.round(widthM * 7 + depthM)));
+    // Cây xa chia ô 60m → mỗi ô 1 InstancedMesh có khối bao riêng (khuất camera / ngoài vùng bóng thì bỏ qua cả ô);
+    // cây trong khu nhà xưởng bớt lá vừa, cây ngoài vành đai (bản đồ mở rộng) bớt lá nhiều hơn
+    const far = campus.trees.filter((t) => !nearZone(t));
+    const cells = new Map<string, typeof far>();
+    for (const t of far) {
+      const key = `${Math.floor(t.x / 60)}:${Math.floor(t.z / 60)}`;
+      const arr = cells.get(key) ?? [];
+      arr.push(t);
+      cells.set(key, arr);
+    }
+    let ci = 0;
+    for (const part of cells.values()) {
+      const cx = part.reduce((a, t) => a + Math.abs(t.x), 0) / part.length;
+      const cz = part.reduce((a, t) => a + Math.abs(t.z), 0) / part.length;
+      const outside = cx > ring.x1 + 48 || cz > ring.z1 + 40;
+      env.add(buildTreeRow(part, Math.round(widthM * 13 + depthM + ci++ * 11), outside ? 0.26 : 0.38));
+    }
+  }
   const poleMat = K.paint('#374151', 0.5);
   const lampMat = sharedMat('srStreetLamp', () => {
     const m = new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#ffe9b0', emissiveIntensity: 0.4 });
@@ -712,6 +734,172 @@ export function createExhibitionHallEnvironment(
     env.add(box(0.42, 0.1, 0.22, lampMat, x + faceX * 1.05, 5.08, z + faceZ * 1.05));
   };
   for (const l of campus.lamps) lamp(l.x, l.z, l.faceX, l.faceZ);
+  // BẢN ĐỒ MỞ RỘNG: dãy nhà phố ven quốc lộ, ruộng lúa 2 bên khu nhà xưởng, vạch làn quốc lộ
+  {
+    const SIGNS = ['TẠP HÓA', 'CÀ PHÊ', 'PHỞ BÒ', 'SỬA XE', 'ĐIỆN THOẠI', 'NHÀ THUỐC'];
+    const SIGN_BG = ['#b91c1c', '#78350f', '#1d4ed8', '#166534', '#7c3aed', '#0f766e'];
+    const roofM = K.paint('#6b7280', 0.7);
+    const darkM = K.paint('#1f2937', 0.6);
+    const shutterM = K.paint('#9ca3af', 0.55);
+    const glassM = sharedMat('house:glass', () => new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.15, metalness: 0.5 }));
+    const railM = K.paint('#374151', 0.5);
+    for (const h of campus.houses) {
+      const g = new THREE.Group();
+      const W = h.hw * 2;
+      const D = h.hd * 2;
+      const wallM = K.paint(h.color, 0.85);
+      g.add(box(W - 0.06, h.h, D, wallM, 0, h.h / 2, 0));
+      g.add(box(W + 0.1, 0.35, D + 0.1, roofM, 0, h.h + 0.17, 0));
+      // Tầng trệt: cửa hàng mở, cuốn sắt kéo lên một nửa
+      const fz = D / 2;
+      g.add(box(W - 0.6, 2.6, 0.08, darkM, 0, 1.3, fz + 0.01));
+      g.add(box(W - 0.6, 0.9, 0.1, shutterM, 0, 2.15, fz + 0.04));
+      // Bảng hiệu cửa hàng (dùng chung texture theo tên)
+      const k = h.sign % SIGNS.length;
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(W - 0.4, 0.8),
+        sharedMat(`house:sign:${k}`, () => lightboxMat(labelTex([{ text: SIGNS[k], size: 92, color: '#ffffff', weight: 900, y: 118 }], SIGN_BG[k], 720, 170))),
+      );
+      sign.position.set(0, 3.1, fz + 0.12);
+      g.add(sign);
+      // Các tầng trên: cửa kính + ban công lan can
+      for (let y = 3.2; y < h.h - 1.5; y += 3.2) {
+        g.add(box(W - 1.2, 1.9, 0.06, glassM, 0, y + 1.35, fz + 0.01));
+        g.add(box(W - 0.2, 0.12, 0.9, wallM, 0, y + 0.1, fz + 0.45));
+        g.add(box(W - 0.2, 0.9, 0.04, railM, 0, y + 0.6, fz + 0.88));
+      }
+      g.position.set(h.x, 0, h.z);
+      g.rotation.y = h.rot;
+      g.traverse((o) => {
+        o.castShadow = false;
+        o.userData.occluder = false;
+      });
+      env.add(g);
+    }
+    // Ruộng lúa: mặt ruộng sọc luống + bờ đất chia thửa
+    const riceMat = sharedMat('field:rice', () => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const x = c.getContext('2d')!;
+      x.fillStyle = '#6fa83c';
+      x.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 64; i += 8) {
+        x.fillStyle = '#5c9433';
+        x.fillRect(0, i, 64, 3);
+        x.fillStyle = '#86bd4c';
+        x.fillRect(0, i + 4, 64, 2);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+    });
+    const bundM = K.paint('#8a6a45', 0.95);
+    for (const f of campus.fields) {
+      const geo = new THREE.PlaneGeometry(f.hw * 2, f.hd * 2);
+      const uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ((f.hw * 2) / 4), uv.getY(i) * ((f.hd * 2) / 4));
+      const m = new THREE.Mesh(geo, riceMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(f.x, -0.03, f.z);
+      m.receiveShadow = true;
+      env.add(m);
+      for (let z = f.z - f.hd; z <= f.z + f.hd + 0.01; z += 12) env.add(box(f.hw * 2, 0.18, 0.5, bundM, f.x, 0.04, z));
+      for (let x = f.x - f.hw; x <= f.x + f.hw + 0.01; x += 12) env.add(box(0.5, 0.18, f.hd * 2, bundM, x, 0.04, f.z));
+    }
+    // Quốc lộ: thêm 2 vạch chia làn đứt khúc
+    const laneW = K.paint('#f1f5f9', 0.6);
+    for (const r of campus.roads) {
+      if (!r.highway) continue;
+      for (let t = -r.hw + 1; t < r.hw - 1; t += 5) {
+        const x = r.x + t;
+        if (campus.roads.some((o) => o !== r && Math.abs(x - o.x) < o.hw + 0.3 && Math.abs(r.z - o.z) < o.hd + r.hd)) continue;
+        for (const off of [-3, 3]) {
+          const d = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.13), laneW);
+          d.rotation.x = -Math.PI / 2;
+          d.position.set(x, -0.018, r.z + off);
+          env.add(d);
+        }
+      }
+    }
+  }
+  // ĐƯỜNG NGOÀI KHUÔN VIÊN: vành đai 2 làn + đường chính + đại lộ cổng + đường sau (lái ô tô được), ao hồ & công viên cây xanh
+  {
+    const inRing = (x: number, z: number) => Math.abs(x) < ring.x1 + 3.2 && Math.abs(z - (ring.z0 + ring.z1) / 2) < (ring.z1 - ring.z0) / 2 + 3.2;
+    drawRoadStrips(env, campus.roads, inRing);
+    // Công viên quanh hồ: nền cỏ (UV khớp thảm cỏ lớn → liền mạch) + bờ đá + mặt nước + lá sen, sậy, cầu gỗ
+    const lawnMat = sharedMat('lawn', () => new THREE.MeshStandardMaterial({ map: createGrassTexture(), roughness: 0.95 }));
+    const waterMat = sharedMat('campus:water', () => new THREE.MeshPhysicalMaterial({ color: '#2f5e63', roughness: 0.04, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 }));
+    const bankMat = K.paint('#8b8478', 0.9);
+    const padMat = K.paint('#3f7d3a', 0.7);
+    const reedMat = K.paint('#6b8e3d', 0.8);
+    const woodMat = K.paint('#8a5a34', 0.8);
+    const ellipse = (rx: number, rz: number, segs = 56) => {
+      const g = new THREE.CircleGeometry(1, segs);
+      g.scale(rx, rz, 1);
+      return g;
+    };
+    const rnd = (() => {
+      let t = 1234567;
+      return () => ((t = (t * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    })();
+    for (const p of campus.ponds) {
+      const parkG = ellipse(p.rx + 7, p.rz + 7);
+      const uv = parkG.attributes.uv as THREE.BufferAttribute;
+      const pos = parkG.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + p.x + 300) / 600, (pos.getY(i) - p.z + 300) / 600);
+      const park = new THREE.Mesh(parkG, lawnMat);
+      park.rotation.x = -Math.PI / 2;
+      park.position.set(p.x, -0.036, p.z);
+      park.receiveShadow = true;
+      env.add(park);
+      const bank = new THREE.Mesh(ellipse(p.rx + 0.7, p.rz + 0.7), bankMat);
+      bank.rotation.x = -Math.PI / 2;
+      bank.position.set(p.x, -0.03, p.z);
+      env.add(bank);
+      const water = new THREE.Mesh(ellipse(p.rx, p.rz), waterMat);
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(p.x, -0.02, p.z);
+      env.add(water);
+      // Đá kè bờ lác đác
+      for (let a = 0; a < Math.PI * 2; a += 0.35) {
+        const s = 0.3 + rnd() * 0.35;
+        const st = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), bankMat);
+        st.position.set(p.x + Math.cos(a) * (p.rx + 0.5), s * 0.25, p.z + Math.sin(a) * (p.rz + 0.5));
+        st.scale.y = 0.55;
+        st.rotation.y = rnd() * 3;
+        env.add(st);
+      }
+      // Lá sen nổi + bụi sậy ven bờ
+      for (let k = 0; k < 16; k++) {
+        const a = rnd() * Math.PI * 2;
+        const rr = 0.45 + rnd() * 0.45;
+        const lp = new THREE.Mesh(new THREE.CircleGeometry(0.35 + rnd() * 0.3, 10, 0.4, Math.PI * 2 - 0.4), padMat);
+        lp.rotation.x = -Math.PI / 2;
+        lp.rotation.z = rnd() * 6;
+        lp.position.set(p.x + Math.cos(a) * p.rx * rr, -0.012, p.z + Math.sin(a) * p.rz * rr);
+        env.add(lp);
+      }
+      for (let k = 0; k < 10; k++) {
+        const a = rnd() * Math.PI * 2;
+        const bx = p.x + Math.cos(a) * (p.rx - 0.4);
+        const bz = p.z + Math.sin(a) * (p.rz - 0.4);
+        for (let j = 0; j < 6; j++) {
+          const h = 0.8 + rnd() * 0.7;
+          const reed = cyl(0.015, 0.02, h, reedMat, bx + (rnd() - 0.5) * 0.6, h / 2, bz + (rnd() - 0.5) * 0.6, 4);
+          reed.rotation.set((rnd() - 0.5) * 0.3, 0, (rnd() - 0.5) * 0.3);
+          env.add(reed);
+        }
+      }
+      // Cầu gỗ nhỏ nhô ra hồ (phía gần đường chính)
+      const deckLen = Math.min(5, p.rz * 0.55);
+      const deck = box(1.6, 0.1, deckLen + 1.2, woodMat, p.x, 0.25, p.z - p.rz + deckLen / 2 - 0.4);
+      env.add(deck);
+      for (const sx of [-0.7, 0.7]) for (const dz of [0, deckLen]) env.add(cyl(0.06, 0.06, 0.5, woodMat, p.x + sx, 0.05, p.z - p.rz - 0.4 + dz + 0.3, 6));
+      for (const sx of [-0.78, 0.78]) env.add(box(0.06, 0.06, deckLen + 1.2, woodMat, p.x + sx, 0.85, p.z - p.rz + deckLen / 2 - 0.4));
+    }
+  }
   // Trạm xe điện tham quan trước cửa: mái che + biển
   {
     const st = ring.stop;

@@ -164,11 +164,7 @@ export function buildPortal(p: ScenePortal): THREE.Group {
       g.add(s);
     }
     // Bên kia: đường nội bộ + mặt tiền showroom kính, biển TIM CORP
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), sharedMat('portal:road', () => new THREE.MeshStandardMaterial({ color: '#5b5f66', roughness: 0.95 })));
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, 0.005, -3.2);
-    road.receiveShadow = true;
-    g.add(road);
+    // (Đường nội bộ giữa quán & showroom vẽ ở environments.ts — chạy suốt dọc hông quán)
     const fx = -6.6; // mặt tiền nằm sau đường
     g.add(showroomBlock(fx));
     const glass = sharedMat('portal:glass', () => new THREE.MeshStandardMaterial({ color: '#9cc3e4', metalness: 0.4, roughness: 0.08, emissive: '#253a52', emissiveIntensity: 0.25 }));

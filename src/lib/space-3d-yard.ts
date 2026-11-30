@@ -46,8 +46,9 @@ export function cafeFrontYard(widthM: number, depthM: number, gate: GateLike): F
     gateX0: cx - half,
     gateX1: cx + half,
     zLine: depthM / 2,
-    zMax: depthM / 2 + 12,
-    xMin: -widthM / 2 - 3,
+    // Tới hết phố trước quán & làn đỗ ô tô bên kia đường
+    zMax: depthM / 2 + 16,
+    xMin: -widthM / 2 - 16,
     xMax: widthM / 2 + 3,
     // Khớp 2 cây lớn hai bên cổng trong createCafeEnvironment
     trees: [-1, 1].map((s) => ({ x: s * (gap / 2 + 2.6), z: depthM / 2 + 1.6, r: 0.55 })),
@@ -108,4 +109,16 @@ export function constrainWalk(y: FrontYard | null, widthM: number, depthM: numbe
 export function walkableTarget(y: FrontYard | null, widthM: number, depthM: number, x: number, z: number): { x: number; z: number } {
   if (!y || z <= y.zLine) return { x: clamp(x, -widthM / 2, widthM / 2), z: clamp(z, -depthM / 2, depthM / 2) };
   return { x: clamp(x, y.xMin, y.xMax), z: clamp(z, y.zLine, y.zMax) };
+}
+
+/** Điểm đứng được trong sân quán / sân trước (hàng rào & vách chỉ hở ở khoảng cổng) — dùng cho tìm đường */
+export function yardPassable(y: FrontYard | null, widthM: number, depthM: number, x: number, z: number, band = 0.2): boolean {
+  const inFloor = Math.abs(x) <= widthM / 2 && z >= -depthM / 2 && z <= depthM / 2;
+  if (!y) return inFloor;
+  const inGate = x >= y.gateX0 && x <= y.gateX1;
+  if (!inGate && Math.abs(z - y.zLine) < band) return false;
+  if (y.zWall !== undefined && !inGate && Math.abs(z - y.zWall) < band) return false;
+  if (z <= y.zLine) return inFloor;
+  if (x < y.xMin || x > y.xMax || z > y.zMax) return false;
+  return !y.trees.some((t) => Math.hypot(x - t.x, z - t.z) < t.r);
 }
