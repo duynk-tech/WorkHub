@@ -181,11 +181,11 @@ export default async function OAuthAuthorizePage({
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: 'var(--text-muted)' }}>
                 <Check size={15} style={{ color: 'var(--success)', marginTop: 2, flexShrink: 0 }} />
-                <span>Tra cứu thông tin công việc, danh sách nhân sự và chấm công</span>
+                <span>Tra cứu dữ liệu bạn được xem: công việc, nhân sự, chấm công, khách hàng, bán hàng, kho và thiết bị</span>
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: 'var(--text-muted)' }}>
                 <Check size={15} style={{ color: 'var(--success)', marginTop: 2, flexShrink: 0 }} />
-                <span>Tạo công việc, nộp đơn nghỉ phép thay bạn theo đúng phân quyền tài khoản</span>
+                <span>Chỉ đọc, không được tạo, sửa, duyệt hoặc xoá dữ liệu</span>
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: 'var(--text-muted)' }}>
                 <Check size={15} style={{ color: 'var(--success)', marginTop: 2, flexShrink: 0 }} />

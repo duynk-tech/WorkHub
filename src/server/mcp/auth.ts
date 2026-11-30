@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { sha256 } from '@/lib/crypto';
 import type { AuthContext } from '@/server/auth/context';
 import type { DataScope } from '@prisma/client';
-import { verifyOAuthToken } from '@/lib/mcp-oauth';
+import { OAUTH_SCOPE, verifyOAuthToken } from '@/lib/mcp-oauth';
 
 export interface McpIdentity {
   clientId: number;
@@ -27,7 +27,7 @@ export async function authenticateMcp(authHeader: string | null, ip?: string | n
   // 1. Kiểm tra nếu là OAuth 2.1 Access Token phát hành cho ChatGPT / Client bên ngoài
   if (key.startsWith('mcp_tok_')) {
     const tokenData = verifyOAuthToken(key);
-    if (!tokenData) {
+    if (!tokenData || tokenData.scope !== OAUTH_SCOPE) {
       return { ok: false, error: 'Access token OAuth không hợp lệ hoặc đã hết hạn' };
     }
 
@@ -82,8 +82,9 @@ export async function authenticateMcp(authHeader: string | null, ip?: string | n
       identity: {
         clientId: 0,
         clientName: `ChatGPT (${tokenData.clientId})`,
-        readOnly: false,
-        scopes: tokenData.scope ? tokenData.scope.split(',').filter(Boolean) : [],
+        // Phạm vi "mcp": mọi công cụ tra cứu mà người dùng có quyền, không công cụ nào được ghi dữ liệu
+        readOnly: true,
+        scopes: [],
         ctx,
       },
     };

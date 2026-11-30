@@ -16,6 +16,15 @@ const PUBLIC_PATHS = [
   '/api/space3d/ai-chat', // Trợ lý AI tư vấn sản phẩm cho khách tham quan (có giới hạn tần suất)
 ];
 
+// Chỉ khớp chính xác. Ứng dụng OAuth đọc cấu hình trước khi có phiên; trang đồng ý tự kiểm tra
+// đăng nhập và giữ nguyên tham số khi chuyển sang trang đăng nhập.
+const PUBLIC_EXACT_PATHS = new Set([
+  '/.well-known/oauth-authorization-server',
+  '/.well-known/oauth-protected-resource',
+  '/.well-known/openid-configuration',
+  '/oauth/authorize',
+]);
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = (req.headers.get('host') || '').toLowerCase();
@@ -27,7 +36,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
+  if (PUBLIC_EXACT_PATHS.has(pathname) || PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   // Chỉ kiểm tra sự hiện diện của cookie ở tầng middleware (Edge).
   // Việc xác thực chữ ký và quyền do layout/server action thực hiện.
