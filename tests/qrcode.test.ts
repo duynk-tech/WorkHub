@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { generateQrSvg, generateQrDataUrl, createQrMatrix } from '@/lib/qrcode';
 
@@ -27,5 +28,20 @@ describe('QR Code Generator', () => {
   it('sinh data URL SVG hợp lệ bắt đầu bằng data:image/svg+xml;base64', () => {
     const dataUrl = generateQrDataUrl('AST-2026-0002');
     expect(dataUrl.startsWith('data:image/svg+xml;base64,')).toBe(true);
+  });
+
+  // Băm của ma trận do thư viện chuẩn `qrcode` tạo (mức M, mask 0). Sai một ô là mã có thể không quét được.
+  it.each([
+    ['tem tài sản (phiên bản 3)', 'https://workhub.test/assets/1', 29, '7f32ebe3b68b3c4c9c8202b102114dd07fb2e80181139774bd7a4d72a0fc2f39'],
+    ['xác thực 2 lớp (phiên bản 7, có thông tin phiên bản)', 'otpauth://totp/WorkHub:an.dang?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=WorkHub&algorithm=SHA1&digits=6&period=30', 45, '8deea4e9f9341326fac06ecbe950bf0359975b1c6df137857d0bdf1ae39ec4d4'],
+  ])('giống thư viện chuẩn từng ô: %s', (_name, text, size, hash) => {
+    const matrix = createQrMatrix(text);
+    expect(matrix.length).toBe(size);
+    expect(createHash('sha256').update(matrix.flat().map(Number).join('')).digest('hex')).toBe(hash);
+  });
+
+  it('báo lỗi khi nội dung quá dài thay vì tạo mã hỏng', () => {
+    expect(() => createQrMatrix('x'.repeat(213))).not.toThrow();
+    expect(() => createQrMatrix('x'.repeat(214))).toThrow('quá dài');
   });
 });

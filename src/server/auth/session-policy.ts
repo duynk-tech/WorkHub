@@ -2,6 +2,8 @@ import type { AuthContext } from './context';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+/** Thời gian nhập mã 2 lớp sau khi đúng mật khẩu. */
+export const MFA_PENDING_MS = 10 * MINUTE;
 export const SESSION_MAX_MS = 7 * 24 * HOUR;
 /** Chỉ ghi lại lần hoạt động tối đa mỗi phút một lần. */
 export const SESSION_TOUCH_MS = MINUTE;

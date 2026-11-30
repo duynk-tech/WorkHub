@@ -1,6 +1,6 @@
 /**
  * CỨU HỘ: đặt lại mật khẩu cho một ADMIN đang hoạt động khi không còn ai đăng nhập được.
- * Không cấp thêm quyền, không mở tài khoản đã bị khoá. Thu hồi mọi phiên và ghi nhật ký.
+ * Không cấp thêm quyền, không mở tài khoản đã bị khoá. Chỉ tắt 2 lớp khi gõ đúng câu xác nhận. Thu hồi mọi phiên và ghi nhật ký.
  *   npx tsx --env-file=.env scripts/rescue-admin.ts <tên đăng nhập>
  * Phải chạy trực tiếp trong terminal; mật khẩu không hiện lên màn hình và không nằm trong lịch sử lệnh.
  */
@@ -39,8 +39,13 @@ async function main() {
 
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     const typed = await rl.question(`Gõ lại "${user.username}" để đặt lại mật khẩu và đăng xuất mọi thiết bị của tài khoản này: `);
+    if (typed.trim() !== user.username) { rl.close(); throw new Error('Không khớp, đã huỷ'); }
+    const [{ ready: has2fa }] = await prisma.$queryRaw<{ ready: boolean }[]>`SELECT to_regclass('public."UserTotp"') IS NOT NULL AS ready`;
+    const enabled2fa = has2fa && Boolean(await prisma.userTotp.findFirst({ where: { userId: user.id, confirmedAt: { not: null } } }));
+    const disable2fa = enabled2fa
+      && (await rl.question('Tài khoản đang bật 2 lớp. Gõ "TAT 2 LOP" nếu đã mất điện thoại và mã dự phòng, hoặc nhấn Enter để giữ: ')).trim() === 'TAT 2 LOP';
     rl.close();
-    if (typed.trim() !== user.username) throw new Error('Không khớp, đã huỷ');
+    if (enabled2fa) console.log(disable2fa ? 'Sẽ TẮT xác thực 2 lớp.' : 'Giữ nguyên xác thực 2 lớp.');
 
     const password = await readHidden('Mật khẩu mới: ');
     const strength = checkPasswordStrength(password);
@@ -57,8 +62,12 @@ async function main() {
       // Trước khi bảng phiên được tạo, đổi mật khẩu đã tự làm mất hiệu lực mọi phiên cũ
       const [{ ready }] = await tx.$queryRaw<{ ready: boolean }[]>`SELECT to_regclass('public."UserSession"') IS NOT NULL AS ready`;
       if (ready) await tx.userSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+      if (disable2fa) {
+        await tx.userTotp.deleteMany({ where: { userId: user.id } });
+        await tx.userRecoveryCode.deleteMany({ where: { userId: user.id } });
+      }
       await tx.auditLog.create({
-        data: { entityType: 'User', entityId: String(user.id), action: 'RESCUE_RESET_PASSWORD', source: 'SYSTEM' },
+        data: { entityType: 'User', entityId: String(user.id), action: 'RESCUE_RESET_PASSWORD', source: 'SYSTEM', diffJson: { disabled2fa: disable2fa } },
       });
     }, { timeout: 15_000 });
     console.log(`Đã đặt lại mật khẩu cho ${user.username}. Hãy đăng nhập để kiểm tra.`);

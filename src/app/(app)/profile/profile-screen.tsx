@@ -22,6 +22,7 @@ import { EMPLOYMENT_TYPE } from '@/lib/enums';
 import { changePasswordAction, type ActionState } from '@/server/modules/auth/actions';
 import { requestZaloLinkCodeAction, unlinkZaloAction } from '@/server/modules/settings/actions';
 import { linkGoogleAction, unlinkGoogleAction } from '@/server/auth/google/actions';
+import { TwoFactorCard } from '@/components/domain/two-factor-card';
 import { SessionList, type SessionRow } from '@/components/domain/session-list';
 import { NotificationSettings } from '@/components/domain/notification-settings';
 import type { NotifyPrefs } from '@/server/modules/notify/prefs';
@@ -39,6 +40,7 @@ interface ProfileScreenProps {
   stats: { openTasks: number; doneTasks: number; approvedLeaves: number };
   zaloLinked: boolean;
   sessions: SessionRow[];
+  twoFactor: { enabled: boolean; codesLeft: number; recommended: boolean };
   google?: { enabled: boolean; email: string | null; result?: string };
   notify?: { prefs: NotifyPrefs; vapidKey: string | null; emailReady: boolean; hasEmail: boolean };
 }
@@ -50,6 +52,7 @@ export function ProfileScreen({
   stats,
   zaloLinked,
   sessions,
+  twoFactor,
   google,
   notify,
 }: ProfileScreenProps) {
@@ -688,6 +691,7 @@ export function ProfileScreen({
           {notify && (
             <NotificationSettings initialPrefs={notify.prefs} vapidKey={notify.vapidKey} emailReady={notify.emailReady} hasEmail={notify.hasEmail} />
           )}
+          <TwoFactorCard {...twoFactor} />
           <SessionList sessions={sessions} />
           {/* Card: Liên kết Zalo Bot */}
           <Card>

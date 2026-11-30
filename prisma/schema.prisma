@@ -168,6 +168,8 @@ model User {
   pushSubscriptions  PushSubscription[]
   savedViews         SavedView[]
   sessions           UserSession[]
+  totp               UserTotp?
+  recoveryCodes      UserRecoveryCode[]
 }
 
 /// Phiên đăng nhập. Chỉ lưu bản băm của token trong cookie.
@@ -181,6 +183,8 @@ model UserSession {
   lastActiveAt      DateTime  @default(now())
   expiresAt         DateTime
   revokedAt         DateTime?
+  /// Đã đúng mật khẩu nhưng chưa nhập mã 2 lớp: không dùng được như phiên thật
+  mfaPending        Boolean   @default(false)
   ip                String?   @db.VarChar(64)
   userAgent         String?   @db.VarChar(255)
 
@@ -188,6 +192,30 @@ model UserSession {
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
+}
+
+/// Khóa TOTP, mã hóa bằng APP_ENCRYPTION_KEY. Chưa có confirmedAt thì chưa có hiệu lực.
+model UserTotp {
+  userId      Int       @id
+  secretEnc   String    @db.VarChar(255)
+  confirmedAt DateTime?
+  /// Bước thời gian của mã đã dùng gần nhất, chống dùng lại mã
+  lastStep    Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+/// Mã dự phòng 2 lớp, chỉ lưu bản băm, mỗi mã dùng một lần.
+model UserRecoveryCode {
+  id       Int       @id @default(autoincrement())
+  userId   Int
+  codeHash String    @unique @db.VarChar(64)
+  usedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
 }
 
 /// Bộ đếm lượt thử (đăng nhập…). `key` là bản băm, không chứa tên đăng nhập hay IP.

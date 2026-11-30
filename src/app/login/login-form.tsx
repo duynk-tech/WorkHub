@@ -75,7 +75,7 @@ export function LoginForm({ googleEnabled = false, ssoError,
               name="username"
               autoComplete="username"
               autoFocus
-              placeholder="vd: dungtq"
+              placeholder="Tên đăng nhập, mã nhân viên hoặc email"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -87,6 +87,7 @@ export function LoginForm({ googleEnabled = false, ssoError,
               <Input
                 ref={passwordRef}
                 name="password"
+                aria-label="Mật khẩu"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="••••••••"

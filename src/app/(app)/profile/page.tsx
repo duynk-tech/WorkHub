@@ -1,5 +1,6 @@
 import { googleReady } from '@/server/auth/google/service';
 import { currentSessionId, requireAuth } from '@/server/auth/context';
+import { isTwoFactorEnabled } from '@/server/auth/two-factor';
 import { isPrivileged, isSessionExpired } from '@/server/auth/session-policy';
 import { prisma } from '@/lib/prisma';
 import { getOrCreateBalance, remainingDays } from '@/server/modules/leave/service';
@@ -42,10 +43,15 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const sessionId = await currentSessionId();
   const privileged = isPrivileged(ctx);
   const sessions = (await prisma.userSession.findMany({
-    where: { userId: ctx.userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    where: { userId: ctx.userId, mfaPending: false, revokedAt: null, expiresAt: { gt: new Date() } },
     orderBy: { lastActiveAt: 'desc' },
     select: { id: true, ip: true, userAgent: true, createdAt: true, lastActiveAt: true },
   })).filter((s) => !isSessionExpired(s, privileged));
+  const twoFactor = {
+    enabled: await isTwoFactorEnabled(ctx.userId),
+    codesLeft: await prisma.userRecoveryCode.count({ where: { userId: ctx.userId, usedAt: null } }),
+    recommended: privileged,
+  };
   const result = (await searchParams).google;
   const prefs = (await getNotifyPrefsMap([ctx.userId])).get(ctx.userId) ?? DEFAULT_NOTIFY_PREFS;
 
@@ -61,6 +67,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       }}
       stats={{ openTasks: stats[0], doneTasks: stats[1], approvedLeaves: stats[2] }}
       zaloLinked={ctx.zaloLinked}
+      twoFactor={twoFactor}
       sessions={sessions.map((s) => ({
         ...s, createdAt: s.createdAt.toISOString(), lastActiveAt: s.lastActiveAt.toISOString(), current: s.id === sessionId,
       }))}

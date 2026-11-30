@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { sha256 } from '@/lib/crypto';
 import { createSessionCookie, readSessionCookie } from '@/server/auth/session';
 import { getAuthContext } from '@/server/auth/context';
+import { isTwoFactorEnabled } from '@/server/auth/two-factor';
 import { clientIp } from '@/lib/client-ip';
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { writeAudit } from '@/server/lib/audit';
@@ -26,6 +27,11 @@ export async function GET(req: NextRequest) {
       user = linked?.user;
     }
     if (!user || !user.isActive || user.employee.status === 'RESIGNED' || (user.lockedUntil && user.lockedUntil > new Date())) throw new Error('account unavailable');
+    const credentials = { userId: user.id, username: user.username, credentialVersion: sha256(user.passwordHash) };
+    if (!flow.linkUserId && await isTwoFactorEnabled(user.id)) {
+      await createSessionCookie(credentials, { mfaPending: true });
+      return NextResponse.redirect(new URL(`/verify-2fa?next=${encodeURIComponent(safeRedirectPath(flow.next))}`, req.url));
+    }
     const ip = clientIp(req.headers);
     await prisma.$transaction(async (tx) => {
       if (flow.linkUserId) {
@@ -38,7 +44,7 @@ export async function GET(req: NextRequest) {
       await writeAudit({ actorId: user.id, entityType: 'User', entityId: String(user.id), action: flow.linkUserId ? 'LINK_GOOGLE' : 'LOGIN_GOOGLE', ip }, tx);
     });
     // Liên kết Google không phải lần đăng nhập mới: giữ nguyên phiên đang dùng
-    if (!flow.linkUserId) await createSessionCookie({ userId: user.id, username: user.username, credentialVersion: sha256(user.passwordHash) });
+    if (!flow.linkUserId) await createSessionCookie(credentials);
     return NextResponse.redirect(new URL(flow.linkUserId ? '/profile?google=linked' : safeRedirectPath(flow.next), req.url));
   } catch {
     return NextResponse.redirect(new URL(linking ? '/profile?google=failed' : '/login?sso=failed', req.url));

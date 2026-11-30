@@ -36,6 +36,15 @@ export function decryptSecret(payload: string): string {
   }
 }
 
+/** Như decryptSecret nhưng báo lỗi khi không giải mã được, không bao giờ trả về chuỗi mã hóa. */
+export function decryptSecretStrict(payload: string): string {
+  const [version, iv, tag, data, extra] = payload.split('.');
+  if (version !== 'v1' || !iv || !tag || !data || extra !== undefined) throw new Error('Dữ liệu mã hóa không hợp lệ');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', getKey(), Buffer.from(iv, 'base64url'), { authTagLength: 16 });
+  decipher.setAuthTag(Buffer.from(tag, 'base64url'));
+  return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
+}
+
 export function sha256(input: string): string {
   return crypto.createHash('sha256').update(input).digest('hex');
 }

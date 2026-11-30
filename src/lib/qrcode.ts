@@ -5,7 +5,8 @@
  */
 
 // Bảng đa thức Galois Field GF(256) cho mã hóa Reed-Solomon
-const EXP_TABLE = new Uint8Array(256);
+// Dài gấp đôi: gMul cộng hai logarit nên chỉ số lên tới 508
+const EXP_TABLE = new Uint8Array(512);
 const LOG_TABLE = new Uint8Array(256);
 (function initGaloisField() {
   let x = 1;
@@ -88,7 +89,8 @@ function selectVersion(dataLen: number): VersionInfo {
       return v;
     }
   }
-  return VERSION_TABLE_M[VERSION_TABLE_M.length - 1];
+  // Cắt bớt nội dung sẽ tạo ra mã không quét được mà không ai biết
+  throw new Error(`Nội dung quá dài cho mã QR (${dataLen} byte)`);
 }
 
 class BitBuffer {
@@ -268,6 +270,22 @@ export function createQrMatrix(text: string): boolean[][] {
   }
   for (let i = size - 7; i < size; i++) {
     reserved[i][8] = true;
+  }
+
+  // Thông tin phiên bản (18 bit, mã BCH): bắt buộc từ phiên bản 7
+  if (versionInfo.version >= 7) {
+    let rem = versionInfo.version;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+    const bits = (versionInfo.version << 12) | rem;
+    for (let i = 0; i < 18; i++) {
+      const dark = ((bits >>> i) & 1) === 1;
+      const a = size - 11 + (i % 3);
+      const b = Math.floor(i / 3);
+      matrix[b][a] = dark;
+      matrix[a][b] = dark;
+      reserved[b][a] = true;
+      reserved[a][b] = true;
+    }
   }
 
   // 6. Điền dữ liệu theo luồng zic-zac

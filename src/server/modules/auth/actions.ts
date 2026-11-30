@@ -11,6 +11,7 @@ import { prisma } from '@/lib/prisma';
 import { verifyPassword, hashPassword, checkPasswordStrength } from '@/server/auth/password';
 import { createSessionCookie, destroySessionCookie } from '@/server/auth/session';
 import { revokeUserSessions } from '@/server/auth/session-store';
+import { isTwoFactorEnabled } from '@/server/auth/two-factor';
 import { loginRules, refundAttempt, takeAttempt } from '@/server/auth/throttle';
 import { clientIp, trustedClientIp } from '@/lib/client-ip';
 import { currentSessionId, getAuthContext, requireAuth, requireAuthForPasswordChange } from '@/server/auth/context';
@@ -74,6 +75,14 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   if (!user.isActive) return { error: 'Tài khoản đã bị vô hiệu hóa' };
   if (user.employee.status === 'RESIGNED') return { error: 'Nhân sự đã nghỉ việc, không thể đăng nhập' };
 
+  const next = safeRedirectPath(String(formData.get('next') ?? '/dashboard'));
+  const session = { userId: user.id, username: user.username, credentialVersion: sha256(user.passwordHash) };
+  if (await isTwoFactorEnabled(user.id)) {
+    await refundAttempt(rules);
+    await createSessionCookie(session, { mfaPending: true });
+    redirect(`/verify-2fa?next=${encodeURIComponent(next)}`);
+  }
+
   await prisma.user.update({
     where: { id: user.id },
     data: { failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date(), lastLoginIp: ip },
@@ -85,10 +94,8 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
     });
 
   await refundAttempt(rules);
-  await createSessionCookie({ userId: user.id, username: user.username, credentialVersion: sha256(user.passwordHash) });
-
-  const next = String(formData.get('next') ?? '/dashboard');
-  redirect(safeRedirectPath(next));
+  await createSessionCookie(session);
+  redirect(next);
 }
 
 export async function logoutAction() {

@@ -4,7 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { sha256 } from '@/lib/crypto';
 import { clientIp } from '@/lib/client-ip';
-import { PASSIVE_HEADER, SESSION_MAX_MS, SESSION_TOUCH_MS } from './session-policy';
+import { MFA_PENDING_MS, PASSIVE_HEADER, SESSION_MAX_MS, SESSION_TOUCH_MS } from './session-policy';
 
 const COOKIE_NAME = 'workhub_session';
 
@@ -23,14 +23,15 @@ export interface ActiveSession {
 }
 
 /** Tạo phiên mới. Cookie giữ token ngẫu nhiên, database chỉ lưu bản băm nên lộ database không lấy được phiên. */
-export async function createSessionCookie(payload: SessionPayload) {
+export async function createSessionCookie(payload: SessionPayload, { mfaPending = false } = {}) {
+  const maxAge = mfaPending ? MFA_PENDING_MS : SESSION_MAX_MS;
   const token = randomBytes(32).toString('base64url');
   const hdrs = await headers();
   const now = new Date();
   await prisma.userSession.create({
     data: {
       userId: payload.userId, tokenHash: sha256(token), credentialVersion: payload.credentialVersion,
-      createdAt: now, lastActiveAt: now, expiresAt: new Date(now.getTime() + SESSION_MAX_MS),
+      createdAt: now, lastActiveAt: now, expiresAt: new Date(now.getTime() + maxAge), mfaPending,
       ip: clientIp(hdrs), userAgent: hdrs.get('user-agent')?.slice(0, 255) ?? null,
     },
   });
@@ -39,7 +40,7 @@ export async function createSessionCookie(payload: SessionPayload) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: SESSION_MAX_MS / 1000,
+    maxAge: maxAge / 1000,
   });
 }
 
@@ -47,11 +48,28 @@ export async function createSessionCookie(payload: SessionPayload) {
  * Phiên chưa bị thu hồi. CHƯA kiểm tra thời gian không thao tác, trạng thái tài khoản và mật khẩu:
  * hãy dùng các hàm trong context.ts để xác thực người dùng.
  */
-export async function readSessionCookie(): Promise<ActiveSession | null> {
+export function readSessionCookie(): Promise<ActiveSession | null> {
+  return findSession(false);
+}
+
+/** Phiên chờ nhập mã 2 lớp. CHỈ dùng cho trang và action nhập mã. */
+export function readPendingSession(): Promise<ActiveSession | null> {
+  return findSession(true);
+}
+
+/** Kết thúc phiên chờ. Chỉ một yêu cầu nhận được true. */
+export async function finishPendingSession(id: string): Promise<boolean> {
+  const { count } = await prisma.userSession.updateMany({
+    where: { id, mfaPending: true, revokedAt: null, expiresAt: { gt: new Date() } }, data: { revokedAt: new Date() },
+  });
+  return count === 1;
+}
+
+async function findSession(mfaPending: boolean): Promise<ActiveSession | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token || !/^[\w-]{43}$/.test(token)) return null;
   return prisma.userSession.findFirst({
-    where: { tokenHash: sha256(token), revokedAt: null, expiresAt: { gt: new Date() } },
+    where: { tokenHash: sha256(token), mfaPending, revokedAt: null, expiresAt: { gt: new Date() } },
     select: { id: true, userId: true, credentialVersion: true, createdAt: true, lastActiveAt: true },
   });
 }
