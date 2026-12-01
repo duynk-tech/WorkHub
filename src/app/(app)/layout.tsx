@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <AppShell
-      initialCollapsed={(await cookies()).get('workhub-sidebar')?.value === 'collapsed'}
+      initialCollapsed={(await cookies()).get('workhub-nav')?.value !== 'wide'}
       appName={branding.name}
       logoUrl={branding.logoUrl}
       logoText={branding.logoText}

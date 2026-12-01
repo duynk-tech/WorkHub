@@ -13,9 +13,12 @@ import type { PrintWatermarkConfig } from '@/server/modules/settings/branding';
 
 export function AppShell({
   appName, logoUrl, logoText, printWatermark, sections, badges, user, notifications, unreadCount, children,
-  initialCollapsed = false,
+  initialCollapsed = true,
 }: {
-  /** Đọc từ cookie ở server để lần vẽ đầu đã đúng trạng thái — sidebar không giật khi tải trang. */
+  /**
+   * true = thanh icon hẹp + flyout (mặc định), false = danh sách rộng có nhãn.
+   * Đọc từ cookie ở server để lần vẽ đầu đã đúng trạng thái — sidebar không giật khi tải trang.
+   */
   initialCollapsed?: boolean;
   appName: string;
   logoUrl?: string | null;
@@ -39,19 +42,12 @@ export function AppShell({
     }
   }, []);
 
-  const persist = (next: boolean) => {
-    const value = next ? 'collapsed' : 'expanded';
-    localStorage.setItem('workhub-sidebar', value);
-    document.cookie = `workhub-sidebar=${value}; path=/; max-age=31536000; samesite=lax`;
+  // Lưu lựa chọn vào cookie để server vẽ đúng ngay lần đầu. Cookie mới (workhub-nav) thay
+  // cho workhub-sidebar cũ: mặc định giờ là thanh icon, người đã chọn "mở rộng" trước đây
+  // cũng thấy giao diện mới một lần rồi tự chọn lại bằng nút trên thanh trên cùng.
+  const persist = (rail: boolean) => {
+    document.cookie = `workhub-nav=${rail ? 'rail' : 'wide'}; path=/; max-age=31536000; samesite=lax`;
   };
-
-  // Lần đầu sau khi nâng cấp: chuyển lựa chọn cũ trong localStorage sang cookie
-  useEffect(() => {
-    if (document.cookie.includes('workhub-sidebar=')) return;
-    const saved = localStorage.getItem('workhub-sidebar') === 'collapsed';
-    persist(saved);
-    if (saved !== initialCollapsed) setCollapsed(saved);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleCollapsed = () => {
     setCollapsed((c) => {
